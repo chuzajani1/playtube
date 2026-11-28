@@ -267,7 +267,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 87  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 88  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1833,7 +1833,7 @@ HTML = '''
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">87</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">88</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -3496,11 +3496,28 @@ function v4ShortCard(it){
    ho kar agli chalti hai — Shorts par YouTube wala
    player kabhi nahi aata. Musalsal 5 skip par ruk kar
    saaf paigham. */
-function v4ShortSkip(sec, v, spin){
+function v4ShortSkip(sec, v, spin, soft){
   if(!sec || sec.dataset.skipped) return;
   sec.dataset.skipped = '1';
   try{ if(v) v.pause(); }catch(e){}
   const track = v4$('v4-shorts-track');
+  /* Update 177: pehli 'stream nahi mili' (soft) nakami
+     par short DELETE nahi — track ke AAKHIR mein bhej
+     do; extraction baad mein kamyab ho sakti hai aur
+     stream cache se phir chalegi. Doosri nakami par
+     purana rawaiya (neeche wala: delete + skip-limit
+     ki ginti). */
+  const _fails = parseInt(sec.dataset.fails || '0', 10) + 1;
+  sec.dataset.fails = '' + _fails;
+  if(soft && _fails < 2 && track){
+    if(spin){ spin.dataset.repl = '1'; spin.innerHTML = '<span style="color:#fff;font-size:26px">⏭</span>'; spin.style.display = 'flex'; }
+    setTimeout(function(){
+      const nx = sec.nextElementSibling;
+      if(nx && track) track.scrollTo({top: nx.offsetTop, behavior: 'smooth'});
+    }, 650);
+    setTimeout(function(){ try{ v4ShortDeactivate(sec); track.appendChild(sec); }catch(e){} }, 1100);
+    return;
+  }
   const n = track ? (parseInt(track.dataset.skips || '0', 10) + 1) : 1;
   if(track) track.dataset.skips = '' + n;
   if(spin){
@@ -3550,13 +3567,15 @@ function v4ShortActivate(sec){
         });
       };
       _tryStream(false);
-      setTimeout(function(){ if(sec.contains(v) && !_got && !v.getAttribute('src')) v4ShortSkip(sec, v, spin); }, window._v4StreamWarm ? 9000 : 20000);
+      setTimeout(function(){ if(sec.contains(v) && !_got && !v.getAttribute('src')) v4ShortSkip(sec, v, spin, true); }, 7000);
     }
   }
-  else { v.src = '/api/stream/' + vid; setTimeout(function(){ if(sec.contains(v) && v.readyState < 3) v4ShortSkip(sec, v, spin); }, 14000); }
-  /* Update 143: 10s ki hard deadline — latki hui short
-     khud skip; koi embed wala rasta baqi nahi. */
-  let wdT = setTimeout(function(){ if(sec.contains(v) && v.readyState < 3) v4ShortSkip(sec, v, spin); }, window._v4StreamWarm ? 10000 : 22000);
+  else { v.src = '/api/stream/' + vid; setTimeout(function(){ if(sec.contains(v) && v.readyState < 3) v4ShortSkip(sec, v, spin, true); }, 9000); }
+  /* Update 143: hard deadline — latki hui short khud
+     skip; koi embed wala rasta baqi nahi. Update 177:
+     warm/cold farq khatam — 10s flat, aur pehli nakami
+     soft hai (short aakhir mein jati hai, delete nahi). */
+  let wdT = setTimeout(function(){ if(sec.contains(v) && v.readyState < 3) v4ShortSkip(sec, v, spin, true); }, 10000);
   /* Update 150: beech mein atki short ka ilaaj — pehle
      watchdog sirf shuru ke 10 second dekhta tha; video
      chal kar ruk jaye (buffering) to spinner ghumta
@@ -3566,7 +3585,7 @@ function v4ShortActivate(sec){
   const _armStall = function(){ if(_stallT) clearTimeout(_stallT); _stallT = setTimeout(function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); }, 8000); };
   v.addEventListener('waiting', _armStall);
   v.addEventListener('stalled', _armStall);
-  v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; });
+  v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; });
   v.addEventListener('error', function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); });
   const prog = sec.querySelector('.v4-short-prog');
   v.addEventListener('timeupdate', function(){ if(_stallT) clearTimeout(_stallT); if(v.duration) prog.style.width = (v.currentTime / v.duration * 100) + '%'; });
@@ -3605,9 +3624,13 @@ function v4ShortsRenderItems(items, hasMore){
   v4ShortsSeenAdd(items.map(function(it){ return it.id.videoId; }));
   v4ShortsPage++;
   if(!hasMore) v4ShortsDone = true;
-  /* Update 142: pehli 3 shorts ki stream pehle se garam —
-     khulte/swipe par intezar nahi. */
-  items.slice(0, 3).forEach(function(it){ if(it.id && it.id.videoId) v4PhoneStreamGet(it.id.videoId); });
+  /* Update 142: pehli shorts ki stream pehle se garam —
+     khulte/swipe par intezar nahi. Update 177: 3 se
+     ghata kar SIRF pehli — zyada pre-warm se phone ki
+     extraction kataar bhar jati thi aur baad wali
+     shorts ki streamain hi latakti theen (user ki
+     recording: pehli chali, baqi poster par atki). */
+  items.slice(0, 1).forEach(function(it){ if(it.id && it.id.videoId) v4PhoneStreamGet(it.id.videoId); });
   /* Update 147: shorts ki list mehfooz — agli dafa
      khulte hi foran dikhegi, kaali screen nahi. */
   try{
@@ -3732,7 +3755,7 @@ function v4PhoneStreamGet(vid){
     if(v4StreamWait[vid]){ const old = v4StreamWait[vid]; v4StreamWait[vid] = function(u){ old(u); res(u); }; return; }
     v4StreamWait[vid] = res;
     try{ PlayTubeApp.phoneStream(vid); }catch(e){ delete v4StreamWait[vid]; res(null); return; }
-    setTimeout(function(){ if(v4StreamWait[vid] === res){ delete v4StreamWait[vid]; res(null); } }, 25000);
+    setTimeout(function(){ if(v4StreamWait[vid] === res){ delete v4StreamWait[vid]; res(null); } }, 12000);
   });
 }
 function v4ShortPreloadNext(sec){
@@ -3983,6 +4006,15 @@ function v4NativeMode(){ try{ return !!(window.PlayTubeApp && PlayTubeApp.native
 let v4NativeFmtWait = null;
 function v4NativeFormatsResult(jsonStr, errStr){ window._v4NativeErr = errStr || ''; const w = v4NativeFmtWait; v4NativeFmtWait = null; if(!w) return; if(!jsonStr){ w(null); return; } try{ w(JSON.parse(jsonStr)); }catch(e){ w(null); } }
 function v4NativeFormats(id){ return new Promise(function(res){ v4NativeFmtWait = res; try{ PlayTubeApp.nativeFormats(id); }catch(e){ v4NativeFmtWait = null; res(null); return; } setTimeout(function(){ if(v4NativeFmtWait === res){ v4NativeFmtWait = null; res(null); } }, 25000); }); }
+/* Update 177: phone ki UNPLAYABLE ghalati = YouTube
+   ne ye video bahir ke players ke liye band ki hai —
+   dobara try se bhi nahi khulegi, is liye sheet par
+   seedha asal wajah (aur retry button nahi). */
+function v4SheetBlockedMsg(nativeErr){
+  const s = String(nativeErr || '');
+  if(/unplayable|not available/i.test(s)) return 'Ye video YouTube ne bahir ke players ke liye band ki hui hai — ye kisi bhi downloader se nahi utregi';
+  return '';
+}
 async function v4OpenSheet(id, audioOnly){
   const v = v4Videos[id] || {videoId:id, title:'', channel:''};
   v4Sheet = {id:id, sel:null, audioOnly: !!audioOnly};
@@ -4028,6 +4060,11 @@ async function v4OpenSheet(id, audioOnly){
     if(!d) d = await tryServer();
   }
   if(!d){
+    /* Update 177: UNPLAYABLE par dono raaston ki
+       ghalatiyan jorna aur retry dena bekar hai —
+       sirf asal wajah, koi button nahi. */
+    const _blocked177 = v4SheetBlockedMsg(window._v4NativeErr);
+    if(_blocked177){ list.innerHTML = '<p class="v4-muted">' + _blocked177 + '</p>'; return; }
     const nerr = window._v4NativeErr ? ' Phone se bhi nahi mila: ' + v4Esc(window._v4NativeErr) : '';
     list.innerHTML = '<p class="v4-muted">Formats nahi mil sake: ' + v4Esc(_srvWhy) + nerr + '</p>' +
       '<button data-id="' + id + '" onclick="v4OpenSheet(this.dataset.id)" style="margin-top:10px;padding:10px 22px;border:none;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;font-weight:700;font-size:15px;cursor:pointer">↻ Dobara try karein</button>';
@@ -8724,9 +8761,6 @@ def api_feed():
     if ftype == 'shorts':
         # Sirf ASAL shorts (duration <= 65s) — lambi "shorts" naam wali
         # compilations nahi. Kai seeds mila kar dhoondte hain.
-        merged = []
-        seen_ids = set()
-        _stitle = set()
         tries = 6 if shorts_pool_mode else 4
         _sqs = []
         for k in range(tries):
@@ -8736,27 +8770,45 @@ def api_feed():
             else:
                 _sqs.append((s_k + FEED_VARIANTS[k % len(FEED_VARIANTS)]).strip())
         # Update 149: 3-3 ke group ek sath (pehle ek ek karke)
+        # Update 177: merge ab seed-ke-baad-seed NAHI — har seed
+        # ki list alag bucket rehti hai aur aakhir mein
+        # _interleave round-robin mix karta hai (warna pehle
+        # seeds — pasand wale pool ke SAR par lage hue —
+        # break-hadd tak poori list bhar dete thay: ek hi
+        # topic). Pool pehle se wasee hai (20 seeds); khami
+        # merge mein thi, pool mein nahi. Dedupe (videoId +
+        # normalized title) aur duration filter pehle jaisay.
+        _buckets = []
+        _seen177 = set()
+        _stitle = set()
+
+        def _prep177(_lst):
+            out = []
+            for it in _lst:
+                vid = (it.get('id') or {}).get('videoId')
+                _tt = (((it.get('snippet') or {}).get('title')
+                        or '').lower())
+                _tt = re.sub(r'[^a-z0-9 ]', ' ', _tt)
+                _tt = re.sub(r'\s+', ' ', _tt).strip()[:45]
+                if vid and vid not in _seen177 and \
+                        (not _tt or _tt not in _stitle):
+                    _seen177.add(vid)
+                    if _tt:
+                        _stitle.add(_tt)
+                    if it.get('duration') is None \
+                            or it['duration'] <= 65:
+                        out.append(it)
+            return out
+
         for _b0 in range(0, len(_sqs), 3):
             for _lst in _parallel_lists(_sqs[_b0:_b0 + 3], 24,
                                         _shorts_feed_items):
-                for it in _lst:
-                    vid = (it.get('id') or {}).get('videoId')
-                    _tt = (((it.get('snippet') or {}).get('title')
-                            or '').lower())
-                    _tt = re.sub(r'[^a-z0-9 ]', ' ', _tt)
-                    _tt = re.sub(r'\s+', ' ', _tt).strip()[:45]
-                    if vid and vid not in seen_ids and \
-                            (not _tt or _tt not in _stitle):
-                        seen_ids.add(vid)
-                        if _tt:
-                            _stitle.add(_tt)
-                        merged.append(it)
-            real_so_far = [it for it in merged
-                           if it.get('duration') is None or it['duration'] <= 65]
-            if len(real_so_far) >= 24:
+                _buckets.append(_prep177(_lst))
+            real_so_far = sum(len(_b) for _b in _buckets)
+            if real_so_far >= 24:
                 break
-        items = [it for it in merged
-                 if it.get('duration') is None or it['duration'] <= 65]
+        items = _interleave(_buckets, limit=40, cap_window=24,
+                            cap_share=0.34, chan_cap=3)
         return _R(items, page < total_pages - 1, False)
     if ftype == 'live':
         # Update 71: Live chip — 'live stream' talash, live-lagti
