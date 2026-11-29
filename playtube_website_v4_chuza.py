@@ -197,7 +197,16 @@ def _yt_parse_search_data(data, n=30):
             if views is None and 'view' in t.lower():
                 views = _yt_parse_views(t)
             if not age and 'ago' in t.lower():
-                age = t
+                # Update 181 (C3): mila hua part ('1.2M views
+                # • 3 days ago') — age sirf apna hissa le;
+                # poora part age banta to card par views
+                # dobara ajata tha.
+                if '•' in t:
+                    _seg = [s.strip() for s in t.split('•')
+                            if 'ago' in s.lower()]
+                    age = _seg[-1] if _seg else t
+                else:
+                    age = t
         dur = None
         try:
             tv = (lk.get('contentImage') or {}).get('thumbnailViewModel') or {}
@@ -267,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 91  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 92  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1837,7 +1846,7 @@ HTML = '''
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">91</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">92</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -4289,7 +4298,7 @@ function v4FriendlyErr(e){ const s = String(e || ''); if(/sign in to confirm|not
 function v4NativeMode(){ try{ return !!(window.PlayTubeApp && PlayTubeApp.nativeAvailable && PlayTubeApp.nativeAvailable()); }catch(e){ return false; } }
 let v4NativeFmtWait = null;
 function v4NativeFormatsResult(jsonStr, errStr){ window._v4NativeErr = errStr || ''; const w = v4NativeFmtWait; v4NativeFmtWait = null; if(!w) return; if(!jsonStr){ w(null); return; } try{ w(JSON.parse(jsonStr)); }catch(e){ w(null); } }
-function v4NativeFormats(id){ return new Promise(function(res){ v4NativeFmtWait = res; try{ PlayTubeApp.nativeFormats(id); }catch(e){ v4NativeFmtWait = null; res(null); return; } setTimeout(function(){ if(v4NativeFmtWait === res){ v4NativeFmtWait = null; res(null); } }, 25000); }); }
+function v4NativeFormats(id, timeoutMs){ return new Promise(function(res){ v4NativeFmtWait = res; try{ PlayTubeApp.nativeFormats(id); }catch(e){ v4NativeFmtWait = null; res(null); return; } setTimeout(function(){ if(v4NativeFmtWait === res){ v4NativeFmtWait = null; res(null); } }, timeoutMs || 25000); }); }
 /* Update 178: PAGE wala rasta (APK ka chhupa WebView) —
    NewPipe fail ho jaye (khas taur par UNPLAYABLE) to
    asal watch page se itag-18 (360p MP4) ka seedha link
@@ -4301,7 +4310,7 @@ const v4PageFmtWait = {};
 const v4PageStrWait = {};
 function v4PageFormatsResult(reqId, jsonStr){ const w = v4PageFmtWait[reqId]; delete v4PageFmtWait[reqId]; if(!w) return; if(!jsonStr){ w(null); return; } try{ w(JSON.parse(jsonStr)); }catch(e){ w(null); } }
 function v4PageStreamResult(reqId, jsonStr){ const w = v4PageStrWait[reqId]; delete v4PageStrWait[reqId]; if(!w) return; if(!jsonStr){ w(null); return; } try{ const d = JSON.parse(jsonStr); if(d && d.error) window._v4PageErr = String(d.error).slice(0, 80); w(d && d.url ? d.url : null); }catch(e){ w(null); } }
-function v4PageFormats(id){ return new Promise(function(res){ if(!(window.PlayTubeApp && PlayTubeApp.pageFormats)){ res(null); return; } const rid = ++v4PageReq; v4PageFmtWait[rid] = res; try{ PlayTubeApp.pageFormats(id, rid); }catch(e){ delete v4PageFmtWait[rid]; res(null); return; } setTimeout(function(){ if(v4PageFmtWait[rid] === res){ delete v4PageFmtWait[rid]; res(null); } }, 40000); }); }
+function v4PageFormats(id, timeoutMs){ return new Promise(function(res){ if(!(window.PlayTubeApp && PlayTubeApp.pageFormats)){ res(null); return; } const rid = ++v4PageReq; v4PageFmtWait[rid] = res; try{ PlayTubeApp.pageFormats(id, rid); }catch(e){ delete v4PageFmtWait[rid]; res(null); return; } setTimeout(function(){ if(v4PageFmtWait[rid] === res){ delete v4PageFmtWait[rid]; res(null); } }, timeoutMs || 22000); }); }
 function v4PageStreamGet(vid){ return new Promise(function(res){ if(!(window.PlayTubeApp && PlayTubeApp.pageStream)){ res(null); return; } window._v4PageErr = ''; const rid = ++v4PageReq; v4PageStrWait[rid] = res; try{ PlayTubeApp.pageStream(vid, rid); }catch(e){ delete v4PageStrWait[rid]; res(null); return; } setTimeout(function(){ if(v4PageStrWait[rid] === res){ delete v4PageStrWait[rid]; res(null); } }, 40000); }); }
 /* Update 178: Shorts ki stream — pehle phone ki NewPipe
    stream (v4PhoneStreamGet); wo fail ho to page wala
@@ -4383,6 +4392,13 @@ function v4SheetBlockedMsg(nativeErr){
   if(/unplayable|not available/i.test(s)) return 'Ye video YouTube ne bahir ke players ke liye band ki hui hai — ye kisi bhi downloader se nahi utregi';
   return '';
 }
+/* Update 181: sheet ka session number + kul-budget
+   watchdog ka timer — v4OpenSheet har open par naya
+   session banata hai; v4CloseSheet use khatam karta
+   hai, taake der se aya jawab nah band sheet ko
+   dobara khole nah nayi sheet ko kharab kare. */
+let v4SheetSeq = 0;
+let v4SheetTimer = null;
 async function v4OpenSheet(id, audioOnly){
   const v = v4Videos[id] || {videoId:id, title:'', channel:''};
   v4Sheet = {id:id, sel:null, audioOnly: !!audioOnly};
@@ -4403,29 +4419,63 @@ async function v4OpenSheet(id, audioOnly){
   let d = null;
   window._v4NativeErr = '';
   let _srvWhy = '';
+  /* Update 181: SHEET SESSION + KUL BUDGET (45s).
+     Har open ek naya session hai; v4CloseSheet session
+     khatam kar deta hai (seq barha kar), to der se aya
+     jawab nah band sheet ko dobara kholta hai nah nayi
+     sheet ko kharab karta hai. Har stage ki miyad bachi
+     hui budget se bandhi hai aur 45s ka watchdog har
+     surat faisla sunata hai — koi stage jawab hi na de
+     tab bhi sheet hamesha ke liye nahi ghumti. Har
+     stage par list ka text badalta hai (live progress). */
+  const _seq181 = ++v4SheetSeq;
+  const _st181 = {done: false};
+  const _t0181 = Date.now();
+  const _budgetMs181 = (window._v4SheetBudgetMs > 0) ? window._v4SheetBudgetMs : 45000;
+  const _left181 = function(){ return Math.max(0, _budgetMs181 - (Date.now() - _t0181)); };
+  const _alive181 = function(){ return _seq181 === v4SheetSeq && !_st181.done; };
+  const _stage181 = function(txt){ if(_alive181()) list.innerHTML = '<p class="v4-muted">' + txt + '</p>'; };
+  function _fail181(){
+    if(_st181.done || _seq181 !== v4SheetSeq) return;
+    _st181.done = true;
+    if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; }
+    const _blockedW = v4SheetBlockedMsg(window._v4NativeErr);
+    if(_blockedW){ list.innerHTML = '<p class="v4-muted">' + _blockedW + '</p>'; return; }
+    const nerr = window._v4NativeErr ? ' Phone se bhi nahi mila: ' + v4Esc(window._v4NativeErr) : '';
+    list.innerHTML = '<p class="v4-muted">Formats nahi mil sake: ' + v4Esc(_srvWhy || 'Server se jawab waqt par nahi aya — net bohat slow hai ya server busy hai') + nerr + '</p>' +
+      '<button data-id="' + id + '" onclick="v4OpenSheet(this.dataset.id)" style="margin-top:10px;padding:10px 22px;border:none;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;font-weight:700;font-size:15px;cursor:pointer">↻ Dobara try karein</button>';
+  }
+  if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; }
+  v4SheetTimer = setTimeout(function(){ v4SheetTimer = null; _fail181(); }, _budgetMs181);
+  const _race181 = function(p, ms){ return Promise.race([p, new Promise(function(res){ setTimeout(function(){ res(null); }, Math.max(0, ms)); })]); };
   const tryServer = async function(){
-    const r = await v4Fetch('/api/formats/' + id);
-    if(r.ok && r.data && !r.data.error){ if(window._v4NativeErr) r.data.nativeErr = window._v4NativeErr; return r.data; }
-    _srvWhy = (r.data && r.data.error) ? v4FriendlyErr(r.data.error) : 'Server se jawab nahi aya — net bohat slow hai ya server busy hai';
+    _stage181('Server se formats dhoondh rahe hain...');
+    const r = await _race181(v4Fetch('/api/formats/' + id), Math.max(3000, _left181()));
+    if(r && r.ok && r.data && !r.data.error){ if(window._v4NativeErr) r.data.nativeErr = window._v4NativeErr; return r.data; }
+    _srvWhy = (r && r.data && r.data.error) ? v4FriendlyErr(r.data.error) : 'Server se jawab nahi aya — net bohat slow hai ya server busy hai';
     return null;
   };
   const tryNative = async function(){
     if(!v4NativeMode()) return null;
-    const nd = await v4NativeFormats(id);
+    _stage181('📱 Phone se formats dhoondh rahe hain...');
+    const nd = await v4NativeFormats(id, Math.min(25000, Math.max(3000, _left181())));
     if(nd && !nd.error){ nd.nativeMode = true; return nd; }
     return null;
   };
   d = await tryNative();
-  if(!d) d = await tryServer();
+  if(!_alive181()) return;
+  if(!d){ d = await tryServer(); if(!_alive181()) return; }
   if(!d){
     /* Update 126: ek nakami par error NAHI — 2 second ruk kar
        dono raste DOBARA try hote hain (server ki bot-lehar aur
        phone ki UNPLAYABLE aksar kuch hi seconds mein theek ho
        jati hai). Error sirf doosri nakami par. */
-    list.innerHTML = '<p class="v4-muted">Formats late a rahe hain — dobara koshish ho rahi hai...</p>';
+    _stage181('Formats late a rahe hain — dobara koshish ho rahi hai...');
     await new Promise(function(res){ setTimeout(res, 2000); });
+    if(!_alive181()) return;
     d = await tryNative();
-    if(!d) d = await tryServer();
+    if(!_alive181()) return;
+    if(!d){ d = await tryServer(); if(!_alive181()) return; }
   }
   if(!d && !v4Sheet.audioOnly && v4NativeMode() && window.PlayTubeApp && PlayTubeApp.pageFormats){
     /* Update 178: aam dono raste fail — ab PAGE wala
@@ -4435,9 +4485,11 @@ async function v4OpenSheet(id, audioOnly){
        wo mile to sheet par asal 360p choice lagti hai
        aur blocked wala paigham NAHI ata. Blocked wala
        paigham ab sirf tab hai jab page rasta bhi fail
-       ho jaye. */
-    list.innerHTML = '<p class="v4-muted">Page wale raste se formats dhoondh rahe hain...</p>';
+       ho jaye. Update 181: is stage ki Java hadd ab
+       20s hai (SHEET_TIMEOUT_MS) — purani 35s nahi. */
+    _stage181('Page wale raste se formats dhoondh rahe hain...');
     const pd178 = await v4PageFormats(id);
+    if(!_alive181()) return;
     if(pd178 && !pd178.error){ pd178.nativeMode = true; pd178.pageMode = true; d = pd178; }
   }
   if(!d){
@@ -4445,12 +4497,12 @@ async function v4OpenSheet(id, audioOnly){
        ghalatiyan jorna aur retry dena bekar hai —
        sirf asal wajah, koi button nahi. */
     const _blocked177 = v4SheetBlockedMsg(window._v4NativeErr);
-    if(_blocked177){ list.innerHTML = '<p class="v4-muted">' + _blocked177 + '</p>'; return; }
-    const nerr = window._v4NativeErr ? ' Phone se bhi nahi mila: ' + v4Esc(window._v4NativeErr) : '';
-    list.innerHTML = '<p class="v4-muted">Formats nahi mil sake: ' + v4Esc(_srvWhy) + nerr + '</p>' +
-      '<button data-id="' + id + '" onclick="v4OpenSheet(this.dataset.id)" style="margin-top:10px;padding:10px 22px;border:none;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;font-weight:700;font-size:15px;cursor:pointer">↻ Dobara try karein</button>';
+    if(_blocked177){ _st181.done = true; if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; } list.innerHTML = '<p class="v4-muted">' + _blocked177 + '</p>'; return; }
+    _fail181();
     return;
   }
+  _st181.done = true;
+  if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; }
   if(d.title) v4$('v4-sheet-title').textContent = d.title;
   if(d.channel) v4$('v4-sheet-channel').textContent = d.channel;
   const row = function(f){ const music = (f.format === 'mp3' || f.format === 'm4a'); return '<div class="v4-fmtrow" data-fmt="' + f.format + '" data-q="' + (f.quality || '') + '" data-nk="' + (f.native_key || '') + '" onclick="v4PickFmt(this)"><span class="ic">' + (music ? '🎵' : '▶') + '</span><span class="tx"><span class="nm">' + v4Esc(f.label) + '</span><span class="hint">' + v4FmtHint(f) + '</span></span>' + (f.size_mb != null ? '<span class="sz">' + (f.size_est ? '≈ ' : '') + f.size_mb + ' MB</span>' : '') + '<span class="v4-radio">✓</span></div>'; };
@@ -4466,12 +4518,27 @@ async function v4OpenSheet(id, audioOnly){
   if(!target && v4Sheet.audioOnly) target = list.querySelector('.v4-fmtrow');
   if(target) target.click();
 }
+
 function v4PickFmt(el){
   document.querySelectorAll('#v4-sheet-list .v4-fmtrow').forEach(function(x){ x.classList.remove('sel'); });
   el.classList.add('sel');
   v4Sheet.sel = {format: el.getAttribute('data-fmt'), quality: el.getAttribute('data-q') || null, nk: el.getAttribute('data-nk') || ''};
 }
-function v4CloseSheet(){ v4$('v4-sheetwrap').classList.remove('open'); v4Lock(false); }
+function v4CloseSheet(){
+  /* Update 181: band karna = chalti hui talaash
+     mansookh. Session barha do (der se aya jawab
+     radd), watchdog band karo, aur latke hue bridge
+     waiters ko null par resolve kar do taake flow
+     foran ruk jaye — band sheet dobara nahi khulti
+     aur nayi sheet kharab nahi hoti. Shorts wale
+     stream waiters (v4PageStrWait) ko hath nahi
+     lagta — wo is sheet ke nahi hain. */
+  v4SheetSeq++;
+  if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; }
+  try{ if(v4NativeFmtWait){ const _w181 = v4NativeFmtWait; v4NativeFmtWait = null; _w181(null); } }catch(e){}
+  try{ Object.keys(v4PageFmtWait).forEach(function(k){ const _w181 = v4PageFmtWait[k]; delete v4PageFmtWait[k]; if(_w181) _w181(null); }); }catch(e){}
+  v4$('v4-sheetwrap').classList.remove('open'); v4Lock(false);
+}
 function v4SheetDownload(force){
   if(!v4Sheet.sel){ v4Toast('Pehle ek quality chunein'); return; }
   /* Update 172: duplicate guard — phone par pehle se ho to
@@ -5597,8 +5664,27 @@ function v4AiCandTrack(b, ctx){
   if(prev && prev.el && prev.el !== b && prev.el.parentNode && !(prev.ctx && prev.ctx._started)) prev.el.remove();
   window._v4CandBubble = {el: b, ctx: ctx};
 }
+/* Update 181 (C1/C2): candidate list ki DATE line — pehli
+   item (server ka exact pin) apni jagah, baqi sab asal
+   upload time par nayi-se-purani; date na mile to SAB SE
+   AAKHIR, asal tartib mein. Playlist ki asal tartib
+   (kind 'playlist') ko hath nahi lagta — woh exempt hai. */
+function v4AiSortCands(list, kind){
+  if(kind === 'playlist' || !list || list.length < 2) return list || [];
+  const dec = list.map(function(c, ix){ return {c: c, ix: ix, d: v4AgeDays({age: c.age || '', age_ts: (Number(c.timestamp) || Number(c.age_ts) || 0), age_min: (c.age_min != null ? c.age_min : null)})}; });
+  const head = dec[0], rest = dec.slice(1);
+  rest.sort(function(a, b){
+    if(a.d == null && b.d == null) return a.ix - b.ix;
+    if(a.d == null) return 1;
+    if(b.d == null) return -1;
+    if(a.d !== b.d) return a.d - b.d;
+    return a.ix - b.ix;
+  });
+  return [head].concat(rest).map(function(x){ return x.c; });
+}
 function v4RenderCandidates(b, candidates, opts){
   opts = opts || {};
+  candidates = v4AiSortCands(candidates || [], opts.kind || '');
   const ctx = {quality: opts.quality || '360p', format: opts.format || 'mp4', qexp: !!opts.qexp, show: opts.show || '', category: opts.category || '', kind: opts.kind || '', src: opts.src || '', items: candidates || [], sel: {}};
   const player = document.createElement('div'); b.appendChild(player); ctx.playerBox = player;
   const box = document.createElement('div'); box.className = 'v4-cand-box'; b.appendChild(box);
@@ -6254,6 +6340,7 @@ function v4AutoGet(){
   if(!c || typeof c !== 'object') c = {};
   if(!c.time || !/^\d{1,2}:\d{2}$/.test(c.time)) c.time = '21:00';
   if(!Array.isArray(c.shows)) c.shows = [];
+  if(!Array.isArray(c.deleted)) c.deleted = [];
   return c;
 }
 function v4AutoSet(c){
@@ -6291,21 +6378,131 @@ function v4AutoPlaylistId(v){
    rule. Channel/playlist JS ke paas khali ho to
    native se le lo (aam tor par JS hi likhta hai).
    Pure function — testable. */
+/* Update 181: UNION merge — KHAMI JO THEEK HUI:
+   purana merge sirf un shows ko milata tha jo JS mein
+   pehle se hon; native-only show hamesha ke liye gum
+   ho jata tha (aur v4AutoOnOpen ka JS->native dhakka
+   use native se bhi mita deta tha). Ab qawaid:
+   - Show dono mein se KISI mein bhi ho to rehta hai
+     (naam trim + chhoti haroof se bandha).
+   - Nishan (lastEp): 173 wala markEpoch rule barqarar
+     (bara epoch jeet-ta hai; barabar par bara number).
+   - Mode/quality/channel/playlist: jis copy ka
+     markEpoch naya, usi ke; barabar par JS copy.
+     Khali lock dusri copy se bhar jata hai.
+   - lastNotifiedEp dono ka bara; addedAt dono ka
+     chhota (pehli add ka waqt).
+   - QABR (tombstone): 'deleted' fehrist — user ne
+     jaan boojh kar delete kiya ho to wo show dusri
+     copy se zinda NAHI hota. Dobara add (addedAt qabr
+     ke waqt se naya) qabr ko purana kar deta hai.
+   Pure function — testable. */
+function v4AutoNormName(n){ return String(n || '').trim().toLowerCase(); }
+function v4AutoTombMap(c){
+  const m = {};
+  ((c && c.deleted) || []).forEach(function(t){
+    if(!t) return;
+    const k = v4AutoNormName(t.name); if(!k) return;
+    const at = Number(t.at || 0);
+    if(!(m[k] >= at)) m[k] = at;
+  });
+  return m;
+}
 function v4AutoMergeNative(c0, nc){
-  if(!nc || !Array.isArray(nc.shows)) return false;
+  if(!nc || typeof nc !== 'object') return false;
+  if(!Array.isArray(c0.shows)) c0.shows = [];
+  if(!Array.isArray(c0.deleted)) c0.deleted = [];
   let ch = false;
-  nc.shows.forEach(function(ns){
-    const ls = v4AutoFindShow(c0, ns.name); if(!ls) return;
-    if(!ls.channel && ns.channel){ ls.channel = ns.channel; ch = true; }
-    if(!ls.playlist && ns.playlist){ ls.playlist = ns.playlist; ch = true; }
+  const tomb = v4AutoTombMap(c0);
+  const nt = v4AutoTombMap(nc);
+  Object.keys(nt).forEach(function(k){ if(!(tomb[k] >= nt[k])){ tomb[k] = nt[k]; ch = true; } });
+  const isDead = function(s){
+    const t = tomb[v4AutoNormName(s && s.name)];
+    if(t == null || !(t > 0)) return false;
+    return !(Number(s.addedAt || 0) > t);
+  };
+  const before = c0.shows.length;
+  c0.shows = c0.shows.filter(function(s){ return s && !isDead(s); });
+  if(c0.shows.length !== before) ch = true;
+  (Array.isArray(nc.shows) ? nc.shows : []).forEach(function(ns){
+    if(!ns || !ns.name || isDead(ns)) return;
+    const ls = v4AutoFindShow(c0, ns.name);
+    if(!ls){
+      c0.shows.push({name: ns.name, mode: ns.mode || 'off', quality: ns.quality || '360p', lastEp: Number(ns.lastEp || 0), markEpoch: Number(ns.markEpoch || 0), lastNotifiedEp: Number(ns.lastNotifiedEp || 0), channel: ns.channel || '', playlist: ns.playlist || '', addedAt: Number(ns.addedAt || 0)});
+      ch = true;
+      return;
+    }
     const le = Number(ls.markEpoch || 0), ne = Number(ns.markEpoch || 0);
     const lv = Number(ls.lastEp || 0), nv = Number(ns.lastEp || 0);
     if(ne > le){ ls.lastEp = nv; ls.markEpoch = ne; ch = true; }
     else if(ne === le && nv > lv){ ls.lastEp = nv; ch = true; }
     const ln = Number(ls.lastNotifiedEp || 0), nn = Number(ns.lastNotifiedEp || 0);
     if(nn > ln){ ls.lastNotifiedEp = nn; ch = true; }
+    if(ne > le){
+      if(ns.mode && ns.mode !== ls.mode){ ls.mode = ns.mode; ch = true; }
+      if(ns.quality && ns.quality !== ls.quality){ ls.quality = ns.quality; ch = true; }
+      if(ns.channel !== undefined && (ns.channel || '') !== (ls.channel || '')){ ls.channel = ns.channel || ''; ch = true; }
+      if(ns.playlist !== undefined && (ns.playlist || '') !== (ls.playlist || '')){ ls.playlist = ns.playlist || ''; ch = true; }
+    } else {
+      if(!ls.channel && ns.channel){ ls.channel = ns.channel; ch = true; }
+      if(!ls.playlist && ns.playlist){ ls.playlist = ns.playlist; ch = true; }
+    }
+    const la = Number(ls.addedAt || 0), na = Number(ns.addedAt || 0);
+    const ma = (la && na) ? Math.min(la, na) : (la || na);
+    if(ma !== la){ ls.addedAt = ma; ch = true; }
   });
+  const alive = {};
+  c0.shows.forEach(function(s){ alive[v4AutoNormName(s.name)] = Number(s.addedAt || 0); });
+  const nd = [];
+  Object.keys(tomb).forEach(function(k){
+    if(alive[k] !== undefined && alive[k] > tomb[k]){ ch = true; return; }
+    nd.push({name: k, at: tomb[k]});
+  });
+  nd.sort(function(x, y){ return y.at - x.at; });
+  const capped = nd.slice(0, 50);
+  const oldDel = JSON.stringify(c0.deleted || []);
+  c0.deleted = capped;
+  if(JSON.stringify(capped) !== oldDel) ch = true;
   return ch;
+}
+/* Update 181: delete ka saaf helper — show fehrist
+   se nikalo AUR qabr ka nishan lagao; caller v4AutoSet
+   se DONO store ek hi action mein likhta hai, to
+   union merge use dusri copy se zinda nahi karega. */
+function v4AutoDeleteShow(c, name){
+  const k = v4AutoNormName(name);
+  c.shows = (c.shows || []).filter(function(x){ return v4AutoNormName(x && x.name) !== k; });
+  c.deleted = (c.deleted || []).filter(function(t){ return v4AutoNormName(t && t.name) !== k; });
+  c.deleted.push({name: k, at: Date.now()});
+  return c;
+}
+/* Update 181: KHUD-ILAAJ (self-heal) — JS + native
+   parho, UNION karo, ikhtilaf ho to mila hua nuskha
+   DONO jagah wapas likho. Ek taraf ki ek-dafa ki
+   gum-shudgi dusri taraf se khud theek ho jati hai;
+   show tab hi urta hai jab user khud delete kare
+   (qabr ka nishan sath chalta hai). */
+function v4AutoHeal(){
+  const c0 = v4AutoGet();
+  let nc = null;
+  try{
+    if(window.PlayTubeApp && PlayTubeApp.getAutoConfig){
+      const nj = PlayTubeApp.getAutoConfig();
+      if(nj) nc = JSON.parse(nj);
+    }
+  }catch(e){}
+  if(!nc) return c0;
+  const cntJ = c0.shows.length;
+  const cntN = Array.isArray(nc.shows) ? nc.shows.length : 0;
+  const ch = v4AutoMergeNative(c0, nc);
+  let namesDiff = false;
+  try{
+    const have = {};
+    c0.shows.forEach(function(s){ have[v4AutoNormName(s.name)] = 1; });
+    (Array.isArray(nc.shows) ? nc.shows : []).forEach(function(s){ if(s && !have[v4AutoNormName(s.name)]) namesDiff = true; });
+  }catch(e){}
+  if(ch || namesDiff || c0.shows.length !== cntJ || c0.shows.length !== cntN) v4AutoSet(c0);
+  return c0;
 }
 /* Saaf logic: episodes ki list se sirf woh jo lastEp se
    aage hon — tartib se (chhoti pehle), duplicate nahi,
@@ -6363,7 +6560,7 @@ async function v4AutoSuggestChannels(name){
     window._v4AutoChanCache[key].forEach(function(ch){ const op = document.createElement('option'); op.value = ch; dl.appendChild(op); });
   }catch(e){}
 }
-function v4AutoPanel(){ const b = v4AiBubble('🤖 Auto Mode — Mere Auto Hukam'); v4AutoRender(b); }
+function v4AutoPanel(){ try{ v4AutoHeal(); }catch(e){} const b = v4AiBubble('🤖 Auto Mode — Mere Auto Hukam'); v4AutoRender(b); }
 function v4AutoRender(b){
   const c = v4AutoGet();
   b.innerHTML = '';
@@ -6403,7 +6600,7 @@ function v4AutoRender(b){
     top.appendChild(qsel);
     const del = document.createElement('button'); del.className = 'v4-btn2'; del.textContent = '🗑';
     del.onclick = function(){
-      const cc = v4AutoGet(); cc.shows = cc.shows.filter(function(x){ return (x.name || '').toLowerCase() !== (s.name || '').toLowerCase(); }); v4AutoSet(cc);
+      const cc = v4AutoGet(); v4AutoDeleteShow(cc, s.name); v4AutoSet(cc);
       v4Toast('🗑 "' + s.name + '" Auto se hata diya');
       v4AutoRender(b);
     };
@@ -6454,7 +6651,8 @@ function v4AutoRender(b){
     if(v4AutoFindShow(cc, nm)){ v4Toast('Ye drama pehle se Auto mein hai'); return; }
     const _pv = apin.value.trim();
     if(_pv && !v4AutoPlaylistId(_pv)){ v4Toast('Playlist link samajh nahi aya — sahi link paste karein'); return; }
-    cc.shows.push({name: nm, mode: amode.value, quality: aq.value, lastEp: 0, channel: acin.value.trim(), playlist: _pv ? v4AutoPlaylistId(_pv) : ''});
+    cc.deleted = (cc.deleted || []).filter(function(t){ return v4AutoNormName(t && t.name) !== nm.toLowerCase(); });
+    cc.shows.push({name: nm, mode: amode.value, quality: aq.value, lastEp: 0, channel: acin.value.trim(), playlist: _pv ? v4AutoPlaylistId(_pv) : '', addedAt: Date.now()});
     v4AutoSet(cc);
     v4Toast('✓ "' + nm + '" Auto mein save ho gaya');
     v4AutoRender(b);
@@ -6544,22 +6742,13 @@ async function v4AutoCheckShow(s){
 }
 async function v4AutoOnOpen(){
   try{
-    const c0 = v4AutoGet();
-    v4AutoSyncNative(c0);
+    /* Update 181: pehle UNION heal — purana tartib
+       (JS ka dhakka pehle, merge baad mein) ek purani
+       JS copy ke hote hi native ke naye shows DONO
+       store se hamesha ke liye mita deta tha. Ab:
+       dono parho, union karo, mila hua DONO jagah. */
+    const c0 = v4AutoHeal();
     if(!c0.shows.some(function(s){ return s.mode && s.mode !== 'off'; })) return;
-    /* Native (alarm) taraf barhi hui lastEp pehle merge */
-    try{
-      if(window.PlayTubeApp && PlayTubeApp.getAutoConfig){
-        const nj = PlayTubeApp.getAutoConfig();
-        if(nj){
-          const nc = JSON.parse(nj);
-          /* Update 173: merge ab v4AutoMergeNative se —
-             markEpoch wala rule (lock ke neeche ghataya
-             gaya nishan JS se wapas nahi barhta). */
-          if(v4AutoMergeNative(c0, nc)){ try{ localStorage.setItem('pt_ai_auto', JSON.stringify(c0)); }catch(e){} v4AutoSyncNative(c0); }
-        }
-      }
-    }catch(e){}
     /* Background check ke pending alerts istemal karo */
     try{
       if(window.PlayTubeApp && PlayTubeApp.getAutoPending){
@@ -13496,6 +13685,37 @@ def _ai_age_str(ts):
     return f"{_s // (365 * 86400)}y ago"
 
 
+def _ai_ts_from_age_text(text):
+    # Update 181 (C2): age TEXT ('3 days ago' / '2h ago') se
+    # takreeban epoch — SIRF sort ke liye; display hamesha asal
+    # text hi rehta hai, nakli date kabhi nahi banti. Samajh
+    # na aye to 0 (date maloom nahi).
+    try:
+        _m = _age_minutes(text or '')
+    except Exception:
+        _m = None
+    if _m is None:
+        return 0
+    return int(time.time()) - int(_m) * 60
+
+
+def _ai_sort_cands_date(out, pin_first=False):
+    # Update 181 (C1): candidate list ki DATE line — sab se
+    # nayi pehle, sab se purani aakhir; jinki date maloom
+    # nahi woh SAB SE AAKHIR, apni asal tartib mein — beech
+    # mein kabhi nahi ghuste. pin_first=True par pehli item
+    # (exact match, relevance #1) apni jagah rehti hai aur
+    # baqi sort hoti hai (standing rules 1+2 barqarar).
+    def _key(_ix_c):
+        _ix, _c = _ix_c
+        _ts = _c.get('timestamp') or _c.get('age_ts') or 0
+        return (0 if _ts else 1, -(_ts or 0), _ix)
+    if pin_first and len(out) > 1:
+        _rest = sorted(enumerate(out[1:]), key=_key)
+        return [out[0]] + [_c for _ix, _c in _rest]
+    return [_c for _ix, _c in sorted(enumerate(out), key=_key)]
+
+
 def _ai_fill_ages(out, query):
     # Update 110: yt-dlp flat entries mein timestamp nahi ata (sab 0
     # rehta hai), isiliye AI rows ka time YouTube results page ke
@@ -13510,6 +13730,17 @@ def _ai_fill_ages(out, query):
             for _c in out:
                 if not _c.get('age') and _c.get('video_id') in _map:
                     _c['age'] = _map[_c['video_id']]
+        # Update 181 (C2): jinki age sirf TEXT mein mili, unka
+        # sortable timestamp bhi usi asal text se banta hai —
+        # warna woh sort mein 0 reh kar beech mein ghus jati
+        # theen (2026-11-29 ki recording wali khami).
+        for _c in out:
+            if not _c.get('timestamp') and _c.get('age'):
+                _ts181 = _ai_ts_from_age_text(_c.get('age'))
+                if _ts181:
+                    _c['timestamp'] = _ts181
+            if not _c.get('age') and _c.get('timestamp'):
+                _c['age'] = _ai_age_str(_c.get('timestamp'))
     except Exception:
         pass
     return out
@@ -13564,15 +13795,19 @@ def _ai_candidates(parsed, query=None):
                                        or e.get('release_timestamp') or 0)})
         if len(out) >= 50:
             break
-    if eps:
-        _pat = f"episode {eps[0]}"
-        out.sort(key=lambda x: 0 if _pat in (x.get('title') or '').lower()
-                 else 1)
-    else:
-        # Update 105: latest pehle (jahan date mile) — user ki demand
-        # "latest 20 video ani chiya".
-        out.sort(key=lambda x: -(x.get('timestamp') or 0))
     _ai_fill_ages(out, query)
+    if eps:
+        # pin group (episode N wali) pehle; har group ke andar
+        # date ki line — nayi pehle, na-maloom aakhir.
+        _pat = f"episode {eps[0]}"
+        out.sort(key=lambda x: (
+            0 if _pat in (x.get('title') or '').lower() else 1,
+            0 if (x.get('timestamp') or 0) else 1,
+            -(x.get('timestamp') or 0)))
+    else:
+        # Update 181 (C1): pehli item = exact match (relevance
+        # #1) apni jagah; baqi SAB date ki line mein.
+        out = _ai_sort_cands_date(out, pin_first=True)
     return out
 
 
@@ -14224,8 +14459,8 @@ def _ai_channel_candidates(channel):
     entries = [e for e in ((info or {}).get('entries') or [])
                if e and e.get('id')]
     out = _ai_cand_from_entries(entries, 50)
-    out.sort(key=lambda x: -(x.get('timestamp') or 0))
     _ai_fill_ages(out, channel)
+    out = _ai_sort_cands_date(out)
     return out
 
 
@@ -14260,6 +14495,7 @@ def _ai_similar_candidates(sim):
     out = _ai_cand_from_entries(entries, 50)
     out.sort(key=lambda x: -(x.get('view_count') or 0))
     _ai_fill_ages(out, _q)
+    out = _ai_sort_cands_date(out)
     return out
 
 
@@ -14394,7 +14630,7 @@ def api_ai_taza():
                     'channel': _sn.get('channelTitle') or '',
                     'duration': _it.get('duration'),
                     'view_count': _it.get('view_count'),
-                    'timestamp': 0,
+                    'timestamp': int(time.time()) - int(_am * 60),
                     'age': _it.get('age_text') or '',
                     '_amin': _am}
 
@@ -15285,7 +15521,9 @@ def _vsong_candidates(query, cap=25):
         info = None
     entries = [e for e in ((info or {}).get('entries') or [])
                if e and e.get('id')]
-    return _ai_cand_from_entries(entries, cap)
+    _out181 = _ai_cand_from_entries(entries, cap)
+    _ai_fill_ages(_out181, query)
+    return _ai_sort_cands_date(_out181, pin_first=True)
 
 
 @app.route('/api/ai/video-song', methods=['POST'])
