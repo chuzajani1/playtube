@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 97  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 98  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1866,7 +1866,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">97</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">98</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -1934,8 +1934,10 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <button class="v4-btn2" onclick="v4Show('tools')">← Tools</button>
       <div class="v4-h" style="margin-top:10px">❌ Fail Hui <span id="v4-dl-failcount"></span></div>
       <p class="v4-muted">Jo downloads kisi wajah se fail ho gayin, wo yahan hain — dobara try ya delete yahin se ho ga. Downloads page par sirf mukammal (complete) downloads dikhti hain.</p>
+      <div id="v4-fail-selbar" class="v4-selbar" style="display:none"></div>
       <div id="v4-phone-failed"></div>
       <div id="v4-dl-failed"><p class="v4-muted">Koi fail download nahi</p></div>
+      <div id="v4-fail-bar"></div>
     </section>
 
     <section id="v4-view-ai" class="v4-view">
@@ -2360,6 +2362,7 @@ function v4Show(view){
   try{
     if(view !== 'downloading' && v4State.view === 'downloading' && v4ActSel.on){ v4ActSelectMode(); return; }
     if(view !== 'downloads' && v4State.view === 'downloads' && v4DlSel.on){ v4DlSelectMode(); return; }
+    if(view !== 'failed' && v4State.view === 'failed' && v4FailSel187.on){ v4FailSelectMode187(); return; }
   }catch(e){}
   v4CloseAllOverlays();
   /* Update 186 (FIX 1): navigation watchdog — Shorts
@@ -4652,6 +4655,7 @@ function v4Back(){
   try{
     if(v4State.view === 'downloading' && v4ActSel.on){ v4ActSelectMode(); return; }
     if(v4State.view === 'downloads' && v4DlSel.on){ v4DlSelectMode(); return; }
+    if(v4State.view === 'failed' && v4FailSel187.on){ v4FailSelectMode187(); return; }
   }catch(e){}
   const vd = v4$('v4-video');
   if(vd){ try{ vd.pause(); vd.removeAttribute('src'); vd.load(); }catch(e){} }
@@ -5359,6 +5363,197 @@ function v4QueueToggle(el, hold){
   try{ v4FolderSched(); }catch(e){}
   window._v4phSig = ''; v4PhoneDlRender();
 }
+/* ============================================================
+   Update 187 (Part C): FAILED PAGE ki apni selection —
+   185 Part 4 wali rawish (long-press ~1s, top bar,
+   bottom bar) lekin Failed page ke andar hi. 185 ki
+   bars Downloads/Downloading views mein hain; yahan
+   fail rows par long-press v4ActSel khol deta tha jis
+   ke bars dusre (chhupe) page par thay — user ko kuch
+   nazar hi nahi ata tha. Keys: 'n:<native id>' (phone
+   ki fail/stopped entry), 'q:<jobKey>:<idx>' (mehfooz
+   line 184 ki fail item), 's:<downloadId>' (server ki
+   fail download). Try Again har item ko USI raste se
+   dobara start karta hai jahan se woh ayi thi; jahan
+   asal choice mehfooz hi nahi (sheet wali phone
+   download) wahan nakli restart NAHI — usi video ki
+   sheet khulti hai. Delete pakka hai: native entry +
+   mehfooz line + server record, teeno saaf. */
+let v4FailSel187 = {on: false, set: {}};
+function v4FailSelCount187(){ return Object.keys(v4FailSel187.set).length; }
+function v4FailRender187(){
+  const bar = v4$('v4-fail-selbar'), bb = v4$('v4-fail-bar');
+  const n = v4FailSelCount187();
+  if(bar){
+    if(v4FailSel187.on){
+      bar.style.display = '';
+      /* Part D wala usool: bar EK dafa banta hai,
+         ginati sirf text node se badalti hai. */
+      if(!bar.getAttribute('data-built187')){
+        bar.setAttribute('data-built187', '1');
+        bar.innerHTML = '<button class="v4-iconbtn" onclick="v4FailSelectMode187()">✕</button><b style="flex:1" id="v4-fail-selcount"></b><button class="v4-iconbtn" onclick="v4FailSelectAll187()">☑ Select all</button>';
+      }
+      const c = document.getElementById('v4-fail-selcount'); if(c) c.textContent = n + ' items';
+    } else bar.style.display = 'none';
+  }
+  if(bb){
+    bb.innerHTML = v4FailSel187.on ? '<div style="position:fixed;left:10px;right:10px;bottom:76px;z-index:960;background:linear-gradient(90deg,#7c3aed,#6d28d9);border-radius:14px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px"><b style="flex:1;color:#fff">' + n + ' select hain</b><button style="background:#fff;color:#6d28d9;border:none;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer" onclick="v4FailTryAgain187()">↻ Try Again</button><button style="background:#e5484d;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer" onclick="v4FailBulkDelete187()">🗑 Delete</button></div>' : '';
+  }
+  window._v4phSig = '';
+  try{ v4PhoneDlRender(); }catch(e){}
+  try{ v4RenderDownloads(); }catch(e){}
+}
+function v4FailSelectMode187(){
+  v4FailSel187.on = !v4FailSel187.on;
+  if(!v4FailSel187.on) v4FailSel187.set = {};
+  v4FailRender187();
+}
+function v4FailToggle187(el){
+  const k = el.getAttribute('data-fk'); if(!k) return;
+  if(v4FailSel187.set[k]) delete v4FailSel187.set[k]; else v4FailSel187.set[k] = 1;
+  v4FailRender187();
+}
+/* Failed page par is waqt jo rows DIKH rahi hain,
+   unhi ki keys — Select all inhi par lagega taake
+   ginati aur ticks hamesha barabar hon (Part D ki
+   seekh: ginati barh jaye aur tick na lage, ye na ho). */
+function v4FailKeys187(){
+  const keys = [];
+  (window._v4LastLive || []).forEach(function(p){ if(p.status === 'failed' || p.status === 'stopped') keys.push('n:' + p.id); });
+  try{ v4AiQueueList(window._v4LastLive || []).forEach(function(q){ if(q.st === 'failed') keys.push('q:' + q.jobKey + ':' + q.idx); }); }catch(e){}
+  (v4DlData.list || []).forEach(function(d){ if(d.status === 'failed') keys.push('s:' + d.downloadId); });
+  return keys;
+}
+function v4FailSelectAll187(){
+  const keys = v4FailKeys187();
+  const allOn = keys.length && keys.every(function(k){ return v4FailSel187.set[k]; });
+  v4FailSel187.set = {};
+  if(!allOn) keys.forEach(function(k){ v4FailSel187.set[k] = 1; });
+  v4FailRender187();
+}
+function v4FailQueueRowHtml187(q){
+  const fk = 'q:' + q.jobKey + ':' + q.idx;
+  const t2 = '<span style="color:var(--v4danger)">Fail ho gaya — AI wali download</span>' + (q.err ? ' • ' + v4Esc(q.err) : '');
+  if(v4FailSel187.on){
+    const isS = !!v4FailSel187.set[fk];
+    return '<div class="v4-dlrow' + (isS ? ' sel' : '') + '" data-lp187="fail" data-fk="' + v4Esc(fk) + '" onclick="v4FailToggle187(this)" style="cursor:pointer"><span class="v4-check' + (isS ? ' on' : '') + '">✓</span><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
+  }
+  return '<div class="v4-dlrow" data-lp187="fail" data-fk="' + v4Esc(fk) + '"><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
+}
+/* Ek mehfooz-line item ka dobara start — AI folder ke
+   ↻ (v4PhoneJobRetryItem) wala hi tareeqa: purani item
+   'deleted', nayi EK-item job usi quality/format/folder
+   mein (concurrency gate + guest usool JobStart ke
+   andar hi lagte hain). */
+function v4FailRestartQueue187(jobKey, idx){
+  const job = (window._v4PhoneJobs || {})[jobKey]; if(!job) return false;
+  const it = (job.items || [])[idx];
+  if(!it || it._st === 'done' || it._st === 'deleted' || it._st === 'downloading' || it._st === 'starting') return false;
+  it._st = 'deleted'; it._err = '';
+  v4PhoneJobStart([{video_id: it.video_id, title: it.title}], job.quality, job.format, '', job.show || '', {key: job.folderKey, title: job.folderTitle});
+  if(job.folderKey) v4AiFolderRender(job.folderKey);
+  return true;
+}
+/* Native fail/stopped entry kis job ki hai? videoId se
+   — fail/ustop/held halat wali item hi milti hai. */
+function v4FailFindJobItem187(videoId){
+  const jobs = window._v4PhoneJobs || {};
+  let found = null;
+  Object.keys(jobs).forEach(function(jk){
+    if(found) return;
+    const job = jobs[jk]; if(!job || !job.items) return;
+    job.items.forEach(function(it, i){
+      if(found || !it || it.video_id !== videoId) return;
+      if(it._st === 'failed' || it._st === 'ustop' || it._hold || job.userStopped) found = {jobKey: jk, idx: i};
+    });
+  });
+  return found;
+}
+async function v4FailTryAgain187(){
+  const keys = Object.keys(v4FailSel187.set);
+  if(!keys.length){ v4Toast('Pehle fail downloads select karein'); return; }
+  try{ v4PhoneQueueEnsure(); }catch(e){}
+  const liveById = {}; (window._v4LastLive || []).forEach(function(p){ liveById[p.id] = p; });
+  let restarted = 0, sheetVid = '', sheetN = 0;
+  const doneKeys = [];
+  keys.forEach(function(k){
+    if(k.indexOf('q:') === 0){
+      const parts = k.slice(2).split(':'); const idx = Number(parts.pop()); const jk = parts.join(':');
+      if(v4FailRestartQueue187(jk, idx)){ restarted++; doneKeys.push(k); }
+    } else if(k.indexOf('n:') === 0){
+      const pid = k.slice(2); const ent = liveById[pid];
+      if(!ent || !ent.videoId) return;
+      const fj = v4FailFindJobItem187(ent.videoId);
+      if(fj && v4FailRestartQueue187(fj.jobKey, fj.idx)){
+        /* Purani fail entry saaf — row Failed list se
+           nikal jati hai; nayi entry Downloading mein. */
+        if(window.PlayTubeApp && PlayTubeApp.phoneDlRemove){ try{ PlayTubeApp.phoneDlRemove(pid); }catch(e){} }
+        restarted++; doneKeys.push(k);
+      } else {
+        /* Sheet wali download: asal format choice is
+           entry mein mehfooz NAHI (phoneDlState sirf
+           quality label deta hai) — nakli restart NAHI;
+           usi video ki sheet khol do. Row par likha bhi
+           yahi hai: 'sheet se dobara try karein'. */
+        sheetN++; if(!sheetVid) sheetVid = ent.videoId;
+      }
+    } else if(k.indexOf('s:') === 0){
+      const id = k.slice(2);
+      if(v4DlMap[id] && v4DlMap[id].videoId){ v4RetryDl(id); restarted++; doneKeys.push(k); }
+    }
+  });
+  doneKeys.forEach(function(k){ delete v4FailSel187.set[k]; });
+  if(!v4FailSelCount187()) v4FailSel187.on = false;
+  window._v4phSig = '';
+  try{ v4PhoneDlRender(); }catch(e){}
+  try{ v4LoadDownloads(); }catch(e){}
+  v4FailRender187();
+  if(restarted) v4Toast('↻ ' + restarted + ' downloads dobara start ho gayin');
+  if(sheetVid){
+    v4OpenSheet(sheetVid);
+    if(sheetN > 1) v4Toast('Sheet wali videos ek ek karke try karein — pehli ki sheet khul gayi hai');
+  }
+}
+async function v4FailBulkDelete187(){
+  const keys = Object.keys(v4FailSel187.set);
+  if(!keys.length){ v4Toast('Pehle fail downloads select karein'); return; }
+  /* 185 Part 4 wala hi shared confirm popup. */
+  v4ConfirmDel185(keys.length, async function(){
+    try{ v4PhoneQueueEnsure(); }catch(e){}
+    const liveById = {}; (window._v4LastLive || []).forEach(function(p){ liveById[p.id] = p; });
+    const srv = [];
+    keys.forEach(function(k){
+      if(k.indexOf('n:') === 0){
+        const pid = k.slice(2); const ent = liveById[pid];
+        if(ent && ent.videoId){
+          Object.keys(window._v4PhoneJobs || {}).forEach(function(jk){
+            const job = window._v4PhoneJobs[jk]; if(!job) return;
+            (job.items || []).forEach(function(it){
+              if(it && it.video_id === ent.videoId && it._st !== 'done' && it._st !== 'deleted'){ it._st = 'deleted'; if(it._timer){ clearInterval(it._timer); it._timer = null; } }
+            });
+          });
+        }
+        if(window.PlayTubeApp && PlayTubeApp.phoneDlRemove){ try{ PlayTubeApp.phoneDlRemove(pid); }catch(e){} }
+      } else if(k.indexOf('q:') === 0){
+        const parts = k.slice(2).split(':'); const idx = Number(parts.pop()); const jk = parts.join(':');
+        const job = (window._v4PhoneJobs || {})[jk];
+        const it = job && (job.items || [])[idx];
+        if(it && it._st !== 'done'){ it._st = 'deleted'; if(it._timer){ clearInterval(it._timer); it._timer = null; } }
+        try{ if(job) v4PhoneJobRender(job); }catch(e){}
+      } else if(k.indexOf('s:') === 0){ srv.push(k.slice(2)); }
+    });
+    for(let i = 0; i < srv.length; i++){ await v4Fetch('/api/delete-download/' + srv[i], {method: 'DELETE'}); }
+    /* Mehfooz line bhi saaf — band karke kholne par
+       delete ki hui item wapas NAHI ati (184 ka usool). */
+    try{ v4PhoneQueueSave(); }catch(e){}
+    v4FailSel187 = {on: false, set: {}};
+    window._v4phSig = '';
+    try{ v4PhoneDlRender(); }catch(e){}
+    try{ v4LoadDownloads(); }catch(e){}
+    v4FailRender187();
+    v4Toast('🗑 ' + keys.length + ' fail downloads delete ho gayin');
+  });
+}
 function v4PhoneFolderHtml(active, queue){
   const run = active.filter(function(p){ return p.status === 'running' || p.status === 'starting'; });
   const wait = active.filter(function(p){ return p.status === 'paused' || p.status === 'waiting'; });
@@ -5398,11 +5593,19 @@ function v4PhoneRowHtml(p){
     btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
   }
   const bar = (p.status === 'running' || p.status === 'paused') ? '<div class="v4-bar"><i data-pdbar style="width:' + (p.percent || 0) + '%"></i></div>' : '';
+  /* Update 187 (Part C): fail/stopped rows sirf Failed
+     page par ati hain — wahan ki selection FailSel hai
+     (ActSel ke bars dusre page par hain). */
+  if((p.status === 'failed' || p.status === 'stopped') && v4FailSel187.on){
+    const isSelF = !!v4FailSel187.set['n:' + (p.id || '')];
+    return '<div class="v4-dlrow' + (isSelF ? ' sel' : '') + '" data-lp187="fail" data-fk="n:' + pid + '" onclick="v4FailToggle187(this)" style="cursor:pointer"><span class="v4-check' + (isSelF ? ' on' : '') + '">✓</span>' + th + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
+  }
   if(v4ActSel.on){
     const isSelP = !!v4ActSel.phone[p.id];
     return '<div class="v4-dlrow' + (isSelP ? ' sel' : '') + '" data-pid="' + pid + '" data-lp185="act" data-kind="phone" onclick="v4ActTogglePhone(this)" style="cursor:pointer"><span class="v4-check' + (isSelP ? ' on' : '') + '">✓</span>' + th + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div>' + bar + '<div class="t2">' + t2 + '</div></div></div>';
   }
-  return '<div class="v4-dlrow" data-prow="' + pid + '" data-lp185="act" data-kind="phone" data-pid="' + pid + '">' + th + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div>' + bar + '<div class="t2">' + t2 + '</div></div>' + btns + '</div>';
+  const _lpF187 = (p.status === 'failed' || p.status === 'stopped') ? (' data-lp187="fail" data-fk="n:' + pid + '"') : ' data-lp185="act" data-kind="phone"';
+  return '<div class="v4-dlrow" data-prow="' + pid + '"' + _lpF187 + ' data-pid="' + pid + '">' + th + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div>' + bar + '<div class="t2">' + t2 + '</div></div>' + btns + '</div>';
 }
 /* Update 137: complete video ki pic ya naam par click —
    wahi downloaded file player mein khulti hai (us player
@@ -5742,12 +5945,20 @@ function v4PhoneDlRender(){
   const queue = v4AiQueueList(live);
   window._v4LastLive = live;
   window._v4LastQueue = queue;
-  const sig = live.map(function(p){ return p.id + ':' + p.status; }).join(',') + '#' + stored.length + '#' + queue.map(function(q){ return q.jobKey + ':' + q.idx + ':' + q.st; }).join(',') + '#' + (window._v4SrvSig || '');
+  /* Update 187 (Part D): sig mein DONO selections bhi —
+     pehle selection badalne par sig wohi rehti thi, to
+     phone wali rows dobara paint hi nahi hoti theen
+     (ginati badal jati, ticks nahi lagte thay). */
+  const sig = live.map(function(p){ return p.id + ':' + p.status; }).join(',') + '#' + stored.length + '#' + queue.map(function(q){ return q.jobKey + ':' + q.idx + ':' + q.st; }).join(',') + '#' + (window._v4SrvSig || '') + '#D' + (v4DlSel.on ? Object.keys(v4DlSel.set).sort().join('.') : 'x') + '#F' + (v4FailSel187.on ? Object.keys(v4FailSel187.set).sort().join('.') : 'x');
   if(sig !== window._v4phSig){
     window._v4phSig = sig;
     boxA.innerHTML = (active.length || queue.length || (window._v4SrvActives || []).length) ? v4DlSummaryCardHtml(v4DlSummary(active, queue, window._v4SrvActives || [])) : '';
     const boxF = v4$('v4-phone-failed');
-    if(boxF) boxF.innerHTML = bad.map(v4PhoneRowHtml).join('');
+    /* Update 187 (Part C): mehfooz line (184) ki fail
+       items bhi Failed page par — jin ki native entry
+       nahi rahi. Dohari nahi hotin: queue list live
+       entry wali items pehle hi chhod deti hai. */
+    if(boxF) boxF.innerHTML = bad.map(v4PhoneRowHtml).join('') + queue.filter(function(q){ return q.st === 'failed'; }).map(v4FailQueueRowHtml187).join('');
     let doneHtml = '';
     stored.forEach(function(s){ if(s.priv) return; if(liveKeys[(s.title || '') + '|' + (s.quality || '')]) return; doneHtml += v4PhoneStoredRow(s); });
     boxD.innerHTML = doneHtml;
@@ -5819,7 +6030,17 @@ function v4DlSelectAll(){
   try{ (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ ids.push('ph:' + encodeURIComponent(s.title || '') + '|' + encodeURIComponent(s.quality || '')); }); }catch(e){}
   const allOn = ids.length && ids.every(function(id){ return v4DlSel.set[id]; });
   v4DlSel.set = {}; if(!allOn) ids.forEach(function(id){ v4DlSel.set[id] = 1; });
-  v4RenderDownloads();
+  /* Update 187 (Part D — device saboot 2026-11-29
+     15:50, Update 185 Part 4 ki khami): pehle Select
+     all SIRF v4RenderDownloads bulata tha — phone
+     wali rows v4PhoneDlRender se banti hain aur us
+     ki sig mein selection tha hi nahi, to ginati
+     13 ho jati thi magar kisi row par ✓ tick nahi
+     lagta tha. Ab sig mein selection bhi hai
+     (v4PhoneDlRender) aur yahan bhi baqi functions
+     ki rawish par dono render bulao. Toggle waisa
+     hi: sab select hon to dabane se saaf. */
+  window._v4phSig = ''; v4RenderDownloads(); try{ v4PhoneDlRender(); }catch(e){}
 }
 async function v4DlBulkPrivate(){
   const ids = Object.keys(v4DlSel.set); if(!ids.length){ v4Toast('Pehle videos select karein'); return; }
@@ -5859,9 +6080,17 @@ function v4DlRowHtml(d, selOn){
     ? '<div class="v4-dlmeta" style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(d.error || 'error') + '</div>'
     : '<div class="v4-dlmeta">' + v4Esc([d.quality || d.format || '', v4MB(d.file_size)].filter(Boolean).join(' • ')) + '</div>';
   const info = '<div class="v4-dlinfo"' + playAttr + '><div class="v4-dltitle">' + v4Esc(d.title || '') + '</div>' + meta + '</div>';
+  /* Update 187 (Part C): Failed page par server ki fail
+     rows FailSel se paint hoti hain (ye rows sirf wahin
+     ati hain — #v4-dl-failed ke andar). */
+  if(failed && v4FailSel187.on){
+    const isSelF2 = !!v4FailSel187.set['s:' + d.downloadId];
+    return '<div class="v4-dlrow2' + (isSelF2 ? ' sel' : '') + '" data-lp187="fail" data-fk="s:' + d.downloadId + '" onclick="v4FailToggle187(this)"><span class="v4-check' + (isSelF2 ? ' on' : '') + '">✓</span>' + thumb + info + '</div>';
+  }
   if(selOn) return '<div class="v4-dlrow2' + (isSel ? ' sel' : '') + '" data-id="' + d.downloadId + '" data-lp185="dl" data-lpk="' + d.downloadId + '" onclick="v4DlToggleSel(this.dataset.id)"><span class="v4-check' + (isSel ? ' on' : '') + '">✓</span>' + thumb + info + '</div>';
   const retryBtn = (failed && vid && !(d.platform && d.platform !== 'YouTube')) ? '<button class="v4-roundbtn teal" title="Retry — dobara download" data-id="' + d.downloadId + '" onclick="event.stopPropagation();v4RetryDl(this.dataset.id)">↻</button>' : '';
-  return '<div class="v4-dlrow2" data-lp185="dl" data-lpk="' + d.downloadId + '">' + thumb + info + retryBtn + '<button class="v4-dotbtn" data-id="' + d.downloadId + '" onclick="v4DlMenu(this.dataset.id)">⋮</button></div>';
+  const _lpF187d = failed ? (' data-lp187="fail" data-fk="s:' + d.downloadId + '"') : (' data-lp185="dl" data-lpk="' + d.downloadId + '"');
+  return '<div class="v4-dlrow2"' + _lpF187d + '>' + thumb + info + retryBtn + '<button class="v4-dotbtn" data-id="' + d.downloadId + '" onclick="v4DlMenu(this.dataset.id)">⋮</button></div>';
 }
 function v4PlayFile(id){
   const d = v4DlMap[id] || {};
@@ -6093,7 +6322,9 @@ function v4ActSelectAll(){
 function v4ActSelBarRender(){
   const bar = v4$('v4-dling-selbar'), bb = v4$('v4-dling-bar');
   if(bar){
-    if(v4ActSel.on){ bar.style.display = ''; bar.innerHTML = '<button class="v4-iconbtn" onclick="v4ActSelectMode()">✕</button><b style="flex:1">' + v4ActSelCount() + ' items</b><button class="v4-iconbtn" onclick="v4ActSelectAll()">☑ Select all</button>'; }
+    /* Update 187 (Part D): yahan bhi wohi usool — bar
+       ek dafa banta hai, ginati sirf text node se. */
+    if(v4ActSel.on){ bar.style.display = ''; if(!bar.getAttribute('data-built187')){ bar.setAttribute('data-built187', '1'); bar.innerHTML = '<button class="v4-iconbtn" onclick="v4ActSelectMode()">✕</button><b style="flex:1" id="v4-dling-selcount"></b><button class="v4-iconbtn" onclick="v4ActSelectAll()">☑ Select all</button>'; } const _ac187 = document.getElementById('v4-dling-selcount'); if(_ac187) _ac187.textContent = v4ActSelCount() + ' items'; }
     else bar.style.display = 'none';
   }
   if(bb){
@@ -6168,9 +6399,9 @@ function v4DlToggleSelPh(el){
    taake tap wala action (play/menu) na chale.
    Scroll (12px se zyada harkat) press mansookh. */
 let _v4LpT185 = null; let _v4LpInfo185 = null; let _v4LpSuppress185 = null;
-function _v4LpRow185(el){ return (el && el.closest) ? el.closest('[data-lp185]') : null; }
+function _v4LpRow185(el){ return (el && el.closest) ? (el.closest('[data-lp185]') || el.closest('[data-lp187]')) : null; }
 function v4Lp185Enter(row){
-  const kind = row.getAttribute('data-lp185');
+  const kind = row.getAttribute('data-lp185') || row.getAttribute('data-lp187');
   if(kind === 'dl'){
     const id = row.getAttribute('data-lpk'); if(!id) return;
     v4DlSel.on = true; v4DlSel.set[id] = 1;
@@ -6186,6 +6417,12 @@ function v4Lp185Enter(row){
     else if(k2 === 'queue'){ const qk = row.getAttribute('data-qkey'); if(qk) v4ActSel.queue[qk] = 1; }
     else if(k2 === 'srv'){ const id = row.getAttribute('data-sid'); if(id) v4ActSel.srv[id] = 1; }
     window._v4DlingSig = ''; v4DlingRender();
+  } else if(kind === 'fail'){
+    /* Update 187 (Part C): Failed page ki selection —
+       185 ki hi 900ms machinery, apna mode + apne bars. */
+    const fk = row.getAttribute('data-fk'); if(!fk) return;
+    v4FailSel187.on = true; v4FailSel187.set[fk] = 1;
+    v4FailRender187();
   }
 }
 document.addEventListener('pointerdown', function(e){
@@ -6226,10 +6463,21 @@ function v4RenderDownloads(){
          ✕ + ginti + Select all. Delete is bar mein
          nahi: neeche wali Delete bar sirf selection
          mode mein dikhti hai. */
-      selbar.innerHTML = '<button class="v4-iconbtn" onclick="v4DlSelectMode()">✕</button>' +
-        '<b style="flex:1">' + n + ' items</b>' +
-        '<button class="v4-iconbtn" onclick="v4DlSelectAll()">☑ Select all</button>' +
-        '<button class="v4-iconbtn" onclick="v4DlBulkPrivate()">🔒 Private</button>';
+      /* Update 187 (Part D): bar EK dafa banta hai —
+         ginati sirf us ke text node se badalti hai.
+         Har render par poora innerHTML dobara likhne
+         se device par purani ginati nayi ke peeche
+         ghost ki tarah dikhti thi ('13 items' ke
+         peeche '0 items' — 15:50 ki recording). */
+      try{ document.querySelectorAll('#v4-dl-selbar').forEach(function(x, xi){ if(xi > 0) x.remove(); }); }catch(e){}
+      if(!selbar.getAttribute('data-built187')){
+        selbar.setAttribute('data-built187', '1');
+        selbar.innerHTML = '<button class="v4-iconbtn" onclick="v4DlSelectMode()">✕</button>' +
+          '<b style="flex:1" id="v4-dl-selcount"></b>' +
+          '<button class="v4-iconbtn" onclick="v4DlSelectAll()">☑ Select all</button>' +
+          '<button class="v4-iconbtn" onclick="v4DlBulkPrivate()">🔒 Private</button>';
+      }
+      const _sc187 = document.getElementById('v4-dl-selcount'); if(_sc187) _sc187.textContent = n + ' items';
     } else selbar.style.display = 'none';
   }
   const delbar185 = v4$('v4-dl-delbar');
@@ -6678,34 +6926,109 @@ async function v4AiEpisodes(el){
   const d = r.data || {};
   if(!r.ok || !d.episodes || !d.episodes.length){ b.textContent = '😔 "' + show + '" ki episodes nahi mil sakein — naam check karke dobara try karein.'; return; }
   window._v4EpItems = d.episodes;
-  b._epItems = d.episodes; b._epShow = show; b._baqi = false;
-  b.textContent = '📂 "' + show + '" — ' + d.episodes.length + ' episodes mil gayi. Jo chahiye us par tap karein, ya sab ek sath download karein:';
+  b._epItems = d.episodes; b._epShow = show; b._baqi = false; b._epSel = {};
+  b.textContent = '📂 "' + show + '" — ' + d.episodes.length + ' episodes mil gayi. Jo chahiye select karein, sirf wohi download hongi:';
   const all = document.createElement('button'); all.className = 'v4-btn2'; all.textContent = '⬇ Sab episodes download karein'; all.style.margin = '8px 0';
   all.onclick = function(){ v4AiPickAll(this); };
   b.appendChild(document.createElement('br')); b.appendChild(all);
   const tg = document.createElement('button'); tg.className = 'v4-btn2'; tg.textContent = '🎯 Sirf baqi: OFF'; tg.style.margin = '8px 0 8px 6px';
-  tg.onclick = function(){ b._baqi = !b._baqi; this.textContent = '🎯 Sirf baqi: ' + (b._baqi ? 'ON' : 'OFF'); v4RenderEpRows(b); };
+  tg.onclick = function(){ b._baqi = !b._baqi; this.textContent = '🎯 Sirf baqi: ' + (b._baqi ? 'ON' : 'OFF'); if(b._baqi) v4EpBaqiPrune187(b); v4RenderEpRows(b); v4EpSelUpdate187(b); };
   b.appendChild(tg);
+  /* Update 187 (Part A): selection header — ginati +
+     Sab select / Clear (rows se pehle). */
+  const shdr = document.createElement('div'); shdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin:2px 2px 6px;font-size:12px';
+  const scnt = document.createElement('span'); scnt.textContent = '0 select'; shdr.appendChild(scnt); b._epSelCount = scnt;
+  const sacts = document.createElement('span');
+  const sall = document.createElement('span'); sall.textContent = 'Sab select'; sall.style.cssText = 'color:#a78bfa;cursor:pointer';
+  sall.onclick = function(){ v4EpSelectAll187(b); };
+  const sclr = document.createElement('span'); sclr.textContent = 'Clear'; sclr.style.cssText = 'color:#a78bfa;cursor:pointer;margin-left:10px';
+  sclr.onclick = function(){ b._epSel = {}; v4RenderEpRows(b); v4EpSelUpdate187(b); };
+  sacts.appendChild(sall); sacts.appendChild(sclr); shdr.appendChild(sacts);
+  b.appendChild(shdr);
   const box = document.createElement('div'); box.className = 'v4-cand-box'; b.appendChild(box); b._epBox = box;
   v4RenderEpRows(b);
-  v4EnsureDlCache(function(){ if(b._baqi) v4RenderEpRows(b); });
+  /* Update 187 (Part A): sticky download button —
+     sirf select ki hui episodes, EK job. */
+  const go = document.createElement('button'); go.className = 'v4-bigbtn'; go.textContent = '⬇ Download karein (0 select)'; go.disabled = true;
+  go.style.cssText = 'margin-top:10px;opacity:.55;position:sticky;bottom:6px;z-index:5';
+  go.onclick = function(){ v4AiEpGoSel187(b); };
+  b._epGoBtn = go; b.appendChild(go);
+  v4EnsureDlCache(function(){ if(b._baqi){ v4EpBaqiPrune187(b); v4RenderEpRows(b); v4EpSelUpdate187(b); } });
 }
 function v4RenderEpRows(b){
   const box = b._epBox; if(!box) return;
   const got = b._baqi ? v4DownloadedEps(b._epShow || '') : {};
+  if(!b._epSel) b._epSel = {};
   box.innerHTML = '';
   let shown = 0;
   (b._epItems || []).forEach(function(ep){
     if(b._baqi && got[ep.episode]) return;
     shown++;
     const row = document.createElement('div'); row.className = 'v4-ep'; row.style.cssText = 'align-items:center;gap:8px;cursor:pointer';
+    /* Update 187 (Part A): checkbox — row par tap =
+       SELECT (koi chat bubble NAHI banta); right wala
+       ⬇ = sirf wohi episode, purana single-download
+       rawaiya bilkul waisa ka waisa. */
+    const chk = document.createElement('span'); chk.className = 'v4-candchk'; chk.textContent = b._epSel[ep.video_id] ? '☑' : '☐'; chk.style.cssText = 'font-size:19px;flex:none;width:22px;text-align:center'; row.appendChild(chk);
+    if(b._epSel[ep.video_id]) row.style.background = 'rgba(124,92,255,.20)';
     const nm = document.createElement('span'); nm.style.flex = '1'; nm.style.fontSize = '13px'; nm.textContent = 'Episode ' + ep.episode + ' — ' + (ep.title || ''); row.appendChild(nm);
     const dl = document.createElement('span'); dl.textContent = '⬇'; row.appendChild(dl);
     row.setAttribute('data-vid', ep.video_id); row.setAttribute('data-title', ep.title || '');
-    row.onclick = function(){ const c2 = window._v4CandCtx || {}; window._v4AttachCtx = {show: b._epShow || ''}; v4AiBubble('✔ Episode ' + ep.episode, true, true); v4AiDoPick(this.getAttribute('data-vid'), this.getAttribute('data-title'), c2.qexp ? (c2.quality || '360p') : '360p', 'mp4'); };
+    dl.onclick = function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); const c2 = window._v4CandCtx || {}; window._v4AttachCtx = {show: b._epShow || ''}; v4AiBubble('✔ Episode ' + ep.episode, true, true); v4AiDoPick(ep.video_id, ep.title || '', c2.qexp ? (c2.quality || '360p') : '360p', 'mp4'); };
+    row.onclick = function(){ v4EpToggleSel187(b, ep, row); };
     box.appendChild(row);
   });
   if(!shown){ const p = document.createElement('div'); p.className = 'v4-muted'; p.style.padding = '8px 2px'; p.textContent = '✓ Saari episodes pehle hi download ho chuki hain — baqi koi nahi.'; box.appendChild(p); }
+}
+/* Update 187 (Part A): episode multi-select ke helpers.
+   Selection bubble ke andar rehti hai (b._epSel —
+   video_id se bandhi), is liye rows ki dobara render
+   (Sirf baqi toggle waghera) par bhi mehfooz rehti
+   hai — bilkul candidates wali rawish. Select karne
+   se chat mein KOI bubble nahi banta. */
+function v4EpSelUpdate187(b){
+  if(!b) return;
+  const n = Object.keys(b._epSel || {}).length;
+  if(b._epSelCount) b._epSelCount.textContent = n + ' select';
+  if(b._epGoBtn){ b._epGoBtn.disabled = !n; b._epGoBtn.style.opacity = n ? '1' : '.55'; b._epGoBtn.textContent = '⬇ Download karein (' + n + ' select)'; }
+}
+function v4EpToggleSel187(b, ep, row){
+  if(!b._epSel) b._epSel = {};
+  const chk = row ? row.querySelector('.v4-candchk') : null;
+  if(b._epSel[ep.video_id]){ delete b._epSel[ep.video_id]; if(chk) chk.textContent = '☐'; if(row) row.style.background = ''; }
+  else { b._epSel[ep.video_id] = 1; if(chk) chk.textContent = '☑'; if(row) row.style.background = 'rgba(124,92,255,.20)'; }
+  v4EpSelUpdate187(b);
+}
+function v4EpSelectAll187(b){
+  if(!b._epSel) b._epSel = {};
+  const got = b._baqi ? v4DownloadedEps(b._epShow || '') : {};
+  (b._epItems || []).forEach(function(ep){ if(b._baqi && got[ep.episode]) return; b._epSel[ep.video_id] = 1; });
+  v4RenderEpRows(b); v4EpSelUpdate187(b);
+}
+/* Sirf baqi ON ho to selection bhi sirf baqi ki
+   rehti hai — download ho chuki selection se nikal
+   jati hain (download par wese bhi 172 wala duplicate
+   guard unhein skip karta; ye sirf ginati saaf
+   rakhne ke liye hai). */
+function v4EpBaqiPrune187(b){
+  if(!b || !b._epSel) return;
+  const got = v4DownloadedEps(b._epShow || '');
+  (b._epItems || []).forEach(function(ep){ if(got[ep.episode]) delete b._epSel[ep.video_id]; });
+}
+/* Update 187 (Part A): select ki hui episodes ka
+   download — bilkul wohi pick flow jo candidates ka
+   hai (v4CandGo -> quality sawal -> v4CandStart:
+   pehle 172 duplicate check + note, phir EK job,
+   ek hi 📥 Downloads folder). Koi per-episode bubble
+   nahi banta. Tartib episode number wali hi rehti
+   hai — list ki asal tartib, tap ki tartib nahi. */
+function v4AiEpGoSel187(b){
+  const eps = (b._epItems || []).filter(function(ep){ return b._epSel && b._epSel[ep.video_id]; });
+  if(!eps.length) return;
+  const ctx = {quality:'360p', format:'mp4', qexp:false, show: b._epShow || '', category:'', kind:'', src:'', items: [], sel: {}};
+  eps.forEach(function(ep, ix){ ctx.items.push({video_id: ep.video_id, title: ep.title || ''}); ctx.sel[ix] = 1; });
+  window._v4CandCtx = ctx;
+  v4CandGo(null);
 }
 /* Update 109: download ho chuki episodes ka set — phone (pt_phone_dl)
    + server downloads (cache/list) se, show ke naam + episode number par */
@@ -7202,6 +7525,11 @@ function v4AutoGet(){
 function v4AutoSet(c){
   try{ localStorage.setItem('pt_ai_auto', JSON.stringify(c)); }catch(e){}
   v4AutoSyncNative(c);
+  /* Update 187 (Part B): har save ke baad server
+     backup bhi (debounce, khamosh) — yahi woh funnel
+     hai jis se panel edits, lock save, add/delete
+     aur nishan (mark) ki har tabdeeli guzarti hai. */
+  v4AutoBackupPush187(c);
 }
 function v4AutoSyncNative(c){
   try{
@@ -7360,6 +7688,60 @@ function v4AutoHeal(){
   if(ch || namesDiff || c0.shows.length !== cntJ || c0.shows.length !== cntN) v4AutoSet(c0);
   return c0;
 }
+/* ============================================================
+   Update 187 (Part B): AUTO CONFIG KA SERVER BACKUP —
+   user ki demand (2026-11-29): "database me save hony
+   chiya". 181 ke union ke baad bhi ek hifazati TEESRI
+   copy server par rehti hai (account se bandhi,
+   DATA_DIR/auto_backup.json). Har v4AutoSet ke baad
+   debounce karke bhejo; AI/Auto khulne par lao aur
+   local+native ke sath WOHI 181 union usool se milao
+   (v4AutoMergeNative teesri copy par bhi wohi chalta
+   hai — qabr kisi bhi copy se jeetti hai, server ki
+   purani copy delete ki hui show ko zinda NAHI kar
+   sakti; dobara add qabr ko harati hai). Guest (bina
+   login) par backup khamoshi se band hai — local
+   rawaiya bilkul waisa hi, koi error nahi dikhta. */
+let _v4AutoBkTimer187 = 0;
+function v4AutoBackupPush187(c){
+  try{
+    if(typeof v4State === 'undefined' || !v4State || !v4State.user) return;
+    const snap = JSON.stringify(c || v4AutoGet());
+    if(_v4AutoBkTimer187) clearTimeout(_v4AutoBkTimer187);
+    _v4AutoBkTimer187 = setTimeout(function(){
+      _v4AutoBkTimer187 = 0;
+      try{ v4Post('/api/ai/auto-backup', {config: JSON.parse(snap)}); }catch(e){}
+    }, 1200);
+  }catch(e){}
+}
+async function v4AutoRestore187(){
+  let c0 = null;
+  try{ c0 = v4AutoHeal(); }catch(e){ c0 = v4AutoGet(); }
+  try{
+    if(typeof v4State === 'undefined' || !v4State || !v4State.user) return c0;
+    const now = Date.now();
+    if(window._v4AutoBkTs187 && now - window._v4AutoBkTs187 < 60000) return c0;
+    window._v4AutoBkTs187 = now;
+    let srv = null;
+    try{
+      const rr = await Promise.race([
+        v4Fetch('/api/ai/auto-backup'),
+        new Promise(function(res){ setTimeout(function(){ res(null); }, 6000); })
+      ]);
+      if(rr && rr.ok && rr.data && rr.data.config && typeof rr.data.config === 'object') srv = rr.data.config;
+    }catch(e){}
+    if(!srv) return c0;
+    const cntB = c0.shows.length;
+    const ch = v4AutoMergeNative(c0, srv);
+    if(ch || c0.shows.length !== cntB){
+      v4AutoSet(c0);
+      /* Panel pehle se khula ho to wahi dobara paint —
+         user ko kuch dabana na pare. */
+      try{ if(window._v4AutoPanelB187 && document.body && document.body.contains(window._v4AutoPanelB187)) v4AutoRender(window._v4AutoPanelB187); }catch(e){}
+    }
+  }catch(e){}
+  return c0;
+}
 /* Saaf logic: episodes ki list se sirf woh jo lastEp se
    aage hon — tartib se (chhoti pehle), duplicate nahi,
    baghair video_id wali nahi. */
@@ -7416,7 +7798,7 @@ async function v4AutoSuggestChannels(name){
     window._v4AutoChanCache[key].forEach(function(ch){ const op = document.createElement('option'); op.value = ch; dl.appendChild(op); });
   }catch(e){}
 }
-function v4AutoPanel(){ try{ v4AutoHeal(); }catch(e){} const b = v4AiBubble('🤖 Auto Mode — Mere Auto Hukam'); v4AutoRender(b); }
+function v4AutoPanel(){ try{ v4AutoHeal(); }catch(e){} const b = v4AiBubble('🤖 Auto Mode — Mere Auto Hukam'); window._v4AutoPanelB187 = b; v4AutoRender(b); try{ v4AutoRestore187(); }catch(e){} }
 function v4AutoRender(b){
   const c = v4AutoGet();
   b.innerHTML = '';
@@ -7603,7 +7985,7 @@ async function v4AutoOnOpen(){
        JS copy ke hote hi native ke naye shows DONO
        store se hamesha ke liye mita deta tha. Ab:
        dono parho, union karo, mila hua DONO jagah. */
-    const c0 = v4AutoHeal();
+    const c0 = await v4AutoRestore187();
     if(!c0.shows.some(function(s){ return s.mode && s.mode !== 'off'; })) return;
     /* Background check ke pending alerts istemal karo */
     try{
@@ -15680,6 +16062,117 @@ def api_ai_episodes():
                     'episodes': _ai_episode_list(
                         show, channel=_chan or None,
                         playlist=_plist or None)})
+
+
+# ============================================================
+# Update 187 (Part B): Auto Mode config ka SERVER BACKUP —
+# per-account store (DATA_DIR/auto_backup.json, account ki
+# email se bandha). JS har v4AutoSet ke baad poora config
+# bhejti hai; AI/Auto khulne par wapas lekar local+native
+# ke sath 181 wala union merge karti hai. Sirf logged-in
+# session — guest ko 401; kharab input par 400, kabhi 500
+# nahi.
+# ============================================================
+_AUTO_BACKUP_PATH187 = os.path.join(DATA_DIR, 'auto_backup.json')
+_AUTO_BACKUP_LOCK187 = threading.Lock()
+_AUTO_BACKUP_MAX187 = 256 * 1024
+
+
+def _auto_backup_email187():
+    try:
+        uid = session.get('user_id')
+        if not uid:
+            return None
+        conn = get_db_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute('SELECT email FROM users WHERE id = ?', (uid,))
+            row = cur.fetchone()
+        finally:
+            conn.close()
+        if not row:
+            return None
+        em = (row['email'] or '').strip().lower()
+        return em or None
+    except Exception:
+        return None
+
+
+def _auto_backup_load187():
+    try:
+        if os.path.exists(_AUTO_BACKUP_PATH187):
+            with open(_AUTO_BACKUP_PATH187, encoding='utf-8') as _f:
+                _d = json.load(_f)
+            if isinstance(_d, dict):
+                return _d
+    except Exception:
+        pass
+    return {}
+
+
+def _auto_backup_store187(email, cfg):
+    with _AUTO_BACKUP_LOCK187:
+        _d = _auto_backup_load187()
+        _d[email] = cfg
+        _tmp = _AUTO_BACKUP_PATH187 + '.tmp'
+        with open(_tmp, 'w', encoding='utf-8') as _f:
+            json.dump(_d, _f)
+        os.replace(_tmp, _AUTO_BACKUP_PATH187)
+
+
+def _auto_backup_valid187(cfg):
+    """Halki si shape parakh — kharab input par False
+    (kabhi exception nahi)."""
+    try:
+        if not isinstance(cfg, dict):
+            return False
+        _shows = cfg.get('shows', [])
+        _deleted = cfg.get('deleted', [])
+        if not isinstance(_shows, list) or not isinstance(_deleted, list):
+            return False
+        if len(_shows) > 200 or len(_deleted) > 200:
+            return False
+        for _s in _shows:
+            if not isinstance(_s, dict) or not _s.get('name'):
+                return False
+        if len(json.dumps(cfg)) > _AUTO_BACKUP_MAX187:
+            return False
+        return True
+    except Exception:
+        return False
+
+
+@app.route('/api/ai/auto-backup', methods=['GET'])
+def api_ai_auto_backup_get():
+    _em = _auto_backup_email187()
+    if not _em:
+        return jsonify({'error': 'Pehle sign in karein',
+                        'login_required': True}), 401
+    _cfg = None
+    try:
+        _cfg = _auto_backup_load187().get(_em)
+    except Exception:
+        _cfg = None
+    return jsonify({'success': True, 'config': _cfg})
+
+
+@app.route('/api/ai/auto-backup', methods=['POST'])
+def api_ai_auto_backup_set():
+    _em = _auto_backup_email187()
+    if not _em:
+        return jsonify({'error': 'Pehle sign in karein',
+                        'login_required': True}), 401
+    _data = request.get_json(silent=True)
+    if not isinstance(_data, dict):
+        _data = {}
+    _cfg = _data.get('config')
+    if not _auto_backup_valid187(_cfg):
+        return jsonify({'error': 'Backup config durust nahi hai'}), 400
+    try:
+        _auto_backup_store187(_em, _cfg)
+    except Exception:
+        return jsonify({'error': 'Backup save nahi ho saka'}), 400
+    return jsonify({'success': True})
 
 
 # Update 109: ready channel lists (Mere Shows / Channel Mode / Taza)
