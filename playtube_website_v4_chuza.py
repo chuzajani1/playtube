@@ -267,7 +267,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 88  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 89  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1833,7 +1833,7 @@ HTML = '''
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">88</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">89</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -5851,20 +5851,20 @@ async function v4AiShowCheck(){
    (jo chal raha hai) aur Auto (save kiya hua hukam khud
    chalta hai). Auto sirf PHONE par: server se sirf episode
    LIST ati hai, download hamesha phone engine se Playza
-   folder mein. Rozana background check APK ki ghari
-   (alarm) se hota hai — config wahan bhi mehfooz rehta
+   folder mein. Background check har ~20 minute mein
+   APK ki alarm-zincir se hota hai — config wahan bhi mehfooz rehta
    hai (bridge setAutoConfig). Purani rule mehfooz: Auto
    download sirf unhi dramas par jin ka mode user ne khud
    'auto' rakha ho. ---------- */
-/* Update 171: STRICT TIME (user ka faisla, 2026-11-28
-   21:20 PKT) — Auto download SIRF set check-time par
-   hogi (APK alarm wala native check, jo waqt par khud
-   download + nishan aage karta hai). App/AI kholne par
-   (v4AutoCheckShow) auto shows ke liye download NAHI
-   hota — sirf khabar (v4AutoKhabarCard) milti hai aur
-   lastEp aage NAHI barhta. Notify mode ka Haan/Nahi
-   card bilkul waisa ka waisa (Haan = user ka apna tap,
-   wo manual hai). */
+/* Update 179: STRICT TIME KHATAM (user ka ulta faisla,
+   2026-11-29: "Time hona v ni chiya bs us drama ki jb
+   episode upload ho auto download") — koi tay check-time
+   NAHI. Check har ~20 minute mein khud hoti hai (APK ki
+   alarm-zincir) AUR app kholne par bhi (v4AutoCheckShow)
+   auto shows ki nayi episodes FORAN download hoti hain —
+   171 wali khabar-only rawish khatam. Notify mode bilkul
+   waisa ka waisa (Haan/Nahi card; Haan = user ka apna
+   tap, wo manual hai). */
 function v4AutoGet(){
   let c = null;
   try{ c = JSON.parse(localStorage.getItem('pt_ai_auto') || 'null'); }catch(e){}
@@ -5939,22 +5939,14 @@ function v4AutoNewer(eps, lastEp){
   out.sort(function(a, b){ return a.episode - b.episode; });
   return out;
 }
-/* '21:20' -> '9:20 PM' (khabar card ke liye) */
-function v4AutoTime12(t){
-  const p = String(t || '').split(':');
-  let h = Number(p[0]); if(!(h >= 0 && h <= 23)) h = 21;
-  const mn = p[1] || '00';
-  const ap = h >= 12 ? 'PM' : 'AM';
-  h = h % 12; if(h === 0) h = 12;
-  return h + ':' + mn + ' ' + ap;
-}
-/* Update 171: app kholne par Auto check ka saaf faisla
+/* Update 179: app kholne par Auto check ka saaf faisla
    (pure — testable). Inputs: mode, lastEp (nishan),
    latestEp (list ki sab se bari episode), lastNotifiedEp
-   (khabar kis episode tak ja chuki). Output {act, notifyEp}:
+   (purana mehfooz field — ab faisle mein istemal NAHI,
+   sirf jawab ki shape ke liye). Output {act, notifyEp}:
    'mark' = pehli dafa sirf nishan lagao, khamosh;
-   'khabar' = auto: sirf khabar do, download NAHI, nishan
-   aage NAHI — notifyEp naya lastNotifiedEp banega;
+   'download' = auto: nayi episodes FORAN download
+   (171 ki 'khabar' rawish khatam);
    'khabar_hn' = notify: Haan/Nahi card (purana rasta);
    'none' = kuch nahi. */
 function v4AutoDecide(mode, lastEp, latestEp, lastNotifiedEp){
@@ -5963,10 +5955,7 @@ function v4AutoDecide(mode, lastEp, latestEp, lastNotifiedEp){
   if(!mode || mode === 'off' || !(latestEp > 0)) return {act: 'none', notifyEp: lastNotifiedEp};
   if(!(lastEp > 0)) return {act: 'mark', notifyEp: lastNotifiedEp};
   if(!(latestEp > lastEp)) return {act: 'none', notifyEp: lastNotifiedEp};
-  if(mode === 'auto'){
-    if(latestEp > lastNotifiedEp) return {act: 'khabar', notifyEp: latestEp};
-    return {act: 'none', notifyEp: lastNotifiedEp};
-  }
+  if(mode === 'auto') return {act: 'download', notifyEp: lastNotifiedEp};
   if(mode === 'notify') return {act: 'khabar_hn', notifyEp: lastNotifiedEp};
   return {act: 'none', notifyEp: lastNotifiedEp};
 }
@@ -5997,18 +5986,11 @@ function v4AutoRender(b){
   b.innerHTML = '';
   const chdl = document.createElement('datalist'); chdl.id = 'v4-auto-chans'; b.appendChild(chdl);
   const hd = document.createElement('div');
-  hd.textContent = '🤖 Auto Mode — drama save karein: Auto download SIRF set kiye gaye check-time par khud phone par hogi — app kholne par sirf khabar milegi, download waqt par hi hogi. Sirf khabar mode mein khabar ke sath Haan/Nahi milega. Server par kuch download nahi hota — sab phone ke Playza folder mein jata hai.';
+  hd.textContent = '🤖 Auto Mode — drama save karein: check har ~20 minute mein khud hoti hai aur nayi episode ate hi phone par khud download ho jati hai — app kholne par bhi check hoti hai. Sirf khabar mode mein khabar ke sath Haan/Nahi milega. Server par kuch download nahi hota — sab phone ke Playza folder mein jata hai.';
   b.appendChild(hd);
-  const trow = document.createElement('div'); trow.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap';
-  const tl = document.createElement('span'); tl.style.cssText = 'font-size:13px;font-weight:700'; tl.textContent = '⏰ Rozana check ka waqt:'; trow.appendChild(tl);
-  const tin = document.createElement('input'); tin.type = 'time'; tin.className = 'v4-input'; tin.style.cssText = 'width:130px'; tin.value = c.time; trow.appendChild(tin);
-  const tbtn = document.createElement('button'); tbtn.className = 'v4-btn2'; tbtn.textContent = 'Waqt save karein';
-  tbtn.onclick = function(){
-    const cc = v4AutoGet(); cc.time = tin.value || '21:00'; v4AutoSet(cc);
-    v4Toast('✓ Check ka waqt ' + cc.time + ' save ho gaya');
-    v4AutoRender(b);
-  };
-  trow.appendChild(tbtn); b.appendChild(trow);
+  const trow = document.createElement('div'); trow.className = 'v4-muted'; trow.style.cssText = 'margin-top:10px';
+  trow.textContent = 'Check har ~20 minute mein khud hoti hai — nayi episode upload hote hi download ho jayegi.';
+  b.appendChild(trow);
   const h2 = document.createElement('div'); h2.style.cssText = 'font-size:12px;font-weight:800;margin-top:12px;opacity:.9'; h2.textContent = '📺 Mere Auto Dramas'; b.appendChild(h2);
   if(!c.shows.length){
     const em = document.createElement('div'); em.className = 'v4-muted'; em.style.marginTop = '4px'; em.textContent = 'Abhi koi drama Auto mein nahi — neeche se add karein.'; b.appendChild(em);
@@ -6138,19 +6120,6 @@ function v4AutoNotifyCard(showName, newer, quality){
   row.appendChild(haan); row.appendChild(nahi); card.appendChild(row);
   box.insertBefore(card, box.firstChild);
 }
-/* Update 171: Auto mode ki KHABAR card — sirf maloomat,
-   koi button / download nahi. Asal download sirf set
-   check-time par (APK alarm) hoga. */
-function v4AutoKhabarCard(showName, newer, checkTime){
-  const box = v4$('v4-ai-msgs'); if(!box || !newer.length) return;
-  const maxEp = newer[newer.length - 1].episode;
-  const card = document.createElement('div'); card.className = 'v4-bubble ai v4-showalert'; card.setAttribute('data-ts', String(Date.now()));
-  const tx = document.createElement('div');
-  tx.textContent = '📺 ' + showName + ' ki nayi Episode ' + maxEp + ' aa gayi hai' + (newer.length > 1 ? ' (' + newer.length + ' nayi episodes)' : '') + ' — ⏰ ' + v4AutoTime12(checkTime) + ' par khud download ho jayegi.';
-  card.appendChild(tx);
-  if(newer[newer.length - 1].title){ const t2 = document.createElement('div'); t2.className = 'v4-muted'; t2.textContent = newer[newer.length - 1].title; card.appendChild(t2); }
-  box.insertBefore(card, box.firstChild);
-}
 async function v4AutoCheckShow(s){
   const r = await v4Post('/api/ai/episodes', {show: s.name, channel: (s.channel || ''), playlist: (s.playlist || '')});
   const d = r.data || {}; if(!r.ok || !d.episodes) return;
@@ -6168,14 +6137,24 @@ async function v4AutoCheckShow(s){
   if(dec.act === 'none') return;
   const newer = v4AutoNewer(d.episodes, sh.lastEp || 0);
   if(!newer.length) return;
-  if(dec.act === 'khabar'){
-    /* Update 171: Auto mode — app kholne par download
-       NAHI, sirf khabar. Nishan (lastEp) bhi aage nahi
-       barhta; wo set time par asal download ke sath hi
-       barhega (native check). Khabar har nayi episode
-       par sirf EK dafa (lastNotifiedEp mehfooz). */
-    v4AutoKhabarCard(sh.name, newer, c.time);
-    sh.lastNotifiedEp = dec.notifyEp; v4AutoSet(c);
+  if(dec.act === 'download'){
+    /* Update 179: Auto mode — app kholne par BHI asal
+       download (171 ka strict-time khatam). Phone
+       bridge ho to v4PhoneJobStart — wahi rasta jo
+       native pending par chalta hai; nishan sirf tab
+       aage barhta hai jab job asal mein start hua ho
+       (guest gate par ruk jaye to nahi — agli check
+       dobara koshish karegi). Bridge na ho (aam
+       browser) to Haan/Nahi card (purana rasta). */
+    if(v4PhoneAiOk()){
+      const _jb = Object.keys(window._v4PhoneJobs || {}).length;
+      v4PhoneJobStart(newer.map(function(e){ return {video_id: e.video_id, title: e.title}; }), sh.quality || '360p', 'mp4', '🤖 Auto: ' + sh.name + ' ki nayi episodes phone par download ho rahi hain:', sh.name, {key: 'show:' + sh.name.toLowerCase(), title: '📂 ' + sh.name});
+      if(Object.keys(window._v4PhoneJobs || {}).length > _jb){
+        sh.lastEp = newer[newer.length - 1].episode; sh.markEpoch = Date.now(); v4AutoSet(c);
+      }
+    } else {
+      v4AutoNotifyCard(sh.name, newer, sh.quality || '360p');
+    }
   } else {
     v4AutoNotifyCard(sh.name, newer, sh.quality || '360p');
   }
