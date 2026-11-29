@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 92  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 93  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1846,7 +1846,7 @@ HTML = '''
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">92</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">93</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -13716,24 +13716,447 @@ def _ai_sort_cands_date(out, pin_first=False):
     return [_c for _ix, _c in sorted(enumerate(out), key=_key)]
 
 
+# ============================================================
+# Update 182: AGE COVERAGE — har candidate par us ki ASAL date
+# ============================================================
+# AUDIT (parent live parakh + sandbox tajurba, 2026-11-29):
+# 181 ke baad bhi 50-item list mein sirf 12-17 par date thi.
+# Wajah teen, teeno code/evidence se sabit:
+# (1) _feed_age_map SIRF ek relevance page se banta hai — us
+#     page par kul ~20 videos hote hain (sandbox parakh: parsed
+#     20/20 with age; parser ki n=30 wali hadd kabhi nahi
+#     rukti, page hi 20 deta hai). Map ki chhat = ~20 ids.
+# (2) Candidates yt-dlp ytsearch60 se ate hain aur YouTube ki
+#     search har call par GHUMTI hai — do lagatar ytsearch60
+#     calls ka overlap sirf 21/50 sabit hua. Yani kisi BHI
+#     dusri search se bana map ek ALAG draw se takrata hai;
+#     intersection ~12-17 hi rehta hai. Zyada sources mila
+#     kar bhi (plain 3 pages + date-sorted 2 pages + 3 API
+#     clients) ~26/50 par ruk gaya — search-based fill ki
+#     chhat yahi hai.
+# (3) Fill koi PER-VIDEO source istemal hi nahi karta tha —
+#     halanke asal publish date har video ke apne player /
+#     watch page microformat mein maujood hoti hai.
+# FIX: fill ab layers mein hai, sab video_id par match:
+#   L0 per-id CACHE (DATA_DIR/ai_date_cache.json) — date
+#      kabhi badalti nahi; ek dafa mili to har agli list mein
+#      fauran. Dohrayi jane wali lists waqt ke sath mukammal.
+#   L1 WASEE search map — relevance map (feed wala) +
+#      date-sorted page (sp=CAI) + ek continuation, parallel;
+#      source ka ASAL age text (verbatim).
+#   L2 player API (youtubei/v1/player) ke microformat se
+#      har bachi id ki ASAL publish date — exact epoch.
+#   L3 watch page ke andar wale microformat se wahi date.
+# Kul fill ki deadline-hadd _AI182_BUDGET (4.5s) — jo bhar
+# jaye wohi istemal hota hai, list kabhi latakti nahi.
+# Nakli date kabhi nahi: L1 ka text source ka apna hai;
+# L2/L3 ki date usi video ki apni exact publish date hai —
+# age text usi asal date se _ai_age_str se banta hai (wahi
+# formatter jo asal timestamp wale flat entries ke liye
+# pehle se istemal hota hai). Bot-wave mein L2/L3 khali
+# lotte hain — woh items bina date ke rehte hain (181 ki
+# tarah sab se aakhir), andaza kabhi nahi lagta.
+
+_AI182_BUDGET = 4.5           # fill ki kul hadd (seconds)
+_AI182_FALLBACK_KEY = 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8'
+# ^ YouTube ke apne search page ke andar maujood aam WEB
+# client key — page se harvest hoti hai; harvest fail ho to
+# yehi istemal hoti hai. Ye koi user secret nahi: har
+# visitor ke browser ko page ke andar yahi milti hai.
+_AI182_HDRS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                  'AppleWebKit/537.36',
+    'Accept-Language': 'en-US,en;q=0.9',
+}
+_AI182_KEY = {'key': '', 'ver': '', 'at': 0}
+_AI182_DCACHE = {}
+_AI182_DCACHE_STATE = {'loaded': False, 'dirty': 0}
+_AI182_LOCK = threading.Lock()
+_AI182_EXEC = None
+
+
+def _ai182_exec():
+    global _AI182_EXEC
+    if _AI182_EXEC is None:
+        from concurrent.futures import ThreadPoolExecutor
+        _AI182_EXEC = ThreadPoolExecutor(max_workers=12)
+    return _AI182_EXEC
+
+
+def _ai182_parse_iso(s):
+    """'2023-01-16T11:03:11-08:00' -> epoch (0 agar na bane)."""
+    if not s:
+        return 0
+    try:
+        import datetime as _dtm
+        _d = _dtm.datetime.fromisoformat(
+            str(s).replace('Z', '+00:00'))
+        if _d.tzinfo is None:
+            _d = _d.replace(tzinfo=_dtm.timezone.utc)
+        return int(_d.timestamp())
+    except Exception:
+        return 0
+
+
+def _ai182_page(url, timeout=8):
+    """Ek search page ka kacha fetch: parsed items +
+    continuation token + page ke andar ki API key/version
+    (player layer ke liye). Fail ho to None."""
+    try:
+        _html = requests.get(url, headers=_AI182_HDRS,
+                             timeout=timeout).text
+        _m = re.search(r'var ytInitialData = (\{.*?\});</script>',
+                       _html, re.S)
+        if not _m:
+            return None
+        _data = json.loads(_m.group(1))
+        _items = _yt_parse_search_data(_data, 60)
+        _tok = [None]
+
+        def _find(o, _depth=0):
+            if _tok[0] or _depth > 40:
+                return
+            if isinstance(o, dict):
+                _ce = o.get('continuationItemRenderer')
+                if isinstance(_ce, dict):
+                    _t = (((_ce.get('continuationEndpoint') or {})
+                           .get('continuationCommand') or {})
+                          .get('token'))
+                    if _t:
+                        _tok[0] = _t
+                        return
+                for _v in o.values():
+                    _find(_v, _depth + 1)
+            elif isinstance(o, list):
+                for _v in o:
+                    _find(_v, _depth + 1)
+
+        _find(_data)
+        _km = re.search(r'"INNERTUBE_API_KEY":"([^"]+)"', _html)
+        _vm = re.search(r'"clientVersion":"([^"]+)"', _html)
+        return {'items': _items, 'cont': _tok[0],
+                'key': _km.group(1) if _km else '',
+                'ver': _vm.group(1) if _vm else ''}
+    except Exception:
+        return None
+
+
+def _ai182_cont(key, ver, token, timeout=8):
+    """youtubei search continuation — usi list ka agla page,
+    asal ages ke sath. Fail ho to []."""
+    if not key or not token:
+        return []
+    try:
+        _ctx = {'client': {'clientName': 'WEB',
+                           'clientVersion': ver
+                           or '2.20240111.09.00',
+                           'hl': 'en', 'gl': 'US'}}
+        _r = requests.post(
+            'https://www.youtube.com/youtubei/v1/search?key='
+            + key,
+            json={'context': _ctx, 'continuation': token},
+            headers=_AI182_HDRS, timeout=timeout)
+        if _r.status_code != 200:
+            return []
+        return _yt_parse_search_data(_r.json(), 60)
+    except Exception:
+        return []
+
+
+def _ai182_wide_map(query, deadline=None):
+    """L1: wasee age map {video_id: asal age text} — feed wala
+    relevance map + date-sorted page + relevance page ka
+    continuation, parallel. Kul map search_cache mein 600s."""
+    if not query:
+        return {}
+    if deadline is None:
+        deadline = time.monotonic() + _AI182_BUDGET
+    _ck = f"aiwide_{query}"
+    try:
+        if _ck in search_cache:
+            _cd, _ts = search_cache[_ck]
+            if time.time() - _ts < 600:
+                return _cd
+    except Exception:
+        pass
+    _map = {}
+    _pages = {}
+    _lock = threading.Lock()
+    import urllib.parse as _up
+    _base = ("https://www.youtube.com/results?search_query="
+             + _up.quote(query))
+
+    def _feed():
+        try:
+            _fm = _feed_age_map(query)
+            with _lock:
+                for _k, _v in (_fm or {}).items():
+                    _map.setdefault(_k, _v)
+        except Exception:
+            pass
+
+    def _page(_name, _url):
+        _p = _ai182_page(_url)
+        if not _p:
+            return
+        with _lock:
+            _pages[_name] = _p
+            for _it in _p.get('items') or []:
+                _vid = ((_it.get('id') or {}).get('videoId')
+                        or '')
+                _age = _it.get('age_text') or ''
+                if _vid and _age:
+                    _map.setdefault(_vid, _age)
+            if _p.get('key'):
+                _AI182_KEY.update({'key': _p['key'],
+                                   'ver': _p.get('ver') or '',
+                                   'at': time.time()})
+
+    _ths = [threading.Thread(target=_feed, daemon=True),
+            threading.Thread(target=_page, args=('plain', _base),
+                             daemon=True),
+            threading.Thread(target=_page,
+                             args=('dated', _base + '&sp=CAI%3D'),
+                             daemon=True)]
+    for _t in _ths:
+        _t.start()
+    _join_dl = min(deadline - 1.2, time.monotonic() + 2.8)
+    for _t in _ths:
+        _t.join(max(0.0, _join_dl - time.monotonic()))
+    # Continuation: relevance list ka agla page — naye ids,
+    # asal ages. Waqt bacha ho tabhi.
+    try:
+        _p = _pages.get('plain') or _pages.get('dated') or {}
+        _rem = deadline - time.monotonic()
+        if _p.get('cont') and _p.get('key') and _rem > 1.2:
+            for _it in _ai182_cont(_p['key'], _p.get('ver'),
+                                   _p['cont'],
+                                   timeout=max(1.5, _rem - 0.3)):
+                _vid = ((_it.get('id') or {}).get('videoId')
+                        or '')
+                _age = _it.get('age_text') or ''
+                if _vid and _age:
+                    _map.setdefault(_vid, _age)
+    except Exception:
+        pass
+    try:
+        if _map:
+            search_cache[_ck] = (_map, time.time())
+    except Exception:
+        pass
+    return _map
+
+
+def _ai182_player_ts(vid):
+    """L2: ek video ki ASAL publish date player API ke
+    microformat se (exact epoch). Bot-wave mein jawab
+    LOGIN_REQUIRED ata hai — tab 0 (date nahi mili)."""
+    try:
+        _key = _AI182_KEY.get('key') or _AI182_FALLBACK_KEY
+        _ver = _AI182_KEY.get('ver') or '2.20240111.09.00'
+        _ctx = {'client': {'clientName': 'WEB',
+                           'clientVersion': _ver,
+                           'hl': 'en', 'gl': 'US'}}
+        _r = requests.post(
+            'https://www.youtube.com/youtubei/v1/player?key='
+            + _key,
+            json={'context': _ctx, 'videoId': vid,
+                  'racyCheckOk': True, 'contentCheckOk': True},
+            headers=_AI182_HDRS, timeout=4)
+        if _r.status_code != 200:
+            return 0
+        _mf = (((_r.json().get('microformat') or {})
+                .get('playerMicroformatRenderer')) or {})
+        return _ai182_parse_iso(_mf.get('publishDate')
+                                or _mf.get('uploadDate'))
+    except Exception:
+        return 0
+
+
+def _ai182_watch_ts(vid):
+    """L3: watch page ke andar maujood microformat se usi
+    video ki asal publish date (exact epoch)."""
+    try:
+        _html = requests.get(
+            'https://www.youtube.com/watch?v=' + vid,
+            headers=_AI182_HDRS, timeout=4).text
+        _m = re.search(r'"publishDate":"([^"]+)"', _html) or \
+            re.search(r'"uploadDate":"([^"]+)"', _html)
+        return _ai182_parse_iso(_m.group(1)) if _m else 0
+    except Exception:
+        return 0
+
+
+def _ai182_pool(fn, vids, deadline):
+    """Bounded parallel per-id fetch (shared 12-worker pool).
+    Deadline par jo aa jaye wohi; der se ane wale jawab bhi
+    per-id cache mein jate hain (agli list ko faida)."""
+    _res = {}
+    if not vids:
+        return _res
+    try:
+        from concurrent.futures import wait as _fwait
+        _ex = _ai182_exec()
+        _futs = {}
+        for _v in vids:
+            _f = _ex.submit(fn, _v)
+
+            def _cb(_fut, _vid=_v, _fn=fn):
+                try:
+                    _ts = _fut.result()
+                except Exception:
+                    _ts = 0
+                if _ts and _fn in (_ai182_player_ts,
+                                   _ai182_watch_ts):
+                    _ai182_dcache_put(_vid, _ts, '')
+
+            _f.add_done_callback(_cb)
+            _futs[_f] = _v
+        _rem = deadline - time.monotonic()
+        if _rem > 0:
+            _done, _notdone = _fwait(list(_futs), timeout=_rem)
+            for _f in _done:
+                try:
+                    _ts = _f.result()
+                except Exception:
+                    _ts = 0
+                if _ts:
+                    _res[_futs[_f]] = _ts
+    except Exception:
+        pass
+    return _res
+
+
+def _ai182_dcache_load():
+    if _AI182_DCACHE_STATE['loaded']:
+        return
+    _AI182_DCACHE_STATE['loaded'] = True
+    try:
+        _p = os.path.join(DATA_DIR, 'ai_date_cache.json')
+        if os.path.exists(_p):
+            with open(_p, encoding='utf-8') as _f:
+                _d = json.load(_f) or {}
+            for _k, _v in _d.items():
+                if isinstance(_v, list) and len(_v) >= 2:
+                    _AI182_DCACHE[_k] = _v
+    except Exception:
+        pass
+
+
+def _ai182_dcache_save():
+    try:
+        _p = os.path.join(DATA_DIR, 'ai_date_cache.json')
+        _tmp = _p + '.tmp'
+        with open(_tmp, 'w', encoding='utf-8') as _f:
+            json.dump(_AI182_DCACHE, _f)
+        os.replace(_tmp, _p)
+    except Exception:
+        pass
+
+
+def _ai182_dcache_put(vid, ts_exact, age_text):
+    """Per-id cache mein ek ASAL date likho — exact epoch
+    (L2/L3 se) ya asal age text (L1 se), jo mila ho. Save
+    throttled (har 8 naye par, peeche thread mein)."""
+    if not vid:
+        return
+    try:
+        with _AI182_LOCK:
+            _ai182_dcache_load()
+            _old = _AI182_DCACHE.get(vid)
+            _nts = int(ts_exact or 0) or \
+                (int(_old[0]) if _old else 0)
+            _nage = age_text or (_old[1] if _old else '')
+            if _old and _old[0] == _nts and _old[1] == _nage:
+                return
+            _AI182_DCACHE[vid] = [_nts, _nage, time.time()]
+            if len(_AI182_DCACHE) > 20000:
+                _drop = sorted(
+                    _AI182_DCACHE,
+                    key=lambda k: _AI182_DCACHE[k][2])[:2000]
+                for _k in _drop:
+                    _AI182_DCACHE.pop(_k, None)
+            _AI182_DCACHE_STATE['dirty'] += 1
+            _save = _AI182_DCACHE_STATE['dirty'] >= 8
+            if _save:
+                _AI182_DCACHE_STATE['dirty'] = 0
+        if _save:
+            threading.Thread(target=_ai182_dcache_save,
+                             daemon=True).start()
+    except Exception:
+        pass
+
+
 def _ai_fill_ages(out, query):
     # Update 110: yt-dlp flat entries mein timestamp nahi ata (sab 0
     # rehta hai), isiliye AI rows ka time YouTube results page ke
     # ASAL published text se bharta hai — feed cards wala hi
     # tareeqa (Update 108). Sirf khali age wale bharte hain; fail
     # ho to list jaisi hai waisi — nakli time kabhi nahi lagta.
+    # Update 182: coverage ki teen layers (upar wala block) —
+    # L0 per-id cache, L1 wasee search map, L2 player API ki
+    # asal publish date, L3 watch page microformat; kul hadd
+    # _AI182_BUDGET, jo bhar jaye wohi istemal hota hai.
     try:
-        if not out or not query:
+        if not out:
             return out
-        _map = _feed_age_map(query)
-        if _map:
-            for _c in out:
-                if not _c.get('age') and _c.get('video_id') in _map:
-                    _c['age'] = _map[_c['video_id']]
+        _dl = time.monotonic() + _AI182_BUDGET
+        _ai182_dcache_load()
+
+        def _missing(_c):
+            return not _c.get('timestamp') and not _c.get('age')
+
+        # L0: per-id cache — pehle se maloom asal dates
+        for _c in out:
+            _e = _AI182_DCACHE.get(_c.get('video_id') or '')
+            if not _e:
+                continue
+            if _e[0] and not _c.get('timestamp'):
+                _c['timestamp'] = int(_e[0])
+            if _e[1] and not _c.get('age'):
+                _c['age'] = _e[1]
+
+        # L1: wasee search map — source ka asal age TEXT
+        if query:
+            _map = _ai182_wide_map(query, _dl)
+            if _map:
+                for _c in out:
+                    if not _c.get('age') \
+                            and _c.get('video_id') in _map:
+                        _c['age'] = _map[_c['video_id']]
+                        _ai182_dcache_put(_c['video_id'], 0,
+                                          _c['age'])
+
+        # L2: player API se exact publish date (pehli 80
+        # bina-date ids; deadline-hadd ke andar)
+        _miss = [_c['video_id'] for _c in out
+                 if _missing(_c) and _c.get('video_id')][:80]
+        if _miss and time.monotonic() < _dl:
+            _got = _ai182_pool(_ai182_player_ts, _miss, _dl)
+            if _got:
+                for _c in out:
+                    if _missing(_c) \
+                            and _c.get('video_id') in _got:
+                        _c['timestamp'] = _got[_c['video_id']]
+
+        # L3: watch page microformat — aakhri bache hue
+        # (pehli 20 ids, waqt bacha ho tabhi)
+        _miss2 = [_c['video_id'] for _c in out
+                  if _missing(_c) and _c.get('video_id')][:20]
+        if _miss2 and (_dl - time.monotonic()) > 1.2:
+            _got2 = _ai182_pool(_ai182_watch_ts, _miss2, _dl)
+            if _got2:
+                for _c in out:
+                    if _missing(_c) \
+                            and _c.get('video_id') in _got2:
+                        _c['timestamp'] = _got2[_c['video_id']]
+
         # Update 181 (C2): jinki age sirf TEXT mein mili, unka
         # sortable timestamp bhi usi asal text se banta hai —
         # warna woh sort mein 0 reh kar beech mein ghus jati
-        # theen (2026-11-29 ki recording wali khami).
+        # theen (2026-11-29 ki recording wali khami). Aur jis
+        # ke pas sirf timestamp hai (L2/L3 ki exact date bhi),
+        # us ki age text usi asal date se banti hai.
         for _c in out:
             if not _c.get('timestamp') and _c.get('age'):
                 _ts181 = _ai_ts_from_age_text(_c.get('age'))
@@ -13756,7 +14179,9 @@ def _ai_candidates(parsed, query=None):
         if eps:
             query = f"{title} episode {eps[0]}"
     _age_warm = threading.Thread(
-        target=lambda: _dated_search_items(query, 30), daemon=True)
+        target=lambda: _ai182_wide_map(query,
+                                       time.monotonic() + 6),
+        daemon=True)
     _age_warm.start()
     try:
         info = _extract_with_clients(
@@ -14446,6 +14871,10 @@ def _ai_playlist_candidates(pid, vid=None):
 
 def _ai_channel_candidates(channel):
     # Update 109: Channel Mode — channel ki latest videos (nayi pehle)
+    threading.Thread(
+        target=lambda: _ai182_wide_map(channel,
+                                       time.monotonic() + 6),
+        daemon=True).start()
     try:
         info = _extract_with_clients(
             f"ytsearch60:{channel}",
@@ -14480,6 +14909,10 @@ def _ai_similar_candidates(sim):
         or (_title or _chan)
     if not _q:
         return []
+    threading.Thread(
+        target=lambda: _ai182_wide_map(_q,
+                                       time.monotonic() + 6),
+        daemon=True).start()
     try:
         info = _extract_with_clients(
             f"ytsearch40:{_q}",
@@ -15509,6 +15942,10 @@ def _vsong_queries(ocr_text, meta_title, fname):
 
 def _vsong_candidates(query, cap=25):
     """Ek query ke candidates (AI wali shakal mein)."""
+    threading.Thread(
+        target=lambda: _ai182_wide_map(query,
+                                       time.monotonic() + 6),
+        daemon=True).start()
     try:
         info = _extract_with_clients(
             f"ytsearch{cap}:{query}",
