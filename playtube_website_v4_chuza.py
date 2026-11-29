@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 95  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 96  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1849,7 +1849,7 @@ html.epage183, html.epage183 body, html.epage183 #v4-shorts, html.epage183 #v4-s
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">95</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">96</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -1885,10 +1885,10 @@ html.epage183, html.epage183 body, html.epage183 #v4-shorts, html.epage183 #v4-s
       <div id="v4-dl-filterwrap" style="display:flex;align-items:center;gap:8px;position:relative">
         <div class="v4-h" style="flex:1;margin:4px 2px">Downloads</div>
         <button class="v4-iconbtn" onclick="v4DlFilterToggle()" title="Type ke hisab se filter karein"><i class="fa-solid fa-filter"></i> Filter</button>
-        <button class="v4-iconbtn" onclick="v4DlSelectMode()" title="Kai videos ek sath chunein — select mode">🗑</button>
         <div id="v4-dl-typechips" class="v4-filterpop" style="display:none"></div>
       </div>
       <div id="v4-dl-selbar" class="v4-selbar" style="display:none"></div>
+      <div id="v4-dl-delbar"></div>
       <div class="v4-searchrow" style="margin-top:6px">
         <input id="v4-dl-filter" placeholder="Downloads me dhundein..." oninput="v4RenderDownloads()" autocomplete="off">
         <button class="v4-searchbtn" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -1907,7 +1907,6 @@ html.epage183, html.epage183 body, html.epage183 #v4-shorts, html.epage183 #v4-s
         <button class="v4-btn2" onclick="v4Show('downloads')">← Downloads</button>
         <div class="v4-h" style="flex:1;margin:4px 2px">Downloading</div>
         <span id="v4-dling-ctl"></span>
-        <button class="v4-iconbtn" onclick="v4ActSelectMode()" title="Downloads chunein aur delete karein">🗑</button>
       </div>
       <div id="v4-dling-selbar" class="v4-selbar" style="display:none"></div>
       <div id="v4-dling-list" style="margin-top:8px"></div>
@@ -2337,6 +2336,14 @@ function v4MiniOn(){ document.body.classList.add('v4-mini-on'); }
 function v4MiniOff(){ document.body.classList.remove('v4-mini-on'); }
 function v4MiniClose(){ v4MiniOff(); v4FrameStop(); }
 function v4Show(view){
+  /* Update 185 (Part 4): selection mode khula ho aur
+     user is view se bahir ja raha ho to pehli
+     navigation sirf selection band karti hai (SnapTube
+     rawish) — dusri dafa asal navigation hoti hai. */
+  try{
+    if(view !== 'downloading' && v4State.view === 'downloading' && v4ActSel.on){ v4ActSelectMode(); return; }
+    if(view !== 'downloads' && v4State.view === 'downloads' && v4DlSel.on){ v4DlSelectMode(); return; }
+  }catch(e){}
   v4CloseAllOverlays();
   /* Update 122: Auto Miniplayer — watch se dusre page par jane par
      video band nahi hoti; chhota player neeche set ho jata hai.
@@ -2938,6 +2945,11 @@ async function v4SyncFeedTry(elId, st, gen){
     const _seenG2 = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _seenG2[x.id] = 1; });
     const _unseen = [], _seenBack = [];
     _syncVs.forEach(function(v){ if(_seenG2[v.videoId]) _seenBack.push(v); else _unseen.push(v); });
+    /* Update 185 (Part 3): sync backbone ki sar-bandhi
+       har paint par ghumti hai — na-dekhi sync list
+       paint se pehle rotation se shuru hoti hai,
+       taake wahi videos har dafa sar par na ayen. */
+    if(_unseen.length > 1){ const _voff185 = (window._v4SyncVidRot185 || 0) % _unseen.length; window._v4SyncVidRot185 = (window._v4SyncVidRot185 || 0) + 1; if(_voff185) _unseen.push.apply(_unseen, _unseen.splice(0, _voff185)); }
     let _syncOrd = v4Diverse(_unseen).concat(_seenBack);
     if(!_unseen.length && _syncOrd.length > 1){ const _off = 1 + ((Math.random() * (_syncOrd.length - 1)) | 0); _syncOrd = _syncOrd.slice(_off).concat(_syncOrd.slice(0, _off)); }
     let n = 0;
@@ -3004,7 +3016,17 @@ function v4InterestAdd(phrase, w){
   if(!phrase) return;
   phrase = ('' + phrase).trim().toLowerCase().slice(0, 60);
   if(phrase.length < 3) return;
-  const it = v4Interest(); it[phrase] = (it[phrase] || 0) + (w || 1);
+  const it = v4Interest();
+  /* Update 185 (Part 3): decay — 24 ghante guzarne
+     par purani dilchaspi aadhi (purani search
+     hamesha sar par na rahe); 0.5 se kam wali saaf.
+     Profile pt_interest mein hi rehta hai (cap 40). */
+  try{
+    const _nw185 = Date.now(); const _lt185 = parseInt(localStorage.getItem('pt_interest_t') || '0', 10);
+    if(_lt185 && _nw185 - _lt185 > 86400000){ Object.keys(it).forEach(function(k){ it[k] = it[k] * 0.5; if(it[k] < 0.5) delete it[k]; }); localStorage.setItem('pt_interest_t', '' + _nw185); }
+    else if(!_lt185) localStorage.setItem('pt_interest_t', '' + _nw185);
+  }catch(e){}
+  it[phrase] = (it[phrase] || 0) + (w || 1);
   const keys = Object.keys(it);
   if(keys.length > 40){ keys.sort(function(a, b){ return it[a] - it[b]; }); keys.slice(0, keys.length - 40).forEach(function(k){ delete it[k]; }); }
   try{ localStorage.setItem('pt_interest', JSON.stringify(it)); }catch(e){}
@@ -3801,7 +3823,12 @@ function v4ShortSkip(sec, v, spin, soft){
      ki ginti). */
   const _fails = parseInt(sec.dataset.fails || '0', 10) + 1;
   sec.dataset.fails = '' + _fails;
-  if(soft && _fails < 2 && track){
+  /* Update 185: move-to-end SIRF tab — us short ki
+     cascade abhi pending ho (dataset.cascading '1')
+     aur section pehle move na hui ho. Cascade
+     concluded ('0') wali nakami = seedha removal. */
+  if(soft && _fails < 2 && track && sec.dataset.cascading !== '0' && !sec.dataset.moved185){
+    sec.dataset.moved185 = '1';
     if(spin){ spin.dataset.repl = '1'; spin.innerHTML = '<span style="color:#fff;font-size:26px">⏭</span>'; spin.style.display = 'flex'; }
     setTimeout(function(){
       const nx = sec.nextElementSibling;
@@ -3810,6 +3837,10 @@ function v4ShortSkip(sec, v, spin, soft){
     setTimeout(function(){ try{ v4ShortDeactivate(sec); track.appendChild(sec); }catch(e){} }, 1100);
     return;
   }
+  /* Update 185: jo short yahan tak ayi (kul nakami)
+     is session ke liye DEAD — dobara kabhi render
+     nahi hogi (na move-to-end se, na agli list se). */
+  const _dvid185 = sec.getAttribute('data-vid'); if(_dvid185){ (window._v4ShortsDead185 = window._v4ShortsDead185 || {})[_dvid185] = 1; }
   const n = track ? (parseInt(track.dataset.skips || '0', 10) + 1) : 1;
   if(track) track.dataset.skips = '' + n;
   if(spin){
@@ -3828,7 +3859,7 @@ function v4ShortSkip(sec, v, spin, soft){
 }
 function v4ShortActivate(sec){
   const vid = sec.getAttribute('data-vid');
-  if(vid) v4SeenAdd([vid]);
+  if(vid){ v4SeenAdd([vid]); window._v4ShortsActiveVid185 = vid; }
   const _sit = v4ShortsItems[vid]; if(_sit && _sit.snippet && _sit.snippet.title) v4InterestAdd(_sit.snippet.title.replace(/[^a-zA-Z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 2; }).slice(0, 3).join(' '), 1);
   if(sec.querySelector('video')) return;
   /* Update 183 (Part E): page-player wali short par
@@ -3855,61 +3886,98 @@ function v4ShortActivate(sec){
   const _cachedUrl = v4StreamCache[vid];
   if(_cachedUrl){ v.src = _cachedUrl; }
   else if(window.PlayTubeApp && PlayTubeApp.phoneStream){
-    /* Update 143: Shorts par YouTube wala player KABHI
-       nahi — sirf phone ki apni stream; extraction ek
-       dafa dobara bhi try hoti hai, phir bhi na chale
-       to short khud skip ho jati hai. */
-    if(v4StreamFail[vid] && (Date.now() - v4StreamFail[vid] < 120000) && !v4PagePromise[vid]){
-      setTimeout(function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); }, 400);
-    } else {
-      let _got = false;
-      /* Update 183: marhalon ki tartib — (1) NewPipe
-         (2) SERVER stream (Range probe ki parakh ke
-         baad) (3) PAGE-URL — proxy ke zariye (Part B)
-         (4) PAGE-PLAYER (Part E). Pehle page wala
-         marhala NewPipe ke foran baad ajata tha aur
-         server sirf player-error par; ab tartib wahi
-         hai jo faisle mein tay hui thi. Koi marhala
-         latke to purane 7s/10s timer skip kar dete
-         hain; der se mili stream cache mein par
-         jati hai aur dobara ane par chalti hai
-         (Update 177 ka falsafa). */
-      _tryPage183 = function(){
-        if(_pageTried183) return; _pageTried183 = true;
-        v4PageStreamGet(vid).then(function(purl){
-          let _play = null;
-          if(purl){
-            v4PageDone[vid] = 1;
-            _play = v4ProxyUrl183(vid) || purl;
-            v4StreamCache[vid] = _play; delete v4StreamFail[vid]; window._v4StreamWarm = 1;
-          }
-          if(!sec.contains(v)) return;
-          if(_play){
-            _got = true;
-            if(!(v.getAttribute('src') && v.readyState >= 2)){ v.src = _play; const pp = v.play(); if(pp && pp.catch) pp.catch(function(){}); }
-          } else {
-            v4ShortsDiag(vid, 'page', window._v4PageErr || 'jawab nahi aya');
-            v4ShortTryE183(sec, vid, spin);
-          }
-        });
-      };
-      const _tryStream = function(again){
+    /* Update 185 (Part 1): PARALLEL RACE — NewPipe,
+       page-harvest aur server-probe EK SATH shuru
+       hote hain; jo pehle playable de, jeet jata hai,
+       baqi cache mein par jate hain (177 falsafa).
+       2.5s tak koi na mile to page-player BACKGROUND
+       mein load hona shuru (grace) — wo pehle tayyar
+       ho to wahi dikhta hai; URL pehle aye to
+       page-player band. Maloom-nakami (fresh fail
+       nishan) par grace 0 — page-player foran.
+       Kul cascade (page-player samet) fail ho to
+       short is session ke liye DEAD (Part 2). */
+    sec.dataset.cascading = '1';
+    let _grace185 = 2500;
+    if(v4StreamFail[vid] && (Date.now() - v4StreamFail[vid] < 120000) && !v4PagePromise[vid]){ _grace185 = 0; }
+    let _won185 = false;
+    const _conc185 = { np: (_grace185 === 0), page: false, server: false };
+    let _pgRace = null;
+    const _claim185 = function(kind, url){
+      if(_won185 || !url || !sec.contains(v)) return;
+      _won185 = true;
+      v4ShortsDiag(vid, 'win', kind);
+      if(_pgRace) _pgRace.stop();
+      if(!(v.getAttribute('src') && v.readyState >= 2)){ v.src = url; const pc = v.play(); if(pc && pc.catch) pc.catch(function(){ v.muted = true; const pc2 = v.play(); if(pc2 && pc2.catch) pc2.catch(function(){}); }); }
+    };
+    const _fullFail185 = function(){
+      if(_won185 || !sec.contains(v)) return;
+      sec.dataset.cascading = '0';
+      v4ShortSkip(sec, v, spin);
+    };
+    const _startPgRace185 = function(){
+      if(_pgRace || _won185 || !sec.contains(v)) return;
+      _pgRace = v4ShortPageRace185(sec, vid, spin, {
+        onPlay: function(){ _won185 = true; },
+        onFail: function(){ if(_conc185.np && _conc185.page && _conc185.server) _fullFail185(); }
+      });
+      if(_pgRace.failed && _conc185.np && _conc185.page && _conc185.server) _fullFail185();
+    };
+    const _maybeFull185 = function(){
+      if(_won185 || !sec.contains(v)) return;
+      if(!(_conc185.np && _conc185.page && _conc185.server)) return;
+      if(!_pgRace) _startPgRace185();
+      else if(_pgRace.failed) _fullFail185();
+    };
+    _tryPage183 = function(){
+      _pageTried183 = true;
+      if(!sec.contains(v)) return;
+      const _cu = v4StreamCache[vid];
+      if(_cu && _cu !== (v.getAttribute('src') || '')){
+        /* Player-error ke baad dusra tayyar link —
+           jeet ka nishan badal kar wahi lagao. */
+        _won185 = true;
+        v4ShortsDiag(vid, 'win', _cu.indexOf('127.0.0.1') >= 0 ? 'proxy' : 'page');
+        if(_pgRace) _pgRace.stop();
+        v.src = _cu; const pf = v.play(); if(pf && pf.catch) pf.catch(function(){});
+        return;
+      }
+      /* Page-player sirf tab foran — jab teeno URL
+         marhale concluded hon (warna grace timer
+         apne waqt par shuru karega). */
+      if(!_won185 && _conc185.np && _conc185.page && _conc185.server) _startPgRace185();
+    };
+    if(_grace185 !== 0){
+      const _np185 = function(again){
         v4PhoneStreamGet(vid).then(function(url){
-          if(!sec.contains(v)) return;
-          if(url){ _got = true; if(!(v.getAttribute('src') && v.readyState >= 2)){ v.src = url; const p3 = v.play(); if(p3 && p3.catch) p3.catch(function(){ v.muted = true; const p4 = v.play(); if(p4 && p4.catch) p4.catch(function(){}); }); } }
-          else if(!again){ setTimeout(function(){ if(sec.contains(v) && !_got) _tryStream(true); }, 1500); }
-          else {
-            v4ShortsServerProbe183(vid).then(function(okS){
-              if(!sec.contains(v) || _got) return;
-              if(okS){ v.src = '/api/stream/' + vid; const p5 = v.play(); if(p5 && p5.catch) p5.catch(function(){}); }
-              else if(_tryPage183) _tryPage183();
-            });
-          }
+          if(url){ _claim185('newpipe', url); return; }
+          if(!again){ setTimeout(function(){ if(sec.contains(v) && !_won185) _np185(true); }, 1200); return; }
+          _conc185.np = true; _maybeFull185();
         });
       };
-      _tryStream(false);
-      setTimeout(function(){ if(sec.contains(v) && !_got && !v.getAttribute('src')) v4ShortSkip(sec, v, spin, true); }, 7000);
+      _np185(false);
     }
+    v4PageStreamRace185(vid).then(function(purl){
+      _conc185.page = true;
+      if(purl){
+        let _play = v4ProxyUrl183(vid) || purl;
+        _claim185(_play.indexOf('127.0.0.1') >= 0 ? 'proxy' : 'page', _play);
+      }
+      _maybeFull185();
+    });
+    v4ShortsServerProbe183(vid).then(function(okS){
+      _conc185.server = true;
+      if(okS) _claim185('server', '/api/stream/' + vid);
+      else if(_tryPage183) _tryPage183();
+      _maybeFull185();
+    });
+    if(_grace185 === 0) _startPgRace185();
+    else setTimeout(function(){ if(sec.contains(v) && !_won185) _startPgRace185(); }, _grace185);
+    setTimeout(function(){ if(sec.contains(v) && !_won185 && !v.getAttribute('src') && !_pgRace) v4ShortSkip(sec, v, spin, true); }, 7000);
+    /* Agli short ki cascade bhi pehle se garam —
+       swipe par tayyar mile (native kataar mein
+       asal short ki harvest aage rehti hai). */
+    v4ShortRaceWarm185(sec);
   }
   else { v.src = '/api/stream/' + vid; setTimeout(function(){ if(sec.contains(v) && v.readyState < 3) v4ShortSkip(sec, v, spin, true); }, 9000); }
   /* Update 143: hard deadline — latki hui short khud
@@ -3926,7 +3994,7 @@ function v4ShortActivate(sec){
   const _armStall = function(){ if(_stallT) clearTimeout(_stallT); _stallT = setTimeout(function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); }, 8000); };
   v.addEventListener('waiting', _armStall);
   v.addEventListener('stalled', _armStall);
-  v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; if((v.getAttribute('src') || '').indexOf('127.0.0.1') >= 0) v4ShortsDiag(vid, 'proxy', 'ok'); });
+  v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; v4ShortWatchInterest185(vid); const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; if((v.getAttribute('src') || '').indexOf('127.0.0.1') >= 0) v4ShortsDiag(vid, 'proxy', 'ok'); });
   v.addEventListener('error', function(){
     if(!sec.contains(v)) return;
     const _esrc = v.getAttribute('src') || '';
@@ -3977,6 +4045,10 @@ function v4ShortDeactivate(sec){
   /* Update 183 (Part E): page-player wali section
      band ho rahi hai — page-player bhi band. */
   if(sec.dataset.epage) v4ShortPagePlayStop183(sec);
+  /* Update 185: background page-race (epage nishan
+     abhi nahi laga) chal raha ho to wo bhi band. */
+  if(!sec.dataset.epage && sec.getAttribute('data-vid') && v4EPageVid183 === sec.getAttribute('data-vid')) v4ShortPagePlayStop183(sec);
+  delete sec.dataset.cascading;
   const v = sec.querySelector('video');
   if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); }
   const ifr = sec.querySelector('iframe'); if(ifr) ifr.remove(); if(sec.dataset.fbk) delete sec.dataset.fbk; if(sec.dataset.skipped) delete sec.dataset.skipped;
@@ -3987,6 +4059,29 @@ function v4ShortDeactivate(sec){
 function v4FetchT(url, ms){ const c = new AbortController(); const t = setTimeout(function(){ c.abort(); }, ms || 30000); return fetch(url, {signal: c.signal}).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; }); }
 function v4ShortsRenderItems(items, hasMore){
   items = v4FilterBlocked(items);
+  /* Update 185: is session mein DEAD hui short
+     dobara nahi (koi bhi list se aye). */
+  const _deadR185 = window._v4ShortsDead185 || {};
+  items = items.filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !_deadR185[id]; });
+  /* Update 185 (Part 3): sync pool ki baqi na-dekhi
+     shorts is list mein har ~6th jagah — sync puri
+     feed ki backbone hai, sirf sar ki 4 nahi. */
+  try{
+    const _pool185 = window._v4SyncShortsPool185;
+    if(_pool185 && _pool185.length && items.length >= 4){
+      const _inIds = {}; items.forEach(function(it){ _inIds[it.id.videoId] = 1; });
+      const _sg2 = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _sg2[x.id] = 1; });
+      const _ss2 = {}; v4ShortsSeenGet().forEach(function(x){ if(x) _ss2[x] = 1; });
+      const _sh2 = window._v4ShortsShown185 || {};
+      const _okP = _pool185.filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !_inIds[id] && !_sg2[id] && !_ss2[id] && !_deadR185[id] && !_sh2[id] && !v4IsBlocked(it); });
+      if(_okP.length){
+        const _merged = []; let _pi = 0;
+        items.forEach(function(it, ix){ _merged.push(it); if(ix % 6 === 5 && _pi < _okP.length && _pi < 4){ _merged.push(_okP[_pi]); _pi++; } });
+        if(_pi){ items = _merged; window._v4SyncShortsPool185 = _okP.slice(_pi); }
+        else window._v4SyncShortsPool185 = _okP;
+      } else window._v4SyncShortsPool185 = _okP;
+    }
+  }catch(e){}
   const track = v4$('v4-shorts-track'); if(!track) return;
   const _ld0 = track.querySelector('#v4-shorts-loading'); if(_ld0) _ld0.remove();
   /* Update 151: khulne par pehle mehfooz (purani) list
@@ -3999,6 +4094,7 @@ function v4ShortsRenderItems(items, hasMore){
   track.querySelectorAll('.v4-short').forEach(function(s){ const _oi = v4ShortsItems[s.getAttribute('data-vid')]; if(_oi && _oi.snippet) _titleSet[v4TitleKey(_oi.snippet.title)] = 1; });
   items.forEach(function(it){
     v4ShortsItems[it.id.videoId] = it;
+    (window._v4ShortsShown185 = window._v4ShortsShown185 || {})[it.id.videoId] = 1;
     if(track.querySelector('[data-vid="' + it.id.videoId + '"]')) return;
     const _tk2 = v4TitleKey(it.snippet && it.snippet.title); if(_tk2 && _titleSet[_tk2]) return; if(_tk2) _titleSet[_tk2] = 1;
     const div = document.createElement('div'); div.innerHTML = v4ShortCard(it);
@@ -4030,6 +4126,9 @@ function v4ShortsRenderItems(items, hasMore){
     window._v4ShortsSyncPending = 0;
     v4ShortsSyncTry();
   }
+  /* Update 185: aakhir nazdeek ho to pehle se agli
+     list (endless feed — aakhir kabhi nahi ata). */
+  if(typeof v4ShortsMaybeMore185 === 'function') v4ShortsMaybeMore185();
 }
 /* Update 125: Shorts bhi har dafa NAYI — dikhi hui shorts
    localStorage mein yaad (500 tak), agli list un ke baghair;
@@ -4083,17 +4182,22 @@ async function v4ShortsPhoneLoad(){
     const have = {};
     const haveT = {};
     const _tr9 = v4$('v4-shorts-track'); if(_tr9) _tr9.querySelectorAll('.v4-short').forEach(function(s){ const _it9 = v4ShortsItems[s.getAttribute('data-vid')]; if(_it9 && _it9.snippet) haveT[v4TitleKey(_it9.snippet.title)] = 1; });
-    for(let round = 0; round < 3 && got.length < 10; round++){
+    for(let round = 0; round < 5 && got.length < 10; round++){
       let items = null;
       if(round === 0){
-        if(v4ShortsPage > 0 && PlayTubeApp.phoneSearchMore) items = await v4PhoneBridge('phoneSearchMore', q);
-        if(!items || !items.length) items = await v4PhoneBridge('phoneSearch', q);
+        /* Update 185: searchMore khali = is query ke
+           safhay khatam — page-1 dobara ghumane ki
+           bajaye seed rounds par jao (q-dead nishan);
+           supply sukde to fresh fetch, recycle nahi. */
+        let _more185 = false;
+        if(v4ShortsPage > 0 && PlayTubeApp.phoneSearchMore && !(window._v4ShortsQDead185 && window._v4ShortsQDead185[q])){ _more185 = true; items = await v4PhoneBridge('phoneSearchMore', q); if(!items || !items.length){ window._v4ShortsQDead185 = window._v4ShortsQDead185 || {}; window._v4ShortsQDead185[q] = 1; items = null; } }
+        if(!items || !items.length){ if(!_more185) items = await v4PhoneBridge('phoneSearch', q); }
       } else {
         items = await v4PhoneBridge('phoneSearch', v4ShortsSeedNext());
       }
       if(!items || !items.length) continue;
       items.forEach(function(it){
-        if(!it.id || have[it.id] || seenS[it.id]) return;
+        if(!it.id || have[it.id] || seenS[it.id] || (window._v4ShortsDead185 || {})[it.id] || (window._v4ShortsShown185 || {})[it.id]) return;
         const _tk = v4TitleKey(it.title); if(_tk && haveT[_tk]) return; if(_tk) haveT[_tk] = 1;
         const _sd = it.duration || 0; if(_sd <= 0 || _sd > 70) return;
         have[it.id] = 1;
@@ -4103,7 +4207,7 @@ async function v4ShortsPhoneLoad(){
     if(!got.length) return false;
     /* Update 153: pehli list har open par ghuma kar —
        sar har dafa mukhtalif short. */
-    if(v4ShortsPage === 0 && got.length > 4){ const _o2 = 1 + ((Math.random() * Math.min(8, got.length - 1)) | 0); const _h2 = got.splice(0, _o2); for(let _i2 = 0; _i2 < _h2.length; _i2++) got.push(_h2[_i2]); }
+    if(v4ShortsPage === 0 && got.length > 4){ const _o2 = 1 + ((Math.random() * Math.min(15, got.length - 1)) | 0); const _h2 = got.splice(0, _o2); for(let _i2 = 0; _i2 < _h2.length; _i2++) got.push(_h2[_i2]); }
     v4ShortsRenderItems(got, true);
     return true;
   }catch(e){ return false; }
@@ -4122,9 +4226,32 @@ async function v4ShortsLoad(){
     .then(function(d){
       v4ShortsLoading = false;
       const items = (d.items || []).filter(function(it){ return it.id && it.id.videoId; });
-      if(!items.length){ v4ShortsPhoneLoad().then(function(ok){ if(!ok) v4ShortsServerFail(); }); return; }
-      if(v4ShortsPage === 0 && items.length > 4){ const _o3 = 1 + ((Math.random() * Math.min(8, items.length - 1)) | 0); items = items.slice(_o3).concat(items.slice(0, _o3)); }
-      v4ShortsRenderItems(items, !!d.has_more);
+      if(!items.length){
+        /* Update 185: khali page lekin has_more hai —
+           agla page try karo (3 tak), warna purana
+           phone/fail rasta. */
+        if(d.has_more && (window._v4ShortsDry185 || 0) < 3){ window._v4ShortsDry185 = (window._v4ShortsDry185 || 0) + 1; v4ShortsPage++; v4ShortsLoad(); return; }
+        v4ShortsPhoneLoad().then(function(ok){ if(!ok) v4ShortsServerFail(); }); return;
+      }
+      /* Update 185: is page ki NAYI shorts (na-dekhi,
+         na-dead, na-shown) — page pura purana ho to
+         yehi asal 'dry page' hai: agli page, aur
+         has_more bhi na ho to EK fresh session (naya
+         seed, reshuffle pool) — seen set dobara sar
+         par KABHI nahi ata. */
+      const _sg185 = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _sg185[x.id] = 1; });
+      const _ss185 = {}; v4ShortsSeenGet().forEach(function(x){ if(x) _ss185[x] = 1; });
+      const _dd185 = window._v4ShortsDead185 || {}; const _sh185 = window._v4ShortsShown185 || {};
+      let _fresh185 = items.filter(function(it){ const id = it.id.videoId; return !_sg185[id] && !_ss185[id] && !_dd185[id] && !_sh185[id] && !v4IsBlocked(it); });
+      if(!_fresh185.length){
+        window._v4ShortsDry185 = (window._v4ShortsDry185 || 0) + 1;
+        if(d.has_more && window._v4ShortsDry185 <= 3){ v4ShortsPage++; v4ShortsLoad(); return; }
+        if(!d.has_more && !window._v4ShortsRefreshed185){ window._v4ShortsRefreshed185 = 1; v4ShortsSeq = Date.now(); v4ShortsPage = 0; v4ShortsLoad(); return; }
+        v4ShortsPhoneLoad().then(function(ok){ if(!ok) v4ShortsServerFail(); }); return;
+      }
+      window._v4ShortsDry185 = 0;
+      if(v4ShortsPage === 0 && _fresh185.length > 4){ const _o3 = 1 + ((Math.random() * Math.min(8, _fresh185.length - 1)) | 0); _fresh185 = _fresh185.slice(_o3).concat(_fresh185.slice(0, _o3)); }
+      v4ShortsRenderItems(_fresh185, !!d.has_more);
     })
     .catch(function(){ v4ShortsLoading = false; v4ShortsPhoneLoad().then(function(ok){ if(!ok) v4ShortsServerFail(); }); });
 }
@@ -4161,7 +4288,13 @@ function v4ShortPreloadNext(sec){
 function v4ShortsSyncFilter(items){
   const g = {}; v4SeenGet().forEach(function(x){ if(x && x.id) g[x.id] = 1; });
   const s = {}; v4ShortsSeenGet().forEach(function(x){ if(x) s[x] = 1; });
-  return (items || []).filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !g[id] && !s[id] && !v4IsBlocked(it); }).slice(0, 4);
+  const _dead = window._v4ShortsDead185 || {}; const _shown = window._v4ShortsShown185 || {};
+  let _u = (items || []).filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !g[id] && !s[id] && !_dead[id] && !_shown[id] && !v4IsBlocked(it); });
+  /* Update 185: lead-in ROTATION — na-dekhi sync
+     shorts mein se har dafa mukhtalif 4 sar par
+     (pehle hamesha wahi pehli 4 atin thin). */
+  if(_u.length > 4){ const _off = (window._v4SyncLeadRot185 || 0) % _u.length; window._v4SyncLeadRot185 = (window._v4SyncLeadRot185 || 0) + 1; if(_off) _u = _u.slice(_off).concat(_u.slice(0, _off)); }
+  return _u.slice(0, 4);
 }
 async function v4ShortsSyncTry(){
   try{
@@ -4183,6 +4316,15 @@ async function v4ShortsSyncTry(){
        atin; sar par zyada se zyada 4; sab dekhi hui hon
        to sync se kuch nahi lagta (taza list hi aage). */
     const fresh = v4ShortsSyncFilter(items);
+    /* Update 185 (Part 3): baqi na-dekhi sync shorts
+       POOL mein — agli lists mein har ~6th jagah
+       ghusti rahengi; sync sirf sar ki 4 nahi, puri
+       feed ki recommendation backbone hai. */
+    const _fIds185 = {}; fresh.forEach(function(it){ _fIds185[it.id.videoId] = 1; });
+    const _gS185 = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _gS185[x.id] = 1; });
+    const _sS185 = {}; v4ShortsSeenGet().forEach(function(x){ if(x) _sS185[x] = 1; });
+    const _dS185 = window._v4ShortsDead185 || {}; const _hS185 = window._v4ShortsShown185 || {};
+    window._v4SyncShortsPool185 = items.filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !_fIds185[id] && !_gS185[id] && !_sS185[id] && !_dS185[id] && !_hS185[id] && !v4IsBlocked(it); });
     if(!fresh.length) return;
     const tr = v4$('v4-shorts-track'); if(!tr) return;
     if(!tr.querySelector('.v4-short')){ v4ShortsRenderItems(fresh, true); return; }
@@ -4223,7 +4365,7 @@ function v4OpenShorts(query){
     }, {root: v4$('v4-shorts-track'), threshold: [0, 0.6]});
     v4$('v4-shorts-track').addEventListener('scroll', function(){
       const t = v4$('v4-shorts-track');
-      if(t.scrollTop + t.clientHeight > t.scrollHeight - 900) v4ShortsLoad();
+      if(t.scrollTop + t.clientHeight > t.scrollHeight - 2500) v4ShortsLoad();
     });
     v4$('v4-shorts-track').addEventListener('click', function(e){
       const sec = e.target.closest('.v4-short'); if(!sec) return;
@@ -4270,18 +4412,56 @@ function v4OpenShorts(query){
      fetch ke chalte hue hi fail keh deti thi) — ab watcher
      load ki asal halat par paigham deta hai. */
   window._v4ShortsAutoRetried = 0;
+  window._v4ShortsDry185 = 0; window._v4ShortsRefreshed185 = 0; window._v4ShortsRetryAt185 = 0;
   v4ShortsWatchStart();
 }
 /* Update 166: server wala rasta khali/fail ho to phone ke
    baad EK khamosh auto-retry (feed wali tarah); phir bhi na
    aye to Done — watcher paigham dikhata hai. */
 function v4ShortsServerFail(){
+  /* Update 185: BROWSE (trending) par Done KABHI
+     latch nahi hota — pehli nakami par 3s wala purana
+     auto-retry; phir bhi na aye to 20s baad fresh
+     session se khud dobara (overlay khula ho tab).
+     'Dekh chuke'/aakhri halat browse par nahi ata.
+     Search (dusri query) par purani rawish hi hai. */
+  if(v4ShortsQuery === 'trending shorts'){
+    if(v4ShortsPage === 0 && !window._v4ShortsAutoRetried){
+      window._v4ShortsAutoRetried = 1;
+      setTimeout(function(){ if(!v4ShortsDone) v4ShortsLoad(); }, 3000);
+      return;
+    }
+    window._v4ShortsRetryAt185 = Date.now() + 20000;
+    setTimeout(function(){
+      window._v4ShortsRetryAt185 = 0;
+      const _ov = v4$('v4-shorts'); if(!_ov || !_ov.classList.contains('open')) return;
+      if(v4ShortsQuery !== 'trending shorts') return;
+      v4ShortsSeq = Date.now(); v4ShortsPage = 0; window._v4ShortsRefreshed185 = 0; window._v4ShortsDry185 = 0;
+      v4ShortsLoad();
+    }, 20000);
+    return;
+  }
   if(v4ShortsPage === 0 && !window._v4ShortsAutoRetried){
     window._v4ShortsAutoRetried = 1;
     setTimeout(function(){ if(!v4ShortsDone) v4ShortsLoad(); }, 3000);
   } else {
     v4ShortsDone = true;
   }
+}
+/* Update 185: aakhir nazdeek (active ke baad <=6
+   sections, ya kul <=8) to pehle se agli list —
+   user aakhir tak pahunche hi nahi (endless). */
+function v4ShortsMaybeMore185(){
+  try{
+    if(v4ShortsLoading || v4ShortsDone) return;
+    const ov = v4$('v4-shorts'); if(!ov || !ov.classList.contains('open')) return;
+    const tr = v4$('v4-shorts-track'); if(!tr) return;
+    const secs = tr.querySelectorAll('.v4-short'); if(!secs.length) return;
+    let _rem = 0; const _av = window._v4ShortsActiveVid185 || '';
+    let _past = !_av;
+    secs.forEach(function(s){ if(_past) _rem++; if(s.getAttribute('data-vid') === _av) _past = true; });
+    if(_rem <= 6 || secs.length <= 8) v4ShortsLoad();
+  }catch(e){}
 }
 /* Update 166: Shorts ka watcher — 12s wali andhi ghari ki
    jagah load ki ASAL halat dekhta hai: section a jaye to
@@ -4292,6 +4472,7 @@ function v4ShortsWatch(){
     const ov = v4$('v4-shorts'); const tr = v4$('v4-shorts-track');
     if(!ov || !tr || !ov.classList.contains('open')){ window._v4ShortsWatching = 0; return; }
     if(tr.querySelector('.v4-short')){ window._v4ShortsWatching = 0; const _l = v4$('v4-shorts-loading'); if(_l) _l.remove(); return; }
+    if(v4ShortsQuery === 'trending shorts' && window._v4ShortsRetryAt185 && Date.now() < window._v4ShortsRetryAt185 && !v4ShortsLoading){ window._v4ShortsWatchUntil = window._v4ShortsRetryAt185 + 40000; setTimeout(v4ShortsWatch, 4000); return; }
     if((!v4ShortsLoading && v4ShortsDone) || Date.now() > (window._v4ShortsWatchUntil || 0)){
       if(!tr.querySelector('.v4-shorts-msg')) tr.innerHTML = '<div class="v4-shorts-msg" style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:24px;text-align:center"><div>Shorts load nahi ho sakin</div><button class="v4-btn2" onclick="v4ShortsRetry()">↻ Dobara try karein</button></div>';
       window._v4ShortsWatching = 0; return;
@@ -4309,6 +4490,7 @@ function v4ShortsRetry(){
   const tr = v4$('v4-shorts-track'); if(tr) tr.innerHTML = '';
   v4ShortsDone = false; v4ShortsPage = 0; v4ShortsSeq = Date.now();
   window._v4ShortsAutoRetried = 0;
+  window._v4ShortsDry185 = 0; window._v4ShortsRefreshed185 = 0; window._v4ShortsRetryAt185 = 0;
   try{ if(tr){ tr.appendChild(v4ShortsLoadingEl()); } }catch(e){}
   v4ShortsWatchStart();
   v4ShortsLoad();
@@ -4348,6 +4530,12 @@ function v4OpenWatch(v){
   v4LoadRelated(v);
 }
 function v4Back(){
+  /* Update 185 (Part 4): Back pehle selection mode
+     band karta hai, view nahi badalta. */
+  try{
+    if(v4State.view === 'downloading' && v4ActSel.on){ v4ActSelectMode(); return; }
+    if(v4State.view === 'downloads' && v4DlSel.on){ v4DlSelectMode(); return; }
+  }catch(e){}
   const vd = v4$('v4-video');
   if(vd){ try{ vd.pause(); vd.removeAttribute('src'); vd.load(); }catch(e){} }
   v4Show(v4PrevView || 'home');
@@ -4457,6 +4645,7 @@ function v4ShortsDiagText(){
     if(!d || !d.id) return '';
     const t = d.trail || {}; const parts = [];
     ['newpipe', 'page', 'proxy', 'pageplay', 'server'].forEach(function(k){ if(t[k]) parts.push(k + '=' + t[k]); });
+    if(t.win) parts.push('win=' + t.win);
     if(!parts.length) return '';
     return parts.join(' · ') + ' · id ' + d.id;
   }catch(e){ return ''; }
@@ -4471,6 +4660,25 @@ function v4ShortsDiagServer(vid){
     }).catch(function(){ v4ShortsDiag(vid, 'server', 'jawab nahi aya'); });
   }catch(e){}
 }
+/* Update 185 (Part 1): page-harvest ka shareable
+   wadah — ek video par session mein ek hi harvest;
+   kamyabi par asal (khama) link jawab, cache mein
+   proxy-wala link (183 ki rawish). Activation ki
+   race aur v4ShortStreamGet dono yahi istemal
+   karte hain. */
+function v4PageStreamRace185(vid){
+  if(!(window.PlayTubeApp && PlayTubeApp.pageStream)) return Promise.resolve(null);
+  if(v4PagePromise[vid]) return v4PagePromise[vid];
+  if(v4PageDone[vid]) return Promise.resolve(null);
+  const p = v4PageStreamGet(vid).then(function(purl){
+    delete v4PagePromise[vid]; v4PageDone[vid] = 1;
+    if(purl){ const _px183 = v4ProxyUrl183(vid); v4StreamCache[vid] = _px183 || purl; delete v4StreamFail[vid]; window._v4StreamWarm = 1; }
+    else v4ShortsDiag(vid, 'page', window._v4PageErr || 'jawab nahi aya');
+    return purl;
+  });
+  v4PagePromise[vid] = p;
+  return p;
+}
 function v4ShortStreamGet(vid){
   return v4PhoneStreamGet(vid).then(function(url){
     if(url) return url;
@@ -4478,17 +4686,7 @@ function v4ShortStreamGet(vid){
        JS ko sirf url/null deta hai, wajah ka text nahi,
        is liye stage ka nishan hi likhte hain). */
     if(window.PlayTubeApp && PlayTubeApp.phoneStream) v4ShortsDiag(vid, 'newpipe', 'stream nahi mili');
-    if(!(window.PlayTubeApp && PlayTubeApp.pageStream)) return null;
-    if(v4PagePromise[vid]) return v4PagePromise[vid];
-    if(v4PageDone[vid]) return null;
-    const p = v4PageStreamGet(vid).then(function(purl){
-      delete v4PagePromise[vid]; v4PageDone[vid] = 1;
-      if(purl){ const _px183 = v4ProxyUrl183(vid); v4StreamCache[vid] = _px183 || purl; delete v4StreamFail[vid]; window._v4StreamWarm = 1; }
-      else v4ShortsDiag(vid, 'page', window._v4PageErr || 'jawab nahi aya');
-      return purl;
-    });
-    v4PagePromise[vid] = p;
-    return p;
+    return v4PageStreamRace185(vid);
   });
 }
 /* Update 183 (Part B): page-sourced stream ke liye
@@ -4554,6 +4752,7 @@ function v4ShortPagePlay183(sec, vid, spin){
       delete sec.dataset.fails;
       const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0';
       v4ShortsDiag(vid, 'pageplay', 'ok');
+      v4ShortsDiag(vid, 'win', 'pageplay');
       return;
     }
     if(st.indexOf('error') === 0){
@@ -4596,6 +4795,87 @@ function v4ShortTryE183(sec, vid, spin){
   const v = sec.querySelector('video');
   if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); }
   v4ShortPagePlay183(sec, vid, spin);
+}
+/* Update 185 (Part 1): page-player BACKGROUND race —
+   activation ke grace par shuru hota hai; composite
+   (epage nishan) sirf JEETNE par lagta hai. Haar par
+   khud skip NAHI karta — faisla activation ki
+   conclusion ginati karti hai (hooks.onFail). */
+function v4ShortPageRace185(sec, vid, spin, hooks){
+  const H = { failed: false, stopped: false,
+    stop: function(){ H.stopped = true; if(v4EPageVid183 === vid) v4ShortPagePlayStop183(sec); } };
+  if(!(window.PlayTubeApp && PlayTubeApp.pagePlayShow)){ H.failed = true; if(hooks && hooks.onFail) hooks.onFail('no-bridge'); return H; }
+  try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetMuted) PlayTubeApp.pagePlaySetMuted(v4ShortsMuted); }catch(e){}
+  try{ PlayTubeApp.pagePlayShow(vid); }catch(e){}
+  v4EPageVid183 = vid;
+  let _n = 0;
+  const _poll = function(){
+    if(H.stopped) return;
+    if(sec.dataset.epage === '1' || v4EPageVid183 !== vid || !document.documentElement.contains(sec)) return;
+    _n++;
+    let st = '';
+    try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayStatus) st = PlayTubeApp.pagePlayStatus() || ''; }catch(e){}
+    if(st === 'playing'){
+      /* Jeet — section page-player ke hawale (183 ki
+         E wali halat): <video> hatao taake purane
+         timer/error-handler is par na chalein. */
+      v4EPage183[vid] = 1;
+      const _v = sec.querySelector('video');
+      if(_v){ try{ _v.pause(); _v.removeAttribute('src'); _v.load(); }catch(e){} _v.remove(); }
+      sec.dataset.epage = '1';
+      sec.classList.add('epage-sec');
+      document.documentElement.classList.add('epage183');
+      const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none';
+      if(spin) spin.style.display = 'none';
+      delete sec.dataset.fails;
+      const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0';
+      v4ShortsDiag(vid, 'pageplay', 'ok');
+      v4ShortsDiag(vid, 'win', 'pageplay');
+      v4ShortWatchInterest185(vid);
+      if(hooks && hooks.onPlay) hooks.onPlay();
+      return;
+    }
+    if(st.indexOf('error') === 0){
+      H.failed = true;
+      v4ShortsDiag(vid, 'pageplay', st.slice(6, 66) || 'error');
+      H.stop();
+      if(hooks && hooks.onFail) hooks.onFail(st.slice(6, 66) || 'error');
+      return;
+    }
+    if(_n >= 8){
+      H.failed = true;
+      v4ShortsDiag(vid, 'pageplay', 'time par play nahi hua');
+      H.stop();
+      if(hooks && hooks.onFail) hooks.onFail('time par play nahi hua');
+      return;
+    }
+    setTimeout(_poll, 1000);
+  };
+  setTimeout(_poll, 1000);
+  return H;
+}
+/* Update 185 (Part 1): agli short ki cascade garam —
+   NewPipe + page-harvest dono pehle se (native
+   PageRoute kataar mein asal short aage rehti hai,
+   is liye ye low priority hai). */
+function v4ShortRaceWarm185(sec){
+  try{
+    const nxt = sec.nextElementSibling;
+    if(!nxt) return;
+    const nv = nxt.getAttribute('data-vid'); if(!nv) return;
+    v4PhoneStreamGet(nv);
+    v4PageStreamRace185(nv);
+  }catch(e){}
+}
+/* Update 185 (Part 3): ASAL dekhi hui short se
+   dilchaspi — sirf render/activate par nahi, play
+   hone par (channel + title alfaaz, wazan 2). */
+function v4ShortWatchInterest185(vid){
+  try{
+    const it = v4ShortsItems[vid]; if(!it || !it.snippet) return;
+    if(it.snippet.channelTitle) v4InterestAdd(it.snippet.channelTitle, 2);
+    if(it.snippet.title) v4InterestAdd(it.snippet.title.replace(/[^a-zA-Z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 2; }).slice(0, 3).join(' '), 2);
+  }catch(e){}
 }
 /* Update 177: phone ki UNPLAYABLE ghalati = YouTube
    ne ye video bahir ke players ke liye band ki hai —
@@ -4824,9 +5104,9 @@ function v4QueueRowHtml(q){
   if(v4ActSel.on){
     const qk = q.jobKey + ':' + q.idx;
     const isSelQ = !!v4ActSel.queue[qk];
-    return '<div class="v4-dlrow' + (isSelQ ? ' sel' : '') + '" data-qkey="' + v4Esc(qk) + '" onclick="v4ActToggleQueue(this)" style="cursor:pointer"><span class="v4-check' + (isSelQ ? ' on' : '') + '">✓</span><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
+    return '<div class="v4-dlrow' + (isSelQ ? ' sel' : '') + '" data-qkey="' + v4Esc(qk) + '" data-lp185="act" data-kind="queue" onclick="v4ActToggleQueue(this)" style="cursor:pointer"><span class="v4-check' + (isSelQ ? ' on' : '') + '">✓</span><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
   }
-  return '<div class="v4-dlrow"><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div>' + btns + '</div>';
+  return '<div class="v4-dlrow" data-lp185="act" data-kind="queue" data-qkey="' + v4Esc(q.jobKey + ':' + q.idx) + '"><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div>' + btns + '</div>';
 }
 function v4QueueToggle(el, hold){
   const job = (window._v4PhoneJobs || {})[el.getAttribute('data-job')]; if(!job) return;
@@ -4864,7 +5144,7 @@ function v4PhoneRowHtml(p){
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'paused'){
     t2 = '⏸ Pause hai — ' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
-    btns = '<button class="v4-roundbtn teal" title="Dobara chalayein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="resume">▶</button><button class="v4-roundbtn" title="Hata dein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="remove">🗑</button>';
+    btns = '<button class="v4-roundbtn teal" title="Dobara chalayein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="resume">▶</button>';
   } else if(p.status === 'starting'){
     t2 = 'Shuru ho raha hai...' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
     btns = '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
@@ -4873,17 +5153,17 @@ function v4PhoneRowHtml(p){
     btns = '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'failed'){
     t2 = '<span style="color:var(--v4danger)">Fail ho gaya — sheet se dobara try karein</span>';
-    btns = '<button class="v4-roundbtn" title="Hata dein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="remove">🗑</button>';
+    btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
   } else {
     t2 = 'Band kar diya';
-    btns = '<button class="v4-roundbtn" title="Hata dein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="remove">🗑</button>';
+    btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
   }
   const bar = (p.status === 'running' || p.status === 'paused') ? '<div class="v4-bar"><i data-pdbar style="width:' + (p.percent || 0) + '%"></i></div>' : '';
   if(v4ActSel.on){
     const isSelP = !!v4ActSel.phone[p.id];
-    return '<div class="v4-dlrow' + (isSelP ? ' sel' : '') + '" data-pid="' + pid + '" onclick="v4ActTogglePhone(this)" style="cursor:pointer"><span class="v4-check' + (isSelP ? ' on' : '') + '">✓</span>' + th + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div>' + bar + '<div class="t2">' + t2 + '</div></div></div>';
+    return '<div class="v4-dlrow' + (isSelP ? ' sel' : '') + '" data-pid="' + pid + '" data-lp185="act" data-kind="phone" onclick="v4ActTogglePhone(this)" style="cursor:pointer"><span class="v4-check' + (isSelP ? ' on' : '') + '">✓</span>' + th + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div>' + bar + '<div class="t2">' + t2 + '</div></div></div>';
   }
-  return '<div class="v4-dlrow" data-prow="' + pid + '">' + th + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div>' + bar + '<div class="t2">' + t2 + '</div></div>' + btns + '</div>';
+  return '<div class="v4-dlrow" data-prow="' + pid + '" data-lp185="act" data-kind="phone" data-pid="' + pid + '">' + th + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div>' + bar + '<div class="t2">' + t2 + '</div></div>' + btns + '</div>';
 }
 /* Update 137: complete video ki pic ya naam par click —
    wahi downloaded file player mein khulti hai (us player
@@ -4994,7 +5274,15 @@ function v4PhoneStoredRow(s){
   const th = s.videoId ? v4Img(s.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>';
   const meta = [s.quality || '', s.totalMB ? s.totalMB + ' MB' : '', (window._v4Converting && window._v4Converting[s.fileName]) ? '🔄 MP3 ban raha hai…' : '✓ Phone ke Playza folder mein hai'].filter(Boolean).join(' • ');
   const attrs = ' data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" onclick="v4PlayStored(this)"';
-  return '<div class="v4-dlrow"><span' + attrs + ' style="position:relative;display:block;cursor:pointer;flex:none">' + th + '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)">▶</span></span><div class="tt"><div class="t1"' + attrs + ' style="cursor:pointer">' + v4Esc(s.title || '') + '</div><div class="t2">' + v4Esc(meta) + '</div></div><button class="v4-roundbtn" title="Menu — rename, MP3, private, share" data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '" onclick="v4PhoneMenu(this)">⋮</button><button class="v4-roundbtn" title="List se hata dein" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '" onclick="v4PhoneStoredDel(this)">🗑</button></div>';
+  /* Update 185 (Part 4): selection mode mein phone
+     wali completed row bhi checkbox + toggle
+     (key 'ph:<title>|<quality>' — v4DlSel mein). */
+  if(v4DlSel.on){
+    const _pk185 = 'ph:' + encodeURIComponent(s.title || '') + '|' + encodeURIComponent(s.quality || '');
+    const _ps185 = !!v4DlSel.set[_pk185];
+    return '<div class="v4-dlrow' + (_ps185 ? ' sel' : '') + '" data-lp185="dlph" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '" onclick="v4DlToggleSelPh(this)" style="cursor:pointer"><span class="v4-check' + (_ps185 ? ' on' : '') + '">✓</span><span style="position:relative;display:block;flex:none">' + th + '</span><div class="tt"><div class="t1">' + v4Esc(s.title || '') + '</div><div class="t2">' + v4Esc(meta) + '</div></div></div>';
+  }
+  return '<div class="v4-dlrow" data-lp185="dlph" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '"><span' + attrs + ' style="position:relative;display:block;cursor:pointer;flex:none">' + th + '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)">▶</span></span><div class="tt"><div class="t1"' + attrs + ' style="cursor:pointer">' + v4Esc(s.title || '') + '</div><div class="t2">' + v4Esc(meta) + '</div></div><button class="v4-roundbtn" title="Menu — rename, MP3, private, share" data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '" onclick="v4PhoneMenu(this)">⋮</button></div>';
 }
 function v4PhoneAct(btn){
   const id = btn.getAttribute('data-pid'), act = btn.getAttribute('data-act');
@@ -5283,24 +5571,40 @@ let v4DlSel = {on: false, set: {}};
 let v4DlMap = {};
 let v4MenuId = null;
 function v4Lock(on){ try{ document.body.style.overflow = on ? 'hidden' : ''; document.documentElement.style.overflow = on ? 'hidden' : ''; }catch(e){} }
-function v4DlSelectMode(){ v4DlSel.on = !v4DlSel.on; if(!v4DlSel.on) v4DlSel.set = {}; v4RenderDownloads(); }
-function v4DlToggleSel(id){ if(v4DlSel.set[id]) delete v4DlSel.set[id]; else v4DlSel.set[id] = 1; v4RenderDownloads(); }
+function v4DlSelectMode(){ v4DlSel.on = !v4DlSel.on; if(!v4DlSel.on) v4DlSel.set = {}; window._v4phSig = ''; v4RenderDownloads(); try{ v4PhoneDlRender(); }catch(e){} }
+function v4DlToggleSel(id){ if(v4DlSel.set[id]) delete v4DlSel.set[id]; else v4DlSel.set[id] = 1; window._v4phSig = ''; v4RenderDownloads(); try{ v4PhoneDlRender(); }catch(e){} }
 function v4DlSelectAll(){
   const ids = (v4DlData.list || []).map(function(d){ return d.downloadId; });
+  /* Update 185 (Part 4): phone ke completed records
+     bhi Select all mein (key 'ph:...'). */
+  try{ (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ ids.push('ph:' + encodeURIComponent(s.title || '') + '|' + encodeURIComponent(s.quality || '')); }); }catch(e){}
   const allOn = ids.length && ids.every(function(id){ return v4DlSel.set[id]; });
   v4DlSel.set = {}; if(!allOn) ids.forEach(function(id){ v4DlSel.set[id] = 1; });
   v4RenderDownloads();
 }
 async function v4DlBulkPrivate(){
   const ids = Object.keys(v4DlSel.set); if(!ids.length){ v4Toast('Pehle videos select karein'); return; }
-  for(let i = 0; i < ids.length; i++){ await v4Post('/api/downloads/private', {download_id: ids[i], private: true}); }
-  v4DlSel = {on: false, set: {}}; v4LoadDownloads(); v4Toast(ids.length + ' videos Private folder mein chali gayin');
+  const srv = [], ph = [];
+  ids.forEach(function(id){ if(id.indexOf('ph:') === 0) ph.push(id); else srv.push(id); });
+  for(let i = 0; i < srv.length; i++){ await v4Post('/api/downloads/private', {download_id: srv[i], private: true}); }
+  ph.forEach(function(k){ const p = k.slice(3).split('|'); const rec = v4FindStored('', decodeURIComponent(p[0] || ''), decodeURIComponent(p[1] || '')); if(rec){ rec.priv = 1; v4SaveStoredRec(rec); } });
+  v4DlSel = {on: false, set: {}}; v4LoadDownloads(); window._v4phSig = ''; try{ v4PhoneDlRender(); }catch(e){}
+  v4Toast(ids.length + ' videos Private folder mein chali gayin');
 }
 async function v4DlBulkDelete(){
   const ids = Object.keys(v4DlSel.set); if(!ids.length){ v4Toast('Pehle videos select karein'); return; }
-  if(!confirm(ids.length + ' select ki hui downloads delete kar dein?')) return;
-  for(let i = 0; i < ids.length; i++){ await v4Fetch('/api/delete-download/' + ids[i], {method: 'DELETE'}); }
-  v4DlSel = {on: false, set: {}}; v4LoadDownloads(); v4Toast(ids.length + ' downloads delete ho gayin');
+  /* Update 185 (Part 4): chhota confirm popup
+     (native confirm khatam) — Cancel par selection
+     waisi ki waisi; OK par server wale API se aur
+     phone wale purane v4PhoneStoredDelByKey rasta se. */
+  v4ConfirmDel185(ids.length, async function(){
+    const srv = [], ph = [];
+    ids.forEach(function(id){ if(id.indexOf('ph:') === 0) ph.push(id); else srv.push(id); });
+    for(let i = 0; i < srv.length; i++){ await v4Fetch('/api/delete-download/' + srv[i], {method: 'DELETE'}); }
+    ph.forEach(function(k){ const p = k.slice(3).split('|'); v4PhoneStoredDelByKey(decodeURIComponent(p[0] || ''), decodeURIComponent(p[1] || '')); });
+    v4DlSel = {on: false, set: {}}; v4LoadDownloads(); window._v4phSig = ''; try{ v4PhoneDlRender(); }catch(e){}
+    v4Toast(ids.length + ' downloads delete ho gayin');
+  });
 }
 /* Update 51/57/58: Downloads ki nayi rows — bari thumbnail, play button
    thumbnail ke andar, baqi saare options ⋮ menu mein. Play dabane par
@@ -5316,9 +5620,9 @@ function v4DlRowHtml(d, selOn){
     ? '<div class="v4-dlmeta" style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(d.error || 'error') + '</div>'
     : '<div class="v4-dlmeta">' + v4Esc([d.quality || d.format || '', v4MB(d.file_size)].filter(Boolean).join(' • ')) + '</div>';
   const info = '<div class="v4-dlinfo"' + playAttr + '><div class="v4-dltitle">' + v4Esc(d.title || '') + '</div>' + meta + '</div>';
-  if(selOn) return '<div class="v4-dlrow2' + (isSel ? ' sel' : '') + '" data-id="' + d.downloadId + '" onclick="v4DlToggleSel(this.dataset.id)"><span class="v4-check' + (isSel ? ' on' : '') + '">✓</span>' + thumb + info + '</div>';
+  if(selOn) return '<div class="v4-dlrow2' + (isSel ? ' sel' : '') + '" data-id="' + d.downloadId + '" data-lp185="dl" data-lpk="' + d.downloadId + '" onclick="v4DlToggleSel(this.dataset.id)"><span class="v4-check' + (isSel ? ' on' : '') + '">✓</span>' + thumb + info + '</div>';
   const retryBtn = (failed && vid && !(d.platform && d.platform !== 'YouTube')) ? '<button class="v4-roundbtn teal" title="Retry — dobara download" data-id="' + d.downloadId + '" onclick="event.stopPropagation();v4RetryDl(this.dataset.id)">↻</button>' : '';
-  return '<div class="v4-dlrow2">' + thumb + info + retryBtn + '<button class="v4-dotbtn" data-id="' + d.downloadId + '" onclick="v4DlMenu(this.dataset.id)">⋮</button></div>';
+  return '<div class="v4-dlrow2" data-lp185="dl" data-lpk="' + d.downloadId + '">' + thumb + info + retryBtn + '<button class="v4-dotbtn" data-id="' + d.downloadId + '" onclick="v4DlMenu(this.dataset.id)">⋮</button></div>';
 }
 function v4PlayFile(id){
   const d = v4DlMap[id] || {};
@@ -5411,14 +5715,13 @@ function v4SrvActRowHtml(a){
   const meta = [sv.quality || sv.format_type || '', sv.status === 'paused' ? 'Ruka hua' : (pct + '%'), sv.speed || ''].filter(Boolean).join(' • ');
   if(v4ActSel.on){
     const isSel = !!v4ActSel.srv[a.id];
-    return '<div class="v4-dlrow' + (isSel ? ' sel' : '') + '" data-sid="' + v4Esc(a.id) + '" onclick="v4ActToggleSrv(this)" style="cursor:pointer"><span class="v4-check' + (isSel ? ' on' : '') + '">✓</span>' + (vid ? v4Img(vid) : '<span style="width:64px"></span>') + '<div class="tt"><div class="t1">' + v4Esc(title) + '</div><div class="v4-bar"><i style="width:' + pct + '%"></i></div><div class="t2">' + v4Esc(meta) + '</div></div></div>';
+    return '<div class="v4-dlrow' + (isSel ? ' sel' : '') + '" data-sid="' + v4Esc(a.id) + '" data-lp185="act" data-kind="srv" onclick="v4ActToggleSrv(this)" style="cursor:pointer"><span class="v4-check' + (isSel ? ' on' : '') + '">✓</span>' + (vid ? v4Img(vid) : '<span style="width:64px"></span>') + '<div class="tt"><div class="t1">' + v4Esc(title) + '</div><div class="v4-bar"><i style="width:' + pct + '%"></i></div><div class="t2">' + v4Esc(meta) + '</div></div></div>';
   }
   const btn = sv.status === 'paused'
     ? '<button class="v4-roundbtn teal" title="Resume" data-id="' + a.id + '" onclick="event.stopPropagation();v4ResumeDl(this.dataset.id)">▶</button>'
     : '<button class="v4-roundbtn" title="Pause" data-id="' + a.id + '" onclick="event.stopPropagation();v4PauseDl(this.dataset.id)">❚❚</button>';
-  const del = '<button class="v4-roundbtn" title="Delete" data-id="' + a.id + '" onclick="event.stopPropagation();v4DeleteActiveDl(this.dataset.id)">🗑</button>';
   const rst = sv.status === 'paused' ? '' : '<button class="v4-roundbtn" title="Restart — dobara start" data-id="' + a.id + '" onclick="event.stopPropagation();v4RestartDl(this.dataset.id)">↻</button>';
-  return '<div class="v4-dlrow">' + (vid ? v4Img(vid) : '<span style="width:64px"></span>') + '<div class="tt"><div class="t1">' + v4Esc(title) + '</div><div class="v4-bar"><i style="width:' + pct + '%"></i></div><div class="t2">' + v4Esc(meta) + '</div></div>' + btn + rst + del + '</div>';
+  return '<div class="v4-dlrow" data-lp185="act" data-kind="srv" data-sid="' + v4Esc(a.id) + '">' + (vid ? v4Img(vid) : '<span style="width:64px"></span>') + '<div class="tt"><div class="t1">' + v4Esc(title) + '</div><div class="v4-bar"><i style="width:' + pct + '%"></i></div><div class="t2">' + v4Esc(meta) + '</div></div>' + btn + rst + '</div>';
 }
 function v4DlingRender(){
   const box = v4$('v4-dling-list'); if(!box) return;
@@ -5551,7 +5854,7 @@ function v4ActSelectAll(){
 function v4ActSelBarRender(){
   const bar = v4$('v4-dling-selbar'), bb = v4$('v4-dling-bar');
   if(bar){
-    if(v4ActSel.on){ bar.style.display = ''; bar.innerHTML = '<b style="flex:1">' + v4ActSelCount() + ' items select hain</b><button class="v4-iconbtn" onclick="v4ActSelectAll()">☑ Select all</button><button class="v4-iconbtn" onclick="v4ActSelectMode()">✕</button>'; }
+    if(v4ActSel.on){ bar.style.display = ''; bar.innerHTML = '<button class="v4-iconbtn" onclick="v4ActSelectMode()">✕</button><b style="flex:1">' + v4ActSelCount() + ' items</b><button class="v4-iconbtn" onclick="v4ActSelectAll()">☑ Select all</button>'; }
     else bar.style.display = 'none';
   }
   if(bb){
@@ -5562,7 +5865,10 @@ async function v4ActBulkDelete(){
   const part = v4ActSelPartition(v4ActSel.phone, v4ActSel.queue, v4ActSel.srv);
   const total = part.phone.length + part.queue.length + part.srv.length;
   if(!total){ v4Toast('Pehle downloads select karein'); return; }
-  if(!confirm(total + ' select ki hui downloads delete kar dein? Chalti hui ruk jayengi aur aadhi files saaf ho jayengi.')) return;
+  /* Update 185 (Part 4): chhota confirm popup
+     (native confirm khatam) — Cancel par selection
+     waisi ki waisi rehti hai. */
+  v4ConfirmDel185(total, async function(){
   const liveById = {}; (window._v4LastLive || []).forEach(function(p){ liveById[p.id] = p; });
   part.phone.forEach(function(pid){
     const p = liveById[pid];
@@ -5588,7 +5894,84 @@ async function v4ActBulkDelete(){
   v4PhoneDlRender(); v4DlingRender(); v4LoadDownloads();
   try{ v4FolderSched(); }catch(e){}
   v4Toast('🗑 ' + total + ' downloads delete ho gayin');
+  });
 }
+/* Update 185 (Part 4): SHARED confirm popup —
+   dono selection surfaces (Downloaded + Downloading)
+   yahi istemal karti hain. Sirf do button: Delete /
+   Cancel. Cancel par kuch nahi badalta. */
+function v4ConfirmDel185(n, onOk){
+  v4ConfirmDelClose185();
+  window._v4ConfirmDelOk185 = onOk;
+  const ov = document.createElement('div');
+  ov.id = 'v4-confirmdel-ov';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(5,5,12,.72);z-index:1300;display:flex;align-items:center;justify-content:center;padding:18px';
+  ov.innerHTML = '<div style="background:#17132b;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;max-width:340px;width:100%">' +
+    '<div class="v4-h" style="font-size:16px;margin:0 0 6px">🗑 Delete karein?</div>' +
+    '<p class="v4-muted" style="margin:0 0 12px">' + n + ' videos delete karein? Ye wapas nahi ayengi.</p>' +
+    '<div style="display:flex;gap:8px"><button class="v4-bigbtn" style="margin:0;background:#e5484d" onclick="v4ConfirmDelOk185()">Delete</button><button class="v4-btn2" onclick="v4ConfirmDelClose185()">Cancel</button></div></div>';
+  document.body.appendChild(ov);
+}
+function v4ConfirmDelClose185(){ const ov = document.getElementById('v4-confirmdel-ov'); if(ov) ov.remove(); window._v4ConfirmDelOk185 = null; }
+function v4ConfirmDelOk185(){ const f = window._v4ConfirmDelOk185; v4ConfirmDelClose185(); if(f) f(); }
+/* Update 185 (Part 4): phone completed row ka
+   selection toggle (key 'ph:<title>|<quality>'). */
+function v4DlToggleSelPh(el){
+  const key = 'ph:' + encodeURIComponent(el.getAttribute('data-t') || '') + '|' + encodeURIComponent(el.getAttribute('data-q') || '');
+  if(v4DlSel.set[key]) delete v4DlSel.set[key]; else v4DlSel.set[key] = 1;
+  window._v4phSig = ''; v4RenderDownloads(); try{ v4PhoneDlRender(); }catch(e){}
+}
+/* Update 185 (Part 4): LONG-PRESS selection —
+   row ko ~0.9s dabaye rakho to selection mode
+   khulta hai aur wahi row select hoti hai. Aam tap
+   apna purana kaam karti hai; long-press ke baad
+   ane wala click capture par rok diya jata hai
+   taake tap wala action (play/menu) na chale.
+   Scroll (12px se zyada harkat) press mansookh. */
+let _v4LpT185 = null; let _v4LpInfo185 = null; let _v4LpSuppress185 = null;
+function _v4LpRow185(el){ return (el && el.closest) ? el.closest('[data-lp185]') : null; }
+function v4Lp185Enter(row){
+  const kind = row.getAttribute('data-lp185');
+  if(kind === 'dl'){
+    const id = row.getAttribute('data-lpk'); if(!id) return;
+    v4DlSel.on = true; v4DlSel.set[id] = 1;
+    window._v4phSig = ''; v4RenderDownloads(); try{ v4PhoneDlRender(); }catch(e){}
+  } else if(kind === 'dlph'){
+    const key = 'ph:' + encodeURIComponent(row.getAttribute('data-t') || '') + '|' + encodeURIComponent(row.getAttribute('data-q') || '');
+    v4DlSel.on = true; v4DlSel.set[key] = 1;
+    window._v4phSig = ''; v4RenderDownloads(); try{ v4PhoneDlRender(); }catch(e){}
+  } else if(kind === 'act'){
+    v4ActSel.on = true;
+    const k2 = row.getAttribute('data-kind');
+    if(k2 === 'phone'){ const id = row.getAttribute('data-pid'); if(id) v4ActSel.phone[id] = 1; }
+    else if(k2 === 'queue'){ const qk = row.getAttribute('data-qkey'); if(qk) v4ActSel.queue[qk] = 1; }
+    else if(k2 === 'srv'){ const id = row.getAttribute('data-sid'); if(id) v4ActSel.srv[id] = 1; }
+    window._v4DlingSig = ''; v4DlingRender();
+  }
+}
+document.addEventListener('pointerdown', function(e){
+  const row = _v4LpRow185(e.target); if(!row) return;
+  _v4LpInfo185 = { row: row, x: e.clientX, y: e.clientY };
+  if(_v4LpT185) clearTimeout(_v4LpT185);
+  _v4LpT185 = setTimeout(function(){
+    _v4LpT185 = null;
+    const info = _v4LpInfo185; if(!info) return;
+    _v4LpSuppress185 = { row: info.row, at: Date.now() };
+    try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e2){}
+    v4Lp185Enter(info.row);
+  }, 900);
+}, true);
+document.addEventListener('pointermove', function(e){
+  if(_v4LpInfo185 && _v4LpT185 && (Math.abs(e.clientX - _v4LpInfo185.x) > 12 || Math.abs(e.clientY - _v4LpInfo185.y) > 12)){ clearTimeout(_v4LpT185); _v4LpT185 = null; _v4LpInfo185 = null; }
+}, true);
+document.addEventListener('pointerup', function(){ if(_v4LpT185){ clearTimeout(_v4LpT185); _v4LpT185 = null; } _v4LpInfo185 = null; }, true);
+document.addEventListener('pointercancel', function(){ if(_v4LpT185){ clearTimeout(_v4LpT185); _v4LpT185 = null; } _v4LpInfo185 = null; }, true);
+document.addEventListener('click', function(e){
+  if(_v4LpSuppress185 && Date.now() - _v4LpSuppress185.at < 1200){
+    const row = _v4LpRow185(e.target);
+    if(row && row === _v4LpSuppress185.row){ e.stopPropagation(); e.preventDefault(); _v4LpSuppress185 = null; }
+  }
+}, true);
 function v4RenderDownloads(){
   const fEl = v4$('v4-dl-filter'); if(!fEl) return;
   const f = (fEl.value || '').toLowerCase();
@@ -5600,12 +5983,22 @@ function v4RenderDownloads(){
     if(v4DlSel.on){
       const n = Object.keys(v4DlSel.set).length;
       selbar.style.display = '';
-      selbar.innerHTML = '<b style="flex:1">' + n + ' select hain</b>' +
-        '<button class="v4-iconbtn" onclick="v4DlSelectAll()">☑ Sab select</button>' +
-        '<button class="v4-iconbtn" onclick="v4DlBulkPrivate()">🔒 Private</button>' +
-        '<button class="v4-iconbtn" onclick="v4DlBulkDelete()">🗑 Delete</button>' +
-        '<button class="v4-iconbtn" onclick="v4DlSelectMode()">✕</button>';
+      /* Update 185 (Part 4): SnapTube wali top bar —
+         ✕ + ginti + Select all. Delete is bar mein
+         nahi: neeche wali Delete bar sirf selection
+         mode mein dikhti hai. */
+      selbar.innerHTML = '<button class="v4-iconbtn" onclick="v4DlSelectMode()">✕</button>' +
+        '<b style="flex:1">' + n + ' items</b>' +
+        '<button class="v4-iconbtn" onclick="v4DlSelectAll()">☑ Select all</button>' +
+        '<button class="v4-iconbtn" onclick="v4DlBulkPrivate()">🔒 Private</button>';
     } else selbar.style.display = 'none';
+  }
+  const delbar185 = v4$('v4-dl-delbar');
+  if(delbar185){
+    if(v4DlSel.on){
+      const n2 = Object.keys(v4DlSel.set).length;
+      delbar185.innerHTML = '<div style="position:fixed;left:10px;right:10px;bottom:76px;z-index:960;background:linear-gradient(90deg,#7c3aed,#6d28d9);border-radius:14px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px"><b style="flex:1;color:#fff">🗑 ' + n2 + ' select hain</b><button style="background:#fff;color:#6d28d9;border:none;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer' + (n2 ? '' : ';opacity:.5') + '" onclick="v4DlBulkDelete()">Delete karein</button></div>';
+    } else delbar185.innerHTML = '';
   }
   const act = [];
   Object.keys(v4DlData.progress || {}).forEach(function(id){ const s = v4DlData.progress[id]; if(['starting','downloading','processing','paused'].indexOf(s.status) >= 0) act.push({id:id, s:s}); });
