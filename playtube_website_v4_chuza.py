@@ -267,7 +267,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 89  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 90  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1833,7 +1833,7 @@ HTML = '''
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">89</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">90</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -3554,12 +3554,12 @@ function v4ShortActivate(sec){
        nahi — sirf phone ki apni stream; extraction ek
        dafa dobara bhi try hoti hai, phir bhi na chale
        to short khud skip ho jati hai. */
-    if(v4StreamFail[vid] && (Date.now() - v4StreamFail[vid] < 120000)){
+    if(v4StreamFail[vid] && (Date.now() - v4StreamFail[vid] < 120000) && !v4PagePromise[vid]){
       setTimeout(function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); }, 400);
     } else {
       let _got = false;
       const _tryStream = function(again){
-        v4PhoneStreamGet(vid).then(function(url){
+        v4ShortStreamGet(vid).then(function(url){
           if(!sec.contains(v)) return;
           if(url){ _got = true; if(!(v.getAttribute('src') && v.readyState >= 2)){ v.src = url; const p3 = v.play(); if(p3 && p3.catch) p3.catch(function(){ v.muted = true; const p4 = v.play(); if(p4 && p4.catch) p4.catch(function(){}); }); } }
           else if(!again){ setTimeout(function(){ if(sec.contains(v) && !_got) _tryStream(true); }, 1500); }
@@ -3683,6 +3683,12 @@ async function v4ShortsPhoneLoad(){
   try{
     if(!(window.PlayTubeApp && PlayTubeApp.phoneSearch)) return false;
     const seenS = {}; v4ShortsSeenGet().forEach(function(x){ seenS[x] = 1; });
+    /* Update 178: global seen (pt_seen) bhi shamil —
+       sync wala rasta (176) dono store parakhata hai,
+       phone-load sirf shorts wala dekhta tha; Home ya
+       watch par dekhi hui video yahan 'nayi' ban kar
+       aa sakti thi. Ab dono ka union hi filter hai. */
+    v4SeenGet().forEach(function(x){ if(x && x.id) seenS[x.id] = 1; });
     let q = v4ShortsQuery || 'trending shorts';
     if(q.toLowerCase().indexOf('shorts') < 0) q += ' shorts';
     /* Pehle asal query (agli page bhi), phir rotation seeds —
@@ -4006,6 +4012,42 @@ function v4NativeMode(){ try{ return !!(window.PlayTubeApp && PlayTubeApp.native
 let v4NativeFmtWait = null;
 function v4NativeFormatsResult(jsonStr, errStr){ window._v4NativeErr = errStr || ''; const w = v4NativeFmtWait; v4NativeFmtWait = null; if(!w) return; if(!jsonStr){ w(null); return; } try{ w(JSON.parse(jsonStr)); }catch(e){ w(null); } }
 function v4NativeFormats(id){ return new Promise(function(res){ v4NativeFmtWait = res; try{ PlayTubeApp.nativeFormats(id); }catch(e){ v4NativeFmtWait = null; res(null); return; } setTimeout(function(){ if(v4NativeFmtWait === res){ v4NativeFmtWait = null; res(null); } }, 25000); }); }
+/* Update 178: PAGE wala rasta (APK ka chhupa WebView) —
+   NewPipe fail ho jaye (khas taur par UNPLAYABLE) to
+   asal watch page se itag-18 (360p MP4) ka seedha link
+   ata hai. WebView kabhi player nahi banti — sirf link
+   nikalta hai; play/download Playza ke purane raston
+   se hi hota hai. */
+let v4PageReq = 0;
+const v4PageFmtWait = {};
+const v4PageStrWait = {};
+function v4PageFormatsResult(reqId, jsonStr){ const w = v4PageFmtWait[reqId]; delete v4PageFmtWait[reqId]; if(!w) return; if(!jsonStr){ w(null); return; } try{ w(JSON.parse(jsonStr)); }catch(e){ w(null); } }
+function v4PageStreamResult(reqId, jsonStr){ const w = v4PageStrWait[reqId]; delete v4PageStrWait[reqId]; if(!w) return; if(!jsonStr){ w(null); return; } try{ const d = JSON.parse(jsonStr); w(d && d.url ? d.url : null); }catch(e){ w(null); } }
+function v4PageFormats(id){ return new Promise(function(res){ if(!(window.PlayTubeApp && PlayTubeApp.pageFormats)){ res(null); return; } const rid = ++v4PageReq; v4PageFmtWait[rid] = res; try{ PlayTubeApp.pageFormats(id, rid); }catch(e){ delete v4PageFmtWait[rid]; res(null); return; } setTimeout(function(){ if(v4PageFmtWait[rid] === res){ delete v4PageFmtWait[rid]; res(null); } }, 40000); }); }
+function v4PageStreamGet(vid){ return new Promise(function(res){ if(!(window.PlayTubeApp && PlayTubeApp.pageStream)){ res(null); return; } const rid = ++v4PageReq; v4PageStrWait[rid] = res; try{ PlayTubeApp.pageStream(vid, rid); }catch(e){ delete v4PageStrWait[rid]; res(null); return; } setTimeout(function(){ if(v4PageStrWait[rid] === res){ delete v4PageStrWait[rid]; res(null); } }, 40000); }); }
+/* Update 178: Shorts ki stream — pehle phone ki NewPipe
+   stream (v4PhoneStreamGet); wo fail ho to page wala
+   rasta, har video par session mein sirf EK dafa (chal
+   rahi darkhwast sab share karte hain). Kamyab link
+   v4StreamCache mein jata hai — short Playza ke apne
+   saaf player mein hi chalti hai. */
+const v4PagePromise = {};
+const v4PageDone = {};
+function v4ShortStreamGet(vid){
+  return v4PhoneStreamGet(vid).then(function(url){
+    if(url) return url;
+    if(!(window.PlayTubeApp && PlayTubeApp.pageStream)) return null;
+    if(v4PagePromise[vid]) return v4PagePromise[vid];
+    if(v4PageDone[vid]) return null;
+    const p = v4PageStreamGet(vid).then(function(purl){
+      delete v4PagePromise[vid]; v4PageDone[vid] = 1;
+      if(purl){ v4StreamCache[vid] = purl; delete v4StreamFail[vid]; window._v4StreamWarm = 1; }
+      return purl;
+    });
+    v4PagePromise[vid] = p;
+    return p;
+  });
+}
 /* Update 177: phone ki UNPLAYABLE ghalati = YouTube
    ne ye video bahir ke players ke liye band ki hai —
    dobara try se bhi nahi khulegi, is liye sheet par
@@ -4059,6 +4101,19 @@ async function v4OpenSheet(id, audioOnly){
     d = await tryNative();
     if(!d) d = await tryServer();
   }
+  if(!d && !v4Sheet.audioOnly && v4NativeMode() && window.PlayTubeApp && PlayTubeApp.pageFormats){
+    /* Update 178: aam dono raste fail — ab PAGE wala
+       rasta (chhupa WebView). Khas UNPLAYABLE videos
+       par NewPipe jawab hi nahi deta lekin asal page
+       par itag-18 (360p MP4) ka seedha link milta hai;
+       wo mile to sheet par asal 360p choice lagti hai
+       aur blocked wala paigham NAHI ata. Blocked wala
+       paigham ab sirf tab hai jab page rasta bhi fail
+       ho jaye. */
+    list.innerHTML = '<p class="v4-muted">Page wale raste se formats dhoondh rahe hain...</p>';
+    const pd178 = await v4PageFormats(id);
+    if(pd178 && !pd178.error){ pd178.nativeMode = true; pd178.pageMode = true; d = pd178; }
+  }
   if(!d){
     /* Update 177: UNPLAYABLE par dono raaston ki
        ghalatiyan jorna aur retry dena bekar hai —
@@ -4073,7 +4128,9 @@ async function v4OpenSheet(id, audioOnly){
   if(d.title) v4$('v4-sheet-title').textContent = d.title;
   if(d.channel) v4$('v4-sheet-channel').textContent = d.channel;
   const row = function(f){ const music = (f.format === 'mp3' || f.format === 'm4a'); return '<div class="v4-fmtrow" data-fmt="' + f.format + '" data-q="' + (f.quality || '') + '" data-nk="' + (f.native_key || '') + '" onclick="v4PickFmt(this)"><span class="ic">' + (music ? '🎵' : '▶') + '</span><span class="tx"><span class="nm">' + v4Esc(f.label) + '</span><span class="hint">' + v4FmtHint(f) + '</span></span>' + (f.size_mb != null ? '<span class="sz">' + (f.size_est ? '≈ ' : '') + f.size_mb + ' MB</span>' : '') + '<span class="v4-radio">✓</span></div>'; };
-  const modeNote = d.nativeMode
+  const modeNote = d.pageMode
+    ? '<div class="v4-sect" style="color:#2dd4bf">📱 Phone se formats (page wala rasta) — is video par sirf 360p mili hai; download phone se hoga</div>'
+    : d.nativeMode
     ? '<div class="v4-sect" style="color:#2dd4bf">📱 Phone se formats — download phone se hoga, server wala bot-error nahi ayega</div>'
     : (window.PlayTubeApp ? '<div class="v4-sect" style="color:#fbbf24">⚠ Ye formats SERVER se aye hain' + (d.nativeErr ? ' — phone wala rasta fail hua: ' + v4Esc(String(d.nativeErr).slice(0, 120)) : ' — phone download ke liye naya APK (v2.0+) install karein') + '</div>' : '');
   list.innerHTML = modeNote + '<div class="v4-sect">MUSIC / AUDIO</div>' + v4DedupeFmts(d.music).map(row).join('') + (v4Sheet.audioOnly ? '' : '<div class="v4-sect">VIDEO</div>' + v4DedupeFmts(d.video).map(row).join(''));
