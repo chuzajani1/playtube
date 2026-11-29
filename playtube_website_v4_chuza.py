@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 96  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 97  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1346,7 +1346,7 @@ HTML = '''
 </head>
 <body>
     <!-- Visitor Counter -->
-    <div style="text-align:center; padding:15px; background:#1a1a1a; margin-top:30px; border-top:1px solid #333;">
+    <div id="v4-topband" style="text-align:center; padding:15px; background:#1a1a1a; margin-top:30px; border-top:1px solid #333;">
         <p style="color:#aaa; margin:0;">
             👥 Total Visits: <span id="visitorCount" style="color:#4CAF50; font-weight:bold;">0</span>
             <span style="color:#555; margin:0 6px;">|</span>
@@ -1593,8 +1593,25 @@ HTML = '''
 .v4-short-spin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:3}
 .v4-short-spin i{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:var(--v4teal);animation:v4spin .8s linear infinite}
 /* Update 183 (Part E): page-player ke doran app ki parat shaffaf — neeche wali WebView ki sirf video dikhti hai, Playza ki apni cheezein (title/rail) upar rehti hain */
-html.epage183, html.epage183 body, html.epage183 #v4-shorts, html.epage183 #v4-shorts-track{background:transparent!important}
+/* Update 186: composite ab PURA chain hai — html/body ke sath
+   #v4app bhi shaffaf, aur us ke andar ka asal page (main/head/
+   tabs/refresh) + upar wala visits-band GHAYAB (visibility)
+   — warna beech wali parat apna page dikhati rehti thi aur
+   Shorts 'aadha gir' jata tha (device saboot 2026-11-29
+   14:19). Neeche wali nav waisi ki waisi rehti hai (uska
+   apna rang hai, is list mein NAHI). Ye halat SIRF tab
+   lagti hai jab page-player asal mein 'playing' sabit ho
+   (v4EpageApply186) — band hone par sab wapas. */
+html.epage183, html.epage183 body, html.epage183 #v4app, html.epage183 #v4-shorts, html.epage183 #v4-shorts-track{background:transparent!important}
+html.epage183 #v4-main, html.epage183 .v4-head, html.epage183 #v4-toptabs, html.epage183 #v4-refresh-btn, html.epage183 #v4-topband{visibility:hidden!important}
 .v4-short.epage-sec{background:transparent!important}
+/* Update 186: Shorts ya Search khula ho to neeche wala page
+   (jo overlay ke neeche wale hisse — nav ke upar wali patti —
+   mein dikh sakta tha) ghayab; sirf app ka apna rang rehta
+   hai, kisi dusre page ka content kahin nahi dikhta.
+   Miniplayer (watch) is se ghair-mutasir. */
+html.v4-ovl186 #v4-main .v4-view.active{visibility:hidden}
+html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-frame{margin-top:10px;border-radius:16px;padding:2px;background:linear-gradient(135deg,var(--v4violet),var(--v4teal));box-shadow:0 12px 34px rgba(0,0,0,.45)}
   body.v4-mini-on #v4-view-watch{display:block !important;position:fixed;right:10px;bottom:74px;left:auto;top:auto;width:200px;z-index:1350;padding:0;margin:0;background:transparent;pointer-events:none}
   body.v4-mini-on #v4-view-watch>*{display:none !important}
@@ -1849,7 +1866,7 @@ html.epage183, html.epage183 body, html.epage183 #v4-shorts, html.epage183 #v4-s
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">96</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">97</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2345,6 +2362,17 @@ function v4Show(view){
     if(view !== 'downloads' && v4State.view === 'downloads' && v4DlSel.on){ v4DlSelectMode(); return; }
   }catch(e){}
   v4CloseAllOverlays();
+  /* Update 186 (FIX 1): navigation watchdog — Shorts
+     ke ilawa kisi bhi view par jana Shorts ki KUL
+     safai par majboor hai (sab sections deactivate,
+     page-player band, transparency ke har nishan
+     saaf, overlay band), chahe koi activation
+     darmiyan mein latki ho. Yahi woh rasta hai jo
+     ✕/tab/back sab se guzarta hai — pehle Shorts
+     sirf apne band hone par saaf hota tha, aur
+     latki hui parat dusre page par khoon ki tarah
+     behti thi (device saboot 14:19). */
+  if(view !== 'shorts'){ try{ v4ShortsForceCleanup186(); }catch(e){} }
   /* Update 122: Auto Miniplayer — watch se dusre page par jane par
      video band nahi hoti; chhota player neeche set ho jata hai.
      AI tab mein miniplayer NAHI (user) — wahan video band hoti hai. */
@@ -3743,6 +3771,17 @@ function v4ShortsCommentsOpen(sec, vid){
   const v = sec ? sec.querySelector('video') : null;
   v4CmtShorts.wasPlaying = !!(v && !v.paused && !v.ended);
   if(v){ try{ v.pause(); }catch(e){} }
+  /* Update 186: page-player wali short par comments
+     khulein to parat (composite) FORAN wapas + native
+     pause — sheet ke peeche se video ka bhoot na
+     dikhe. Section ka epage nishan rehta hai; band
+     hone par resume + parat dobara (neeche dekho). */
+  v4CmtShorts.ppSec = null;
+  if(sec && sec.classList && sec.classList.contains('epage-sec')){
+    v4EpageRevert186(sec);
+    try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayToggle) PlayTubeApp.pagePlayToggle(); }catch(e){}
+    v4CmtShorts.ppSec = sec;
+  }
   if(v4CmtShorts.vid !== vid){
     v4CmtShorts.vid = vid; v4CmtShorts.next = null; v4CmtShorts.loaded = false;
     const b = v4$('v4-cmt-shorts-body'); if(b) b.innerHTML = '';
@@ -3755,6 +3794,29 @@ function v4ShortsCommentsOpen(sec, vid){
 function v4ShortsCommentsClose(){
   const w = v4$('v4-cmtwrap'); if(w) w.classList.remove('open');
   v4Lock(false);
+  /* Update 186: page-player wali short — comments ke
+     doran ruki hui thi (ya parat ka intezar tha):
+     resume karo, aur 'playing' sabit hote hi parat
+     dobara lagao. Section hat chuki ho to kuch nahi. */
+  try{
+    const _ps = v4CmtShorts.ppSec; v4CmtShorts.ppSec = null;
+    const _sec186 = _ps || document.querySelector('#v4-shorts-track .v4-short[data-vid="' + v4CmtShorts.vid + '"]');
+    if(_sec186 && _sec186.dataset.epage === '1' && (_ps === _sec186 || _sec186.dataset.ppWait186) && v4EPageVid183 === v4CmtShorts.vid){
+      if(_sec186.dataset.ppWait186) delete _sec186.dataset.ppWait186;
+      try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayToggle) PlayTubeApp.pagePlayToggle(); }catch(e){}
+      let _pn186 = 0;
+      const _pp186 = function(){
+        if(_sec186.dataset.epage !== '1' || v4EPageVid183 !== v4CmtShorts.vid || !document.documentElement.contains(_sec186)) return;
+        let _st186 = '';
+        try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayStatus) _st186 = PlayTubeApp.pagePlayStatus() || ''; }catch(e){}
+        if(_st186 === 'playing'){ v4EpageApply186(_sec186); return; }
+        if(_st186.indexOf('error') === 0) return;
+        if(++_pn186 >= 8) return;
+        setTimeout(_pp186, 800);
+      };
+      setTimeout(_pp186, 800);
+    }
+  }catch(e){}
   if(v4CmtShorts.wasPlaying){
     v4CmtShorts.wasPlaying = false;
     const sec = document.querySelector('#v4-shorts-track .v4-short[data-vid="' + v4CmtShorts.vid + '"]');
@@ -3973,6 +4035,12 @@ function v4ShortActivate(sec){
     });
     if(_grace185 === 0) _startPgRace185();
     else setTimeout(function(){ if(sec.contains(v) && !_won185) _startPgRace185(); }, _grace185);
+    /* Update 186: kul-cascade ki aakhri hadd — koi
+       marhala latak jaye (maslan harvest ka 40s wala
+       intezar) to bhi section 26s par saaf faisla
+       (full fail) ho jata hai; page-player ko us ka
+       20s wala mauqa is se pehle pura milta hai. */
+    setTimeout(function(){ if(sec.contains(v) && !_won185) _fullFail185(); }, 26000);
     setTimeout(function(){ if(sec.contains(v) && !_won185 && !v.getAttribute('src') && !_pgRace) v4ShortSkip(sec, v, spin, true); }, 7000);
     /* Agli short ki cascade bhi pehle se garam —
        swipe par tayyar mile (native kataar mein
@@ -3984,14 +4052,14 @@ function v4ShortActivate(sec){
      skip; koi embed wala rasta baqi nahi. Update 177:
      warm/cold farq khatam — 10s flat, aur pehli nakami
      soft hai (short aakhir mein jati hai, delete nahi). */
-  let wdT = setTimeout(function(){ if(sec.contains(v) && v.readyState < 3) v4ShortSkip(sec, v, spin, true); }, 10000);
+  let wdT = setTimeout(function(){ if(sec.contains(v) && v.readyState < 3 && !v4PpInFlight186(vid)) v4ShortSkip(sec, v, spin, true); }, 10000);
   /* Update 150: beech mein atki short ka ilaaj — pehle
      watchdog sirf shuru ke 10 second dekhta tha; video
      chal kar ruk jaye (buffering) to spinner ghumta
      rehta tha, koi skip nahi hota tha. Ab 'waiting' par
      8s ka timer: chal pare to saaf, warna agli short. */
   let _stallT = null;
-  const _armStall = function(){ if(_stallT) clearTimeout(_stallT); _stallT = setTimeout(function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); }, 8000); };
+  const _armStall = function(){ if(_stallT) clearTimeout(_stallT); _stallT = setTimeout(function(){ if(sec.contains(v) && !v4PpInFlight186(vid)) v4ShortSkip(sec, v, spin); }, 8000); };
   v.addEventListener('waiting', _armStall);
   v.addEventListener('stalled', _armStall);
   v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; v4ShortWatchInterest185(vid); const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; if((v.getAttribute('src') || '').indexOf('127.0.0.1') >= 0) v4ShortsDiag(vid, 'proxy', 'ok'); });
@@ -4049,6 +4117,7 @@ function v4ShortDeactivate(sec){
      abhi nahi laga) chal raha ho to wo bhi band. */
   if(!sec.dataset.epage && sec.getAttribute('data-vid') && v4EPageVid183 === sec.getAttribute('data-vid')) v4ShortPagePlayStop183(sec);
   delete sec.dataset.cascading;
+  if(sec.dataset.ppWait186) delete sec.dataset.ppWait186;
   const v = sec.querySelector('video');
   if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); }
   const ifr = sec.querySelector('iframe'); if(ifr) ifr.remove(); if(sec.dataset.fbk) delete sec.dataset.fbk; if(sec.dataset.skipped) delete sec.dataset.skipped;
@@ -4073,7 +4142,8 @@ function v4ShortsRenderItems(items, hasMore){
       const _sg2 = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _sg2[x.id] = 1; });
       const _ss2 = {}; v4ShortsSeenGet().forEach(function(x){ if(x) _ss2[x] = 1; });
       const _sh2 = window._v4ShortsShown185 || {};
-      const _okP = _pool185.filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !_inIds[id] && !_sg2[id] && !_ss2[id] && !_deadR185[id] && !_sh2[id] && !v4IsBlocked(it); });
+      const _ttR186 = v4ShortsTitleSet186();
+      const _okP = _pool185.filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !_inIds[id] && !_sg2[id] && !_ss2[id] && !_deadR185[id] && !_sh2[id] && !_ttR186[v4TitleKey(it.snippet && it.snippet.title)] && !v4IsBlocked(it); });
       if(_okP.length){
         const _merged = []; let _pi = 0;
         items.forEach(function(it, ix){ _merged.push(it); if(ix % 6 === 5 && _pi < _okP.length && _pi < 4){ _merged.push(_okP[_pi]); _pi++; } });
@@ -4103,6 +4173,7 @@ function v4ShortsRenderItems(items, hasMore){
   });
   v4SeenAdd(items.map(function(it){ return it.id.videoId; }));
   v4ShortsSeenAdd(items.map(function(it){ return it.id.videoId; }));
+  v4ShortsTitlesAdd(items);
   v4ShortsPage++;
   if(!hasMore) v4ShortsDone = true;
   /* Update 142: pehli shorts ki stream pehle se garam —
@@ -4148,9 +4219,35 @@ function v4ShortsSeenAdd(ids){
     let a = v4ShortsSeenGet();
     const have = {}; a.forEach(function(x){ have[x] = 1; });
     ids.forEach(function(id){ if(id && !have[id]){ a.push(id); have[id] = 1; } });
-    if(a.length > 500) a = a.slice(a.length - 500);
+    /* Update 186: cap 500 -> 3000. Pehle sakht
+       parakh ke dinon mein har open ~40 shorts
+       seen likhta tha (chali hon ya na hon) — 500
+       bharte hi sab se purani ids khamoshi se
+       nikal jati thin, aur wahi shorts (khas taur
+       par naat/dance wale pakke sar) 'nayi' ban kar
+       wapas a jati thin (FIX 3 ki asal wajah #1). */
+    if(a.length > 3000) a = a.slice(a.length - 3000);
     localStorage.setItem('pt_shorts_seen', JSON.stringify(a));
   }catch(e){}
+}
+/* Update 186 (FIX 3): dikhai hui shorts ke TITLE
+   bhi mehfooz (pt_shorts_titles, 800 tak) — id wali
+   parakh se wo purani cheez nahi rukti thi jo dusri
+   id se dobara upload hui ho (naat/dance par ye
+   aam hai); title wali parakh pehle sirf session ke
+   andar thi, ab har open par, teeno raston par. */
+function v4ShortsTitlesGet(){ try{ return JSON.parse(localStorage.getItem('pt_shorts_titles') || '[]'); }catch(e){ return []; } }
+function v4ShortsTitlesAdd(items){
+  try{
+    let a = v4ShortsTitlesGet();
+    const have = {}; a.forEach(function(x){ have[x] = 1; });
+    (items || []).forEach(function(it){ const k = v4TitleKey(it && it.snippet && it.snippet.title); if(k && !have[k]){ a.push(k); have[k] = 1; } });
+    if(a.length > 800) a = a.slice(a.length - 800);
+    localStorage.setItem('pt_shorts_titles', JSON.stringify(a));
+  }catch(e){}
+}
+function v4ShortsTitleSet186(){
+  const o = {}; v4ShortsTitlesGet().forEach(function(k){ if(k) o[k] = 1; }); return o;
 }
 function v4ShortsSeedNext(){
   const ints = v4InterestTop(3);
@@ -4182,6 +4279,10 @@ async function v4ShortsPhoneLoad(){
     const have = {};
     const haveT = {};
     const _tr9 = v4$('v4-shorts-track'); if(_tr9) _tr9.querySelectorAll('.v4-short').forEach(function(s){ const _it9 = v4ShortsItems[s.getAttribute('data-vid')]; if(_it9 && _it9.snippet) haveT[v4TitleKey(_it9.snippet.title)] = 1; });
+    /* Update 186 (FIX 3): mehfooz title tareekh bhi
+       haveT mein — pichle opens ki dikhi hui cheez
+       dusri id se bhi wapas na aye. */
+    v4ShortsTitlesGet().forEach(function(k){ if(k) haveT[k] = 1; });
     for(let round = 0; round < 5 && got.length < 10; round++){
       let items = null;
       if(round === 0){
@@ -4242,7 +4343,8 @@ async function v4ShortsLoad(){
       const _sg185 = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _sg185[x.id] = 1; });
       const _ss185 = {}; v4ShortsSeenGet().forEach(function(x){ if(x) _ss185[x] = 1; });
       const _dd185 = window._v4ShortsDead185 || {}; const _sh185 = window._v4ShortsShown185 || {};
-      let _fresh185 = items.filter(function(it){ const id = it.id.videoId; return !_sg185[id] && !_ss185[id] && !_dd185[id] && !_sh185[id] && !v4IsBlocked(it); });
+      const _tt185 = v4ShortsTitleSet186();
+      let _fresh185 = items.filter(function(it){ const id = it.id.videoId; return !_sg185[id] && !_ss185[id] && !_dd185[id] && !_sh185[id] && !_tt185[v4TitleKey(it.snippet && it.snippet.title)] && !v4IsBlocked(it); });
       if(!_fresh185.length){
         window._v4ShortsDry185 = (window._v4ShortsDry185 || 0) + 1;
         if(d.has_more && window._v4ShortsDry185 <= 3){ v4ShortsPage++; v4ShortsLoad(); return; }
@@ -4289,7 +4391,8 @@ function v4ShortsSyncFilter(items){
   const g = {}; v4SeenGet().forEach(function(x){ if(x && x.id) g[x.id] = 1; });
   const s = {}; v4ShortsSeenGet().forEach(function(x){ if(x) s[x] = 1; });
   const _dead = window._v4ShortsDead185 || {}; const _shown = window._v4ShortsShown185 || {};
-  let _u = (items || []).filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !g[id] && !s[id] && !_dead[id] && !_shown[id] && !v4IsBlocked(it); });
+  const _ttS186 = v4ShortsTitleSet186();
+  let _u = (items || []).filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !g[id] && !s[id] && !_dead[id] && !_shown[id] && !_ttS186[v4TitleKey(it.snippet && it.snippet.title)] && !v4IsBlocked(it); });
   /* Update 185: lead-in ROTATION — na-dekhi sync
      shorts mein se har dafa mukhtalif 4 sar par
      (pehle hamesha wahi pehli 4 atin thin). */
@@ -4324,7 +4427,8 @@ async function v4ShortsSyncTry(){
     const _gS185 = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _gS185[x.id] = 1; });
     const _sS185 = {}; v4ShortsSeenGet().forEach(function(x){ if(x) _sS185[x] = 1; });
     const _dS185 = window._v4ShortsDead185 || {}; const _hS185 = window._v4ShortsShown185 || {};
-    window._v4SyncShortsPool185 = items.filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !_fIds185[id] && !_gS185[id] && !_sS185[id] && !_dS185[id] && !_hS185[id] && !v4IsBlocked(it); });
+    const _ttP186 = v4ShortsTitleSet186();
+    window._v4SyncShortsPool185 = items.filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !_fIds185[id] && !_gS185[id] && !_sS185[id] && !_dS185[id] && !_hS185[id] && !_ttP186[v4TitleKey(it.snippet && it.snippet.title)] && !v4IsBlocked(it); });
     if(!fresh.length) return;
     const tr = v4$('v4-shorts-track'); if(!tr) return;
     if(!tr.querySelector('.v4-short')){ v4ShortsRenderItems(fresh, true); return; }
@@ -4333,6 +4437,10 @@ async function v4ShortsSyncTry(){
     if(tr.scrollTop < 10){
       const cur = [];
       tr.querySelectorAll('.v4-short').forEach(function(s){ const it = v4ShortsItems[s.getAttribute('data-vid')]; if(it) cur.push(it); });
+      /* Update 186: purani sections hatane se pehle
+         deactivate — chalti section (khas taur par
+         page-player wali) ke nishan na rahein. */
+      tr.querySelectorAll('.v4-short').forEach(function(s){ try{ v4ShortDeactivate(s); }catch(e){} });
       tr.innerHTML = '';
       v4ShortsRenderItems(fresh, true);
       if(cur.length) v4ShortsRenderItems(cur, true);
@@ -4352,10 +4460,11 @@ function v4ShortsLoadingEl(){
 function v4OpenShorts(query){
   v4MiniClose();
   const ov = v4$('v4-shorts'); const _wasOpen = ov.classList.contains('open'); ov.classList.add('open'); v4Lock(true);
+  document.documentElement.classList.add('v4-ovl186');
   const _q = (query && String(query).trim()) ? String(query).trim() : 'trending shorts';
   /* Update 125: Shorts har OPEN par nayi list (band karke khola
      to fresh) — dikhi hui seen-store se kat jati hain. */
-  if(!_wasOpen || _q !== v4ShortsQuery){ v4ShortsQuery = _q; v4ShortsPage = 0; v4ShortsDone = false; v4ShortsSeq = Date.now(); const _tr = v4$('v4-shorts-track'); if(_tr) _tr.innerHTML = ''; ov.removeAttribute('data-init'); }
+  if(!_wasOpen || _q !== v4ShortsQuery){ v4ShortsQuery = _q; v4ShortsPage = 0; v4ShortsDone = false; v4ShortsSeq = Date.now(); const _tr = v4$('v4-shorts-track'); if(_tr){ _tr.querySelectorAll('.v4-short').forEach(function(s){ try{ v4ShortDeactivate(s); }catch(e){} }); _tr.innerHTML = ''; } ov.removeAttribute('data-init'); }
   if(!v4ShortsObs){
     v4ShortsObs = new IntersectionObserver(function(es){
       es.forEach(function(en){
@@ -4487,7 +4596,11 @@ function v4ShortsWatchStart(){
   setTimeout(v4ShortsWatch, 4000);
 }
 function v4ShortsRetry(){
-  const tr = v4$('v4-shorts-track'); if(tr) tr.innerHTML = '';
+  const tr = v4$('v4-shorts-track');
+  /* Update 186: track saaf karne se PEHLE har section
+     deactivate + page-player band — warna chalti
+     section ke nishan (parat/registry) reh jate thay. */
+  if(tr){ tr.querySelectorAll('.v4-short').forEach(function(s){ try{ v4ShortDeactivate(s); }catch(e){} }); try{ v4ShortPagePlayStop183(null); }catch(e){} tr.innerHTML = ''; }
   v4ShortsDone = false; v4ShortsPage = 0; v4ShortsSeq = Date.now();
   window._v4ShortsAutoRetried = 0;
   window._v4ShortsDry185 = 0; window._v4ShortsRefreshed185 = 0; window._v4ShortsRetryAt185 = 0;
@@ -4497,8 +4610,12 @@ function v4ShortsRetry(){
 }
 function v4CloseShorts(){
   window._v4ShortsFreshSwap = 0;
-  v4$('v4-shorts').classList.remove('open'); v4Lock(false);
-  document.querySelectorAll('.v4-short').forEach(function(s){ v4ShortDeactivate(s); });
+  /* Update 186: bandish ab kul-safai se — har section
+     deactivate, page-player band, transparency ka
+     har nishan saaf (v4ShortsForceCleanup186). Pehle
+     wala seedha rasta kisi latki activation ya
+     lagayi hui parat ko peeche chor sakta tha. */
+  v4ShortsForceCleanup186();
 }
 
 async function v4LoadRelated(v){
@@ -4725,6 +4842,81 @@ function v4ShortsServerProbe183(vid){
     }catch(e){ res(false); }
   });
 }
+/* Update 186: page-player ki parat (composite) ka
+   naya qayeda — teen kharabiyan durust:
+   (1) 183 wala rasta composite SHOW par hi laga deta
+   tha (playing sabit hue baghair) aur beech wali parat
+   (#v4app) shaffaf hoti hi nahi thi — is liye Search
+   wala page Shorts ke andar se dikhta rehta tha,
+   Shorts ka sar/rail upar bhoot ban kar (device
+   saboot 2026-11-29 14:19, 15-38s tak).
+   (2) Poll kisi wajah se ruk jaye (dusri video ka
+   nishan lag jaye waghera) to classen hamesha ke liye
+   reh jati thin — ab har rukawat par revert pakka.
+   (3) Skip wali ghariyan (10s watchdog / 8s stall)
+   page-player ke asal mauqe ko beech mein kaat deti
+   thin — ab in-flight registry (v4PpFlight186) unhein
+   window (20s) tak rokti hai.
+   Composite SIRF v4EpageApply186 lagata hai, aur wo
+   SIRF tab bulta hai jab native halat 'playing' sabit
+   ho chuki ho. */
+/* vid -> aakhri waqt (ms) jab tak page-player ka
+   mauqa jaari hai; is doran <video> wali skip
+   ghariyan us short ko nahi katengi. */
+const v4PpFlight186 = {};
+function v4PpInFlight186(vid){
+  const d = v4PpFlight186[vid];
+  return !!d && Date.now() < d;
+}
+/* Composite lagao — asal chain (CSS html.epage183):
+   html/body/#v4app/#v4-shorts/track shaffaf, beech
+   wala page + visits-band ghayab, section shaffaf,
+   poster ghayab. Comments khule hon to NAHI lagta
+   (sheet ke peeche se video na dikhe) — bulane wala
+   ppWait186 nishan laga kar bandish par khud lagata
+   hai. Laga to true, warna false. */
+function v4EpageApply186(sec){
+  try{
+    const cw = v4$('v4-cmtwrap');
+    if(cw && cw.classList.contains('open')) return false;
+  }catch(e){}
+  sec.classList.add('epage-sec');
+  document.documentElement.classList.add('epage183');
+  const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none';
+  return true;
+}
+/* Composite wapas — sirf classen/poster; native
+   player chalta rehta hai (comments wali bandish /
+   darmiyani halat ke liye). Dataset ka epage nishan
+   is se nahi mita — malik wahi section rehta hai. */
+function v4EpageRevert186(sec){
+  if(sec){
+    sec.classList.remove('epage-sec');
+    const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = '';
+  }
+  document.documentElement.classList.remove('epage183');
+}
+/* Update 186: NAVIGATION WATCHDOG / kul safai —
+   Shorts se har kisam ki rawangi (✕, tab badli,
+   sheet, watch, search, dobara load) isi se guzarti
+   hai: har section deactivate, page-player band
+   (native WebView detach + main background wapas —
+   Java stop()), tamam transparency classen saaf,
+   overlay band, lock wapas. Darmiyan mein latki
+   activation bhi yahin khatam hoti hai. */
+function v4ShortsForceCleanup186(){
+  try{
+    document.querySelectorAll('#v4-shorts-track .v4-short').forEach(function(s2){ try{ v4ShortDeactivate(s2); }catch(e){} });
+  }catch(e){}
+  try{ v4ShortPagePlayStop183(null); }catch(e){}
+  try{ v4EPageVid183 = ''; }catch(e){}
+  try{ document.documentElement.classList.remove('epage183'); }catch(e){}
+  try{ document.querySelectorAll('.v4-short.epage-sec').forEach(function(s2){ s2.classList.remove('epage-sec'); }); }catch(e){}
+  const ov = v4$('v4-shorts'); if(ov) ov.classList.remove('open');
+  document.documentElement.classList.remove('v4-ovl186');
+  v4Lock(false);
+}
+
 /* Update 183 (Part E): PAGE-PLAYER chalao — asal
    page sirf chalti tasveer deti hai (PagePlayer
    bridge), Playza ki apni parat upar rehti hai.
@@ -4734,20 +4926,44 @@ function v4ShortsServerProbe183(vid){
 function v4ShortPagePlay183(sec, vid, spin){
   sec.dataset.epage = '1';
   v4EPageVid183 = vid;
-  sec.classList.add('epage-sec');
-  document.documentElement.classList.add('epage183');
-  const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none';
+  /* Update 186: composite (epage-sec / epage183 class)
+     ab SHOW par NAHI lagta — pehle section apni
+     kaali parat + poster par rehta hai (spinner
+     sath); classen SIRF 'playing' sabit hone par
+     v4EpageApply186 lagata hai. Window: show se
+     20 second ka pura mauqa; us ke baad saaf nakami
+     (stop + revert + agli short) — latki hui halat
+     kabhi nahi rehti. Registry mein nishan taake
+     <video> wali skip ghariyan beech mein na katein. */
   if(spin) spin.style.display = 'flex';
   try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetMuted) PlayTubeApp.pagePlaySetMuted(v4ShortsMuted); }catch(e){}
   try{ PlayTubeApp.pagePlayShow(vid); }catch(e){}
+  v4PpFlight186[vid] = Date.now() + 20000;
   v4ShortPreloadNext(sec);
-  let _n183 = 0;
+  const _dl186 = Date.now() + 20000;
   const _poll183 = function(){
-    if(v4EPageVid183 !== vid || sec.dataset.epage !== '1' || !document.documentElement.contains(sec)) return;
-    _n183++;
+    if(v4EPageVid183 !== vid || sec.dataset.epage !== '1' || !document.documentElement.contains(sec)){
+      /* Poll kisi wajah se ruk raha hai (nishan badal
+         gaya / section hat gaya) — agar is section ne
+         composite lagaya hua tha to use wapas karna
+         hamara kaam hai; warna agli dafa ye classen
+         bhoot ban kar rehti thin (186 ki asal wajah). */
+      if(sec.classList && sec.classList.contains('epage-sec')) v4EpageRevert186(sec);
+      delete v4PpFlight186[vid];
+      return;
+    }
     let st = '';
     try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayStatus) st = PlayTubeApp.pagePlayStatus() || ''; }catch(e){}
     if(st === 'playing'){
+      delete v4PpFlight186[vid];
+      if(!v4EpageApply186(sec)){
+        /* Comments khule hain — video asal mein chal
+           raha hai lekin parat abhi NAHI lagegi;
+           pause karke nishan rakho, comments band
+           hone par wahi se resume + parat lagegi. */
+        sec.dataset.ppWait186 = '1';
+        try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayToggle) PlayTubeApp.pagePlayToggle(); }catch(e){}
+      }
       if(spin) spin.style.display = 'none';
       delete sec.dataset.fails;
       const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0';
@@ -4761,7 +4977,7 @@ function v4ShortPagePlay183(sec, vid, spin){
       v4ShortSkip(sec, null, spin);
       return;
     }
-    if(_n183 >= 10){
+    if(Date.now() >= _dl186){
       v4ShortsDiag(vid, 'pageplay', 'time par play nahi hua');
       v4ShortPagePlayStop183(sec);
       v4ShortSkip(sec, null, spin);
@@ -4776,9 +4992,13 @@ function v4ShortPagePlay183(sec, vid, spin){
 function v4ShortPagePlayStop183(sec){
   if(sec){
     if(sec.dataset.epage) delete sec.dataset.epage;
+    if(sec.dataset.ppWait186) delete sec.dataset.ppWait186;
     sec.classList.remove('epage-sec');
     const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = '';
   }
+  /* Update 186: in-flight registry ka nishan bhi
+     yahin saaf (jo video band ho rahi hai usi ka). */
+  if(v4EPageVid183) delete v4PpFlight186[v4EPageVid183];
   v4EPageVid183 = '';
   document.documentElement.classList.remove('epage183');
   try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayStop) PlayTubeApp.pagePlayStop(); }catch(e){}
@@ -4808,24 +5028,36 @@ function v4ShortPageRace185(sec, vid, spin, hooks){
   try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetMuted) PlayTubeApp.pagePlaySetMuted(v4ShortsMuted); }catch(e){}
   try{ PlayTubeApp.pagePlayShow(vid); }catch(e){}
   v4EPageVid183 = vid;
-  let _n = 0;
+  /* Update 186: poll ki window ab ginati (8) nahi —
+     show se 20 second ki deadline hai (activation se
+     kul ~20s ka bounded mauqa, FIX 2). Registry mein
+     nishan: jab tak ye jaari hai, <video> wali skip
+     ghariyan (10s watchdog / 8s stall) is short ko
+     beech mein NAHI katengi. */
+  v4PpFlight186[vid] = Date.now() + 20000;
+  const _dl186 = Date.now() + 20000;
   const _poll = function(){
     if(H.stopped) return;
-    if(sec.dataset.epage === '1' || v4EPageVid183 !== vid || !document.documentElement.contains(sec)) return;
-    _n++;
+    if(sec.dataset.epage === '1' || v4EPageVid183 !== vid || !document.documentElement.contains(sec)){ delete v4PpFlight186[vid]; return; }
     let st = '';
     try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayStatus) st = PlayTubeApp.pagePlayStatus() || ''; }catch(e){}
     if(st === 'playing'){
       /* Jeet — section page-player ke hawale (183 ki
          E wali halat): <video> hatao taake purane
-         timer/error-handler is par na chalein. */
+         timer/error-handler is par na chalein.
+         Update 186: parat shared v4EpageApply186 se —
+         comments khule hon to parat ruk jati hai,
+         video pause + ppWait186 nishan (bandish par
+         resume hoga). */
+      delete v4PpFlight186[vid];
       v4EPage183[vid] = 1;
       const _v = sec.querySelector('video');
       if(_v){ try{ _v.pause(); _v.removeAttribute('src'); _v.load(); }catch(e){} _v.remove(); }
       sec.dataset.epage = '1';
-      sec.classList.add('epage-sec');
-      document.documentElement.classList.add('epage183');
-      const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none';
+      if(!v4EpageApply186(sec)){
+        sec.dataset.ppWait186 = '1';
+        try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayToggle) PlayTubeApp.pagePlayToggle(); }catch(e){}
+      }
       if(spin) spin.style.display = 'none';
       delete sec.dataset.fails;
       const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0';
@@ -4837,13 +5069,15 @@ function v4ShortPageRace185(sec, vid, spin, hooks){
     }
     if(st.indexOf('error') === 0){
       H.failed = true;
+      delete v4PpFlight186[vid];
       v4ShortsDiag(vid, 'pageplay', st.slice(6, 66) || 'error');
       H.stop();
       if(hooks && hooks.onFail) hooks.onFail(st.slice(6, 66) || 'error');
       return;
     }
-    if(_n >= 8){
+    if(Date.now() >= _dl186){
       H.failed = true;
+      delete v4PpFlight186[vid];
       v4ShortsDiag(vid, 'pageplay', 'time par play nahi hua');
       H.stop();
       if(hooks && hooks.onFail) hooks.onFail('time par play nahi hua');
@@ -4894,6 +5128,11 @@ function v4SheetBlockedMsg(nativeErr){
 let v4SheetSeq = 0;
 let v4SheetTimer = null;
 async function v4OpenSheet(id, audioOnly){
+  /* Update 186: sheet khulna Shorts se rawangi hai —
+     pehle kul safai (page-player band, parat wapas,
+     overlay band) taake sheet ke peeche koi dusri
+     parat na rahe. Shorts band hon to ye khali hai. */
+  try{ v4ShortsForceCleanup186(); }catch(e){}
   const v = v4Videos[id] || {videoId:id, title:'', channel:''};
   v4Sheet = {id:id, sel:null, audioOnly: !!audioOnly};
   v4$('v4-sheet-thumb').src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
@@ -8290,13 +8529,18 @@ function v4RecentAdd(q){ if(!q) return; let r = v4RecentGet().filter(function(x)
 function v4RecentRemove(q){ const r = v4RecentGet().filter(function(x){ return x !== q; }); try{ localStorage.setItem('pt_recent', JSON.stringify(r)); }catch(e){} v4SuggRender(); }
 function v4RecentClear(){ try{ localStorage.removeItem('pt_recent'); }catch(e){} v4SuggRender(); }
 function v4OpenSearch(){
+  /* Update 186: search khulne se pehle Shorts ki kul
+     safai (koi latki parat peeche na rahe), aur jab
+     tak search khula hai neeche wala page ghayab. */
+  try{ v4ShortsForceCleanup186(); }catch(e){}
   const w = v4$('v4-searchwrap'); if(!w) return;
   w.classList.add('open'); v4Lock(true);
+  document.documentElement.classList.add('v4-ovl186');
   const inp = v4$('v4-sq'); inp.value = '';
   v4SuggRender();
   setTimeout(function(){ inp.focus(); }, 80);
 }
-function v4CloseSearch(){ const w = v4$('v4-searchwrap'); if(w) w.classList.remove('open'); v4Lock(false); }
+function v4CloseSearch(){ const w = v4$('v4-searchwrap'); if(w) w.classList.remove('open'); v4Lock(false); document.documentElement.classList.remove('v4-ovl186'); }
 function v4ClearSearchInput(){ const inp = v4$('v4-sq'); inp.value = ''; v4SuggRender(); inp.focus(); }
 function v4SuggHi(text, q){
   const i = text.toLowerCase().indexOf(q.toLowerCase());
