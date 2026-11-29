@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 93  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 94  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1592,6 +1592,9 @@ HTML = '''
 .v4-ai-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--v4violet),var(--v4teal))}
 .v4-short-spin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:3}
 .v4-short-spin i{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:var(--v4teal);animation:v4spin .8s linear infinite}
+/* Update 183 (Part E): page-player ke doran app ki parat shaffaf — neeche wali WebView ki sirf video dikhti hai, Playza ki apni cheezein (title/rail) upar rehti hain */
+html.epage183, html.epage183 body, html.epage183 #v4-shorts, html.epage183 #v4-shorts-track{background:transparent!important}
+.v4-short.epage-sec{background:transparent!important}
   .v4-frame{margin-top:10px;border-radius:16px;padding:2px;background:linear-gradient(135deg,var(--v4violet),var(--v4teal));box-shadow:0 12px 34px rgba(0,0,0,.45)}
   body.v4-mini-on #v4-view-watch{display:block !important;position:fixed;right:10px;bottom:74px;left:auto;top:auto;width:200px;z-index:1350;padding:0;margin:0;background:transparent;pointer-events:none}
   body.v4-mini-on #v4-view-watch>*{display:none !important}
@@ -1846,7 +1849,7 @@ HTML = '''
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">93</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">94</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2823,7 +2826,7 @@ function v4FilterApply(){
    un ke apne signed-in session se live). Na mile to aam
    mix wala rasta khud chal jata hai. */
 let v4YtHomeWait = null;
-function v4YtHomeResult(jsonStr){ const w = v4YtHomeWait; v4YtHomeWait = null; if(!w) return; if(!jsonStr){ w(null); return; } try{ w(JSON.parse(jsonStr)); }catch(e){ w(null); } }
+function v4YtHomeResult(jsonStr){ const w = v4YtHomeWait; v4YtHomeWait = null; if(!w) return; if(!jsonStr){ w(null); return; } try{ const _d183 = JSON.parse(jsonStr); v4YtHeal183(_d183); w(_d183); }catch(e){ w(null); } }
 function v4YtHomeCall(){
   return new Promise(function(res){
     if(!(window.PlayTubeApp && PlayTubeApp.ytHomeFeed)){ res(null); return; }
@@ -2832,6 +2835,30 @@ function v4YtHomeCall(){
     setTimeout(function(){ if(v4YtHomeWait === res){ v4YtHomeWait = null; res(null); } }, 15000);
   });
 }
+/* Update 183 (Part D): LINKED-FLAG HEAL — pt_yt_linked
+   sirf JS ki localStorage mein rehta hai; wo kisi
+   wajah se ur jaye (data saaf / dobara install) lekin
+   native (YtActivity wali) session zinda ho to sync
+   data ata rehta hai magar account page Sign-in wali
+   halat dikhata tha aur Home sync ka darwaza (flag
+   wali parakh) band rehta tha. Ab: koi bhi ytHomeFeed
+   jawab ASAL data (videos ya shorts) le kar aye aur
+   flag na laga ho to flag khud lag jata hai; account
+   wala view khula ho to dobara render ho jata hai.
+   Sign-out is ke khilaf pakka hai: v4YtSignOut native
+   session khatam kar deta hai, to agli ytHomeFeed
+   'no_cookies' wala error degi — error par heal
+   KABHI nahi hoti, aur khali data par bhi nahi. */
+function v4YtHeal183(data){
+  try{
+    if(!data || data.error) return;
+    const has = (data.videos && data.videos.length > 0) || (data.shorts && data.shorts.length > 0);
+    if(!has || v4YtLinked()) return;
+    localStorage.setItem('pt_yt_linked', '1');
+    if(v4State.view === 'ytaccount') v4RenderYtAccount();
+  }catch(e){}
+}
+
 async function v4SyncFeedTry(elId, st, gen){
   try{
     if(elId !== 'v4-home-feed' && elId !== 'v4-youtube-feed') return false;
@@ -2844,8 +2871,16 @@ async function v4SyncFeedTry(elId, st, gen){
     if(!(!st.type || st.type === 'all' || st.type === 'videos')) return false;
     if(_lq !== '' && _lq !== 'trending' && _lq !== 'trending videos') return false;
     if(st.sub || st.sort || st.minDur) return false;
-    let linked = ''; try{ linked = localStorage.getItem('pt_yt_linked') || ''; }catch(e){}
-    if(linked !== '1') return false;
+    /* Update 183 (Part D): linked-flag wala sakht
+       darwaza khatam — flag ur jaye lekin native
+       session zinda ho to pehli kamyab sync flag
+       khud theek kar deti hai (v4YtHeal183, jo
+       v4YtHomeResult mein har taaza jawab par
+       chalti hai). Sign-out ke baad session khatam
+       hota hai: jawab error (no_cookies) ata hai,
+       koi heal nahi hoti, aur neeche wali 60s ki
+       _v4SyncErr khamoshi bar bar ki call rokti
+       hai. */
     if(!(window.PlayTubeApp && PlayTubeApp.ytHomeFeed)) return false;
     let data = null;
     if(window._v4YtSyncData && (Date.now() - (window._v4YtSyncAt || 0)) < 300000) data = window._v4YtSyncData;
@@ -3796,7 +3831,15 @@ function v4ShortActivate(sec){
   if(vid) v4SeenAdd([vid]);
   const _sit = v4ShortsItems[vid]; if(_sit && _sit.snippet && _sit.snippet.title) v4InterestAdd(_sit.snippet.title.replace(/[^a-zA-Z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 2; }).slice(0, 3).join(' '), 1);
   if(sec.querySelector('video')) return;
+  /* Update 183 (Part E): page-player wali short par
+     tap = play/pause ka toggle (bridge se) — dobara
+     cascade nahi chalti. */
+  if(sec.dataset.epage === '1'){ try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayToggle) PlayTubeApp.pagePlayToggle(); }catch(e){} return; }
   const spin = sec.querySelector('.v4-short-spin'); if(spin){ if(spin.dataset.fail){ spin.innerHTML = ''; delete spin.dataset.fail; } if(spin.dataset.repl){ spin.innerHTML = '<i></i>'; delete spin.dataset.repl; } spin.style.display = 'flex'; }
+  /* Update 183 (Part E): ye video is session mein
+     pehle page-player par ja chuki hai — URL walay
+     marhale dobara nahi, seedha page-player. */
+  if(v4EPage183[vid] && window.PlayTubeApp && PlayTubeApp.pagePlayShow){ v4ShortPagePlay183(sec, vid, spin); return; }
   const v = document.createElement('video');
   v.setAttribute('playsinline', ''); v.loop = true; v.muted = v4ShortsMuted;
   v.poster = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
@@ -3804,6 +3847,11 @@ function v4ShortActivate(sec){
      (server wala intezar-page sirf fallback); agli short ki stream
      pehle se mangwa lete hain taake swipe par foran chale. */
   v4ShortPreloadNext(sec);
+  /* Update 183: page marhale ki halat is activation
+     ke liye (neeche wala error handler bhi yahi
+     dekhta hai). */
+  let _pageTried183 = false;
+  let _tryPage183 = null;
   const _cachedUrl = v4StreamCache[vid];
   if(_cachedUrl){ v.src = _cachedUrl; }
   else if(window.PlayTubeApp && PlayTubeApp.phoneStream){
@@ -3815,12 +3863,48 @@ function v4ShortActivate(sec){
       setTimeout(function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); }, 400);
     } else {
       let _got = false;
+      /* Update 183: marhalon ki tartib — (1) NewPipe
+         (2) SERVER stream (Range probe ki parakh ke
+         baad) (3) PAGE-URL — proxy ke zariye (Part B)
+         (4) PAGE-PLAYER (Part E). Pehle page wala
+         marhala NewPipe ke foran baad ajata tha aur
+         server sirf player-error par; ab tartib wahi
+         hai jo faisle mein tay hui thi. Koi marhala
+         latke to purane 7s/10s timer skip kar dete
+         hain; der se mili stream cache mein par
+         jati hai aur dobara ane par chalti hai
+         (Update 177 ka falsafa). */
+      _tryPage183 = function(){
+        if(_pageTried183) return; _pageTried183 = true;
+        v4PageStreamGet(vid).then(function(purl){
+          let _play = null;
+          if(purl){
+            v4PageDone[vid] = 1;
+            _play = v4ProxyUrl183(vid) || purl;
+            v4StreamCache[vid] = _play; delete v4StreamFail[vid]; window._v4StreamWarm = 1;
+          }
+          if(!sec.contains(v)) return;
+          if(_play){
+            _got = true;
+            if(!(v.getAttribute('src') && v.readyState >= 2)){ v.src = _play; const pp = v.play(); if(pp && pp.catch) pp.catch(function(){}); }
+          } else {
+            v4ShortsDiag(vid, 'page', window._v4PageErr || 'jawab nahi aya');
+            v4ShortTryE183(sec, vid, spin);
+          }
+        });
+      };
       const _tryStream = function(again){
-        v4ShortStreamGet(vid).then(function(url){
+        v4PhoneStreamGet(vid).then(function(url){
           if(!sec.contains(v)) return;
           if(url){ _got = true; if(!(v.getAttribute('src') && v.readyState >= 2)){ v.src = url; const p3 = v.play(); if(p3 && p3.catch) p3.catch(function(){ v.muted = true; const p4 = v.play(); if(p4 && p4.catch) p4.catch(function(){}); }); } }
           else if(!again){ setTimeout(function(){ if(sec.contains(v) && !_got) _tryStream(true); }, 1500); }
-          else if(!v.getAttribute('src')){ /* Update 152: phone ki stream do dafa fail — aakhri koshish Playza ke apne saaf player mein SERVER ki stream (YouTube wala player nahi, koi branding nahi); ye bhi na chale to timer/error khud skip kar denge. */ v.src = '/api/stream/' + vid; const p5 = v.play(); if(p5 && p5.catch) p5.catch(function(){}); }
+          else {
+            v4ShortsServerProbe183(vid).then(function(okS){
+              if(!sec.contains(v) || _got) return;
+              if(okS){ v.src = '/api/stream/' + vid; const p5 = v.play(); if(p5 && p5.catch) p5.catch(function(){}); }
+              else if(_tryPage183) _tryPage183();
+            });
+          }
         });
       };
       _tryStream(false);
@@ -3842,33 +3926,44 @@ function v4ShortActivate(sec){
   const _armStall = function(){ if(_stallT) clearTimeout(_stallT); _stallT = setTimeout(function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); }, 8000); };
   v.addEventListener('waiting', _armStall);
   v.addEventListener('stalled', _armStall);
-  v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; });
+  v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; if((v.getAttribute('src') || '').indexOf('127.0.0.1') >= 0) v4ShortsDiag(vid, 'proxy', 'ok'); });
   v.addEventListener('error', function(){
     if(!sec.contains(v)) return;
     const _esrc = v.getAttribute('src') || '';
     const _ecode = (v.error && v.error.code) ? v.error.code : 0;
     if(_esrc.indexOf('/api/stream/') >= 0){
       /* Update 180: server wali stream bhi fail — asal
-         HTTP status diag mein likho (lehar mein 503),
-         phir purana skip rawaiya. */
+         HTTP status diag mein likho (lehar mein 503).
+         Update 183: ye aakhri marhala NAHI — is ke
+         baad page-URL (proxy) wala marhala baqi hai;
+         wo ho chuka ho to page-player (Part E). */
       v4ShortsDiagServer(vid);
-      v4ShortSkip(sec, v, spin);
+      if(_tryPage183 && !_pageTried183){ _tryPage183(); }
+      else v4ShortTryE183(sec, vid, spin);
       return;
     }
-    if(v4PageDone[vid] && v4StreamCache[vid] && _esrc === v4StreamCache[vid] && !v4SrvTried[vid]){
-      /* Update 180: page route se link MILA lekin player
-         ne us par error diya (link aksar page-session se
-         bandha hota hai — <video> headers nahi bhej
-         sakta) — ek dafa server stream try karo, Playza
-         ke apne saaf player mein hi. Ye MOQA-PARAST
-         koshish hai: lehar ke doran server 503 deta hai
-         (parent ki live parakh 2026-11-29); asal rasta
-         page hi hai. Har video par session mein sirf
-         ek dafa (v4SrvTried). */
-      v4SrvTried[vid] = 1;
+    if(_esrc.indexOf('127.0.0.1') >= 0){
+      /* Update 183 (Part B): proxy wala link player
+         mein fail — asal wajah native proxy ke
+         aakhri upstream status se (HTTP 403 waghera)
+         diag mein; agla marhala page-player. */
+      let _pst183 = '';
+      try{ if(window.PlayTubeApp && PlayTubeApp.proxyStatus) _pst183 = PlayTubeApp.proxyStatus(vid) || ''; }catch(e){}
+      v4ShortsDiag(vid, 'proxy', _pst183 ? ('HTTP ' + _pst183) : ('player error' + (_ecode ? ' (code ' + _ecode + ')' : '')));
+      v4ShortTryE183(sec, vid, spin);
+      return;
+    }
+    if(v4PageDone[vid] && v4StreamCache[vid] && _esrc === v4StreamCache[vid]){
+      /* Update 183: page ka seedha link (proxy nahi
+         mila tha) player mein fail — server wala
+         marhala is tartib mein pehle hi azmaya ja
+         chuka hai (ya cache wali surat mein pichli
+         activation mein), ab aakhri marhala
+         page-player hai. (180 mein yahan server ki
+         mauqa-parast koshish hoti thi; 183 ki
+         tartib mein server pehle ata hai.) */
       v4ShortsDiag(vid, 'page', 'player error' + (_ecode ? ' (code ' + _ecode + ')' : ''));
-      v.src = '/api/stream/' + vid;
-      const p6 = v.play(); if(p6 && p6.catch) p6.catch(function(){});
+      v4ShortTryE183(sec, vid, spin);
       return;
     }
     v4ShortSkip(sec, v, spin);
@@ -3879,6 +3974,9 @@ function v4ShortActivate(sec){
   const p = v.play(); if(p && p.catch) p.catch(function(){});
 }
 function v4ShortDeactivate(sec){
+  /* Update 183 (Part E): page-player wali section
+     band ho rahi hai — page-player bhi band. */
+  if(sec.dataset.epage) v4ShortPagePlayStop183(sec);
   const v = sec.querySelector('video');
   if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); }
   const ifr = sec.querySelector('iframe'); if(ifr) ifr.remove(); if(sec.dataset.fbk) delete sec.dataset.fbk; if(sec.dataset.skipped) delete sec.dataset.skipped;
@@ -4067,7 +4165,11 @@ function v4ShortsSyncFilter(items){
 }
 async function v4ShortsSyncTry(){
   try{
-    if(!v4YtLinked()) return;
+    /* Update 183 (Part D): yahan bhi sakht flag
+       darwaza khatam (Home wali hi wajah) — nakami
+       par 60s ki khamoshi, taake sign-out wali
+       halat mein bar bar call na ho. */
+    if(window._v4SyncErr && (Date.now() - (window._v4SyncErrAt || 0)) < 60000 && !v4YtLinked()) return;
     if(!(window.PlayTubeApp && PlayTubeApp.ytHomeFeed)) return;
     let data = window._v4YtSyncData;
     if(!data || (Date.now() - (window._v4YtSyncAt || 0)) >= 300000){ data = await v4YtHomeCall(); if(data){ window._v4YtSyncData = data; window._v4YtSyncAt = Date.now(); } }
@@ -4130,7 +4232,7 @@ function v4OpenShorts(query){
       if(btn){
         const act = btn.getAttribute('data-act');
         if(act === 'like'){ btn.classList.toggle('liked'); }
-        else if(act === 'mute'){ v4ShortsMuted = !v4ShortsMuted; localStorage.setItem('pt_short_muted', v4ShortsMuted ? '1' : '0'); document.querySelectorAll('#v4-shorts-track video').forEach(function(v){ v.muted = v4ShortsMuted; }); document.querySelectorAll('.v4-sbtn[data-act="mute"] .ic').forEach(function(s){ s.textContent = v4ShortsMuted ? '🔇' : '🔊'; }); }
+        else if(act === 'mute'){ v4ShortsMuted = !v4ShortsMuted; localStorage.setItem('pt_short_muted', v4ShortsMuted ? '1' : '0'); document.querySelectorAll('#v4-shorts-track video').forEach(function(v){ v.muted = v4ShortsMuted; }); try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetMuted) PlayTubeApp.pagePlaySetMuted(v4ShortsMuted); }catch(e){} document.querySelectorAll('.v4-sbtn[data-act="mute"] .ic').forEach(function(s){ s.textContent = v4ShortsMuted ? '🔇' : '🔊'; }); }
         else if(act === 'dl'){ v4CloseShorts(); v4OpenSheet(vid); }
         else if(act === 'comments'){ v4ShortsCommentsOpen(sec, vid); }
         else if(act === 'share'){
@@ -4324,6 +4426,12 @@ const v4PageDone = {};
    server-stream ki ek koshish — har video par session
    mein sirf ek dafa. */
 const v4SrvTried = {};
+/* Update 183 (Part E): jin videos par URL wala koi
+   rasta na chala aur page-player (PagePlayer) lag
+   gaya — is session mein un ki dobara activation
+   seedha page-player par jati hai. */
+const v4EPage183 = {};
+let v4EPageVid183 = '';
 /* Update 180: Shorts ki aakhri nakami ka STAGE TRAIL —
    konsa rasta (newpipe / page / server) kahan fail hua,
    har stage ki chhoti wajah ke sath, localStorage
@@ -4348,7 +4456,7 @@ function v4ShortsDiagText(){
     const d = JSON.parse(localStorage.getItem('pt_shorts_diag') || 'null');
     if(!d || !d.id) return '';
     const t = d.trail || {}; const parts = [];
-    ['newpipe', 'page', 'server'].forEach(function(k){ if(t[k]) parts.push(k + '=' + t[k]); });
+    ['newpipe', 'page', 'proxy', 'pageplay', 'server'].forEach(function(k){ if(t[k]) parts.push(k + '=' + t[k]); });
     if(!parts.length) return '';
     return parts.join(' · ') + ' · id ' + d.id;
   }catch(e){ return ''; }
@@ -4375,13 +4483,119 @@ function v4ShortStreamGet(vid){
     if(v4PageDone[vid]) return null;
     const p = v4PageStreamGet(vid).then(function(purl){
       delete v4PagePromise[vid]; v4PageDone[vid] = 1;
-      if(purl){ v4StreamCache[vid] = purl; delete v4StreamFail[vid]; window._v4StreamWarm = 1; }
+      if(purl){ const _px183 = v4ProxyUrl183(vid); v4StreamCache[vid] = _px183 || purl; delete v4StreamFail[vid]; window._v4StreamWarm = 1; }
       else v4ShortsDiag(vid, 'page', window._v4PageErr || 'jawab nahi aya');
       return purl;
     });
     v4PagePromise[vid] = p;
     return p;
   });
+}
+/* Update 183 (Part B): page-sourced stream ke liye
+   proxy URL — bridge (LocalProxy) p0 choice par
+   token wala loopback URL deta hai; na mile to
+   khali (seedha link hi istemal hoga). */
+function v4ProxyUrl183(vid){
+  try{
+    if(window.PlayTubeApp && PlayTubeApp.proxyPlayUrl){
+      const u = PlayTubeApp.proxyPlayUrl(vid);
+      if(u) return String(u);
+    }
+  }catch(e){}
+  return '';
+}
+/* Update 183: server stream ki halki parakh (Range
+   darkhwast) — 200/206 mile to server wala marhala
+   player mein azmaya jata hai, warna agla marhala.
+   Nateeja diag ke 'server' stage mein bhi likhta
+   hai (purani v4ShortsDiagServer wali rawish). */
+function v4ShortsServerProbe183(vid){
+  return new Promise(function(res){
+    try{
+      if(!window.fetch){ res(false); return; }
+      const ac = ('AbortController' in window) ? new AbortController() : null;
+      let done = false;
+      const fin = function(ok){ if(done) return; done = true; res(ok); };
+      const to = setTimeout(function(){ if(ac) ac.abort(); fin(false); }, 6000);
+      fetch('/api/stream/' + vid, {headers: {Range: 'bytes=0-0'}, signal: ac ? ac.signal : undefined}).then(function(r){
+        clearTimeout(to);
+        v4ShortsDiag(vid, 'server', 'HTTP ' + r.status);
+        const ok = (r.status === 200 || r.status === 206);
+        if(ac) ac.abort();
+        fin(ok);
+      }).catch(function(){ clearTimeout(to); fin(false); });
+    }catch(e){ res(false); }
+  });
+}
+/* Update 183 (Part E): PAGE-PLAYER chalao — asal
+   page sirf chalti tasveer deti hai (PagePlayer
+   bridge), Playza ki apni parat upar rehti hai.
+   Halat poll karke sabit hoti hai: 'playing' par
+   spinner band + diag pageplay=ok; 'error:...' ya
+   15s ki khamoshi par diag + skip. */
+function v4ShortPagePlay183(sec, vid, spin){
+  sec.dataset.epage = '1';
+  v4EPageVid183 = vid;
+  sec.classList.add('epage-sec');
+  document.documentElement.classList.add('epage183');
+  const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none';
+  if(spin) spin.style.display = 'flex';
+  try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetMuted) PlayTubeApp.pagePlaySetMuted(v4ShortsMuted); }catch(e){}
+  try{ PlayTubeApp.pagePlayShow(vid); }catch(e){}
+  v4ShortPreloadNext(sec);
+  let _n183 = 0;
+  const _poll183 = function(){
+    if(v4EPageVid183 !== vid || sec.dataset.epage !== '1' || !document.documentElement.contains(sec)) return;
+    _n183++;
+    let st = '';
+    try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayStatus) st = PlayTubeApp.pagePlayStatus() || ''; }catch(e){}
+    if(st === 'playing'){
+      if(spin) spin.style.display = 'none';
+      delete sec.dataset.fails;
+      const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0';
+      v4ShortsDiag(vid, 'pageplay', 'ok');
+      return;
+    }
+    if(st.indexOf('error') === 0){
+      v4ShortsDiag(vid, 'pageplay', st.slice(6, 66) || 'error');
+      v4ShortPagePlayStop183(sec);
+      v4ShortSkip(sec, null, spin);
+      return;
+    }
+    if(_n183 >= 10){
+      v4ShortsDiag(vid, 'pageplay', 'time par play nahi hua');
+      v4ShortPagePlayStop183(sec);
+      v4ShortSkip(sec, null, spin);
+      return;
+    }
+    setTimeout(_poll183, 1500);
+  };
+  setTimeout(_poll183, 1500);
+}
+/* Update 183 (Part E): page-player band — swipe /
+   band karne / skip par. Tasveer wapas poster par. */
+function v4ShortPagePlayStop183(sec){
+  if(sec){
+    if(sec.dataset.epage) delete sec.dataset.epage;
+    sec.classList.remove('epage-sec');
+    const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = '';
+  }
+  v4EPageVid183 = '';
+  document.documentElement.classList.remove('epage183');
+  try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayStop) PlayTubeApp.pagePlayStop(); }catch(e){}
+}
+/* Update 183 (Part E): URL walay marhale fail —
+   ab page-player. Maujooda <video> hata kar
+   section ko page-player ke hawale kar do. */
+function v4ShortTryE183(sec, vid, spin){
+  if(!(window.PlayTubeApp && PlayTubeApp.pagePlayShow)){
+    v4ShortSkip(sec, sec.querySelector('video'), spin);
+    return;
+  }
+  v4EPage183[vid] = 1;
+  const v = sec.querySelector('video');
+  if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); }
+  v4ShortPagePlay183(sec, vid, spin);
 }
 /* Update 177: phone ki UNPLAYABLE ghalati = YouTube
    ne ye video bahir ke players ke liye band ki hai —
@@ -7449,6 +7663,11 @@ function v4YtSignIn(){
 }
 function v4YtSignOut(){
   try{ localStorage.removeItem('pt_yt_linked'); }catch(e){}
+  /* Update 183 (Part D): sign-out par sync cache
+     bhi saaf — purani sync list dobara paint na
+     ho; heal ka rasta sirf taaza asal data hai,
+     jo sign-out ke baad ata hi nahi. */
+  window._v4YtSyncData = null; window._v4YtSyncAt = 0; window._v4SyncErr = ''; window._v4SyncErrAt = 0;
   if(window.PlayTubeApp && PlayTubeApp.ytSignOut){ try{ PlayTubeApp.ytSignOut(); }catch(e){} }
   else window.open('https://accounts.google.com/Logout', '_blank');
   v4RenderYtAccount();
@@ -7456,6 +7675,17 @@ function v4YtSignOut(){
 }
 function v4RenderYtAccount(){
   const box = v4$('v4-yt-body'); if(!box) return;
+  /* Update 183 (Part C): diag line DONO halaton
+     mein — pehle ye sirf linked wali branch mein
+     thi aur not-linked par function pehle hi
+     return ho jata tha, is liye jis user ko is ki
+     sab se zyada zaroorat thi (jis ka page Sign-in
+     wali halat dikhata tha) use ye line kabhi
+     dikhi hi nahi (parent ki code parakh,
+     2026-11-29). Ab ek hi shared line dono
+     branches mein jati hai — shakal hu-bahu wahi
+     ek line wali. */
+  const _diag183 = '<p style="text-align:center;color:#8fa8c8;font-size:12px;margin:4px 0">' + (v4ShortsDiagText() ? 'Shorts aakhri error: ' + v4Esc(v4ShortsDiagText()) : 'Shorts: koi error nahi aya') + '</p>';
   if(!v4YtLinked()){
     box.innerHTML =
       '<div style="text-align:center;padding:14px 6px"><div style="font-size:30px">▶️</div>' +
@@ -7465,7 +7695,7 @@ function v4RenderYtAccount(){
       '<div class="v4-row"><span>🎬</span><div class="grow">YouTube tab mein bhi wahi sync</div></div>' +
       '<div class="v4-row"><span>⚡</span><div class="grow">Shorts bhi aap ke home se</div></div>' +
       '<button class="v4-bigbtn" style="margin-top:12px" onclick="v4YtSignIn()">Sign in</button>' +
-      '<p class="v4-muted" style="margin-top:8px">Sign in Google ke apne page par hoga — aap ka password Playza ko kabhi nahi milta.</p>';
+      '<p class="v4-muted" style="margin-top:8px">Sign in Google ke apne page par hoga — aap ka password Playza ko kabhi nahi milta.</p>' + _diag183;
     return;
   }
   box.innerHTML =
@@ -7474,7 +7704,7 @@ function v4RenderYtAccount(){
     '<div style="background:#123a34;border:1px solid #1f8a70;color:#4ade80;font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 12px;margin-top:8px">✓ Link hai</div></div>' +
     '<p class="v4-muted" style="text-align:center;margin:2px 0 4px">Aap ke YouTube home ki videos aur shorts ab Playza ke <b>Home</b>, <b>YouTube</b> aur <b>Shorts</b> mein sync ho kar ati hain — har khulne par taza. Bahir wala YouTube yahan nahi khulta.</p>' +
     (window._v4SyncErr ? '<p style="text-align:center;color:#f59e0b;font-size:12.5px;margin:4px 0">⚠ Sync ki aakhri koshish na-kamyab rahi (wajah: ' + (({no_cookies:'account ki login nahi mili — Sign out karke dobara link karein', no_data:'YouTube ne home wala page nahi diya', no_videos:'page mila lekin us mein videos nahi milen', exception:'page uthane mein kharabi ayi'})[window._v4SyncErr] || window._v4SyncErr) + ')<br>Home kholne par dobara koshish hogi.</p>' : '<p style="text-align:center;color:#4ade80;font-size:12.5px;margin:4px 0">✓ Sync tayyar hai — Home kholein, aap ki videos wahan hongi.</p>') +
-    '<p style="text-align:center;color:#8fa8c8;font-size:12px;margin:4px 0">' + (v4ShortsDiagText() ? 'Shorts aakhri error: ' + v4Esc(v4ShortsDiagText()) : 'Shorts: koi error nahi aya') + '</p>' +
+    _diag183 +
     '<div style="margin-top:12px">' +
     '<div class="v4-row" data-url="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fwww.youtube.com%2F" onclick="v4YtOpenEl(this)"><span>🔄</span><div class="grow">Switch Account</div><span>›</span></div>' +
     '<div class="v4-row" onclick="v4YtSignOut()"><span>🚪</span><div class="grow" style="color:#ff8fa8">Sign out</div></div>' +
