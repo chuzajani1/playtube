@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 94  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 95  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1849,7 +1849,7 @@ html.epage183, html.epage183 body, html.epage183 #v4-shorts, html.epage183 #v4-s
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">94</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">95</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -4791,6 +4791,9 @@ function v4PhonePollStop(){ if(window._v4phPoll){ clearInterval(window._v4phPoll
    folder mein bhi dikhti hain. AI folder aur Downloads
    tab: dono jagah same time par mukammal list. */
 function v4AiQueueList(live){
+  /* Update 184: Downloads ki line bhi waisi hi mehfooz
+     line se banti hai — pehle restore pakka karo. */
+  v4PhoneQueueEnsure();
   const liveVids = {}; (live || []).forEach(function(p){ if(p.videoId) liveVids[p.videoId] = 1; });
   const out = [];
   const jobs = window._v4PhoneJobs || {};
@@ -6160,7 +6163,11 @@ let v4PhoneJobSeq = 0;
 function v4PhoneJobStart(items, quality, format, msg, show, opts){
   if(!items || !items.length) return;
   if(!v4GuestGate()){ v4Pending = {type:'ai'}; v4OpenAuth('signin', false, 'limit'); v4AiBubble('Limit khatam — pehle account banayein.'); return; }
-  const job = {id: ++v4PhoneJobSeq, items: items, quality: quality || '360p', format: format || 'mp4', idx: 0, userStopped: false, done: 0, failed: 0};
+  /* Update 184: naya job banane se pehle mehfooz line
+     wapas lao — warna is save ke baad purani line par
+     naya khali data chaarh jayega. */
+  v4PhoneQueueRestore();
+  const job = {id: ++v4PhoneJobSeq, items: items, quality: quality || '360p', format: format || 'mp4', idx: 0, userStopped: false, done: 0, failed: 0, show: show || '', ts: Date.now()};
   job.key = 'pj' + job.id; (window._v4PhoneJobs = window._v4PhoneJobs || {})[job.key] = job;
   /* Update 114 (corrected): phone job apne naye bubble mein nahi —
      apne kaam/show ke FOLDER mein add hota hai. */
@@ -6172,6 +6179,7 @@ function v4PhoneJobStart(items, quality, format, msg, show, opts){
   v4AiFolderRender(_fk);
   window.scrollTo(0, document.body.scrollHeight);
   v4PhoneJobNext(job);
+  v4PhoneQueueSave();
 }
 function v4PhoneJobDeleteAll(job){
   job.userStopped = true;
@@ -6195,6 +6203,8 @@ function v4PhoneJobDeleteAll(job){
   if(job.holder) job.holder.innerHTML = '<div style="font-size:13px">🗑 Poori list delete ho gayi — phone se files bhi hata di gayin.</div>';
   window._v4phSig = '';
   try{ v4PhoneDlRender(); }catch(e){}
+  /* Update 184: is job ki mehfooz line bhi khatam. */
+  v4PhoneQueueSave();
   v4Toast('Poori list delete ho gayi');
 }
 function v4PhoneJobRender(job){
@@ -7337,6 +7347,145 @@ function v4AiFolderJobsSave(){
     localStorage.setItem('pt_ai_folder_jobs', JSON.stringify(m));
   }catch(e){}
 }
+
+/* ---------- Update 184: PHONE JOB KI POORI LINE PHONE PAR
+   MEHFOOZ (pt_ai_phone_queue) ----------
+   Jad (device incident 2026-11-29, Baalveer wali 29
+   episodes): phone job sirf JS memory mein rehta tha —
+   v4AiFolderJobsSave sirf SERVER job ids save karta tha,
+   phone ke items kahin save hi nahi hote thay. Page
+   reload / app kill / APK update par line ki wo saari
+   items jo abhi phone ke engine ko nahi di gayi theen,
+   hamesha ke liye gayab — aur jo di ja chuki theen, un ka
+   JS malik mar chuka tha, is liye native 'stopped' par
+   atki entries ko dobara chalane wala koi nahi bacha.
+   Ab: poori line (har item: videoId, title, quality/
+   format, show, halat) creation par aur HAR halat-
+   tabdeeli par phone par save hoti hai; kisi bhi restart
+   ke baad restore UNION se banti hai — mukammal mukammal
+   hi, chalti hui apni asal native entry se dobara
+   bandhti hai, line wali KHUD dobara pump hoti hai.
+   'Band kar diya' sirf user ke stop se — restart kabhi
+   kisi item ko stopped/failed nahi banata. */
+function v4PhoneQueueSave(){
+  try{
+    const F = (window._v4Folders || {})[V4_FOLDER_KEY]; if(!F) return;
+    const jobs = [];
+    Object.keys(F.phoneJobs || {}).forEach(function(jk){
+      const job = F.phoneJobs[jk]; if(!job) return;
+      const items = [];
+      (job.items || []).forEach(function(it){
+        if(!it || it._st === 'deleted') return;
+        let st = 'queued';
+        if(it._st === 'done') st = 'done';
+        else if(it._st === 'failed') st = 'failed';
+        else if(it._st === 'ustop') st = 'ustop';
+        else if(it._st === 'starting' || it._st === 'downloading') st = it._st;
+        else if(it._hold) st = 'held';
+        items.push({video_id: it.video_id || '', title: it.title || '', st: st, err: it._err || '', entId: it._entId || ''});
+      });
+      if(!items.length) return;
+      jobs.push({key: jk, id: job.id || 0, quality: job.quality || '360p', format: job.format || 'mp4', show: job.show || '', folderKey: job.folderKey || V4_FOLDER_KEY, folderTitle: job.folderTitle || '📥 Downloads', userStopped: !!job.userStopped, ts: job.ts || 0, items: items});
+    });
+    /* Khali list tab hi likho jab restore ho chuka ho —
+       warna page-load ke pehle render hi mehfooz line
+       ko khali se badal dega (wohi purana urne wala
+       tareeqa, Update 181 ki seekh). */
+    if(!jobs.length && !window._v4QRestored) return;
+    localStorage.setItem('pt_ai_phone_queue', JSON.stringify({ver: 184, jobs: jobs}));
+  }catch(e){}
+}
+function v4PhoneQueueSaveSoon(){
+  /* Render har mutation ka chowk hai — signature badle
+     tab hi likho (percent wali renders par bojh nahi). */
+  try{
+    const F = (window._v4Folders || {})[V4_FOLDER_KEY]; if(!F) return;
+    let sig = '';
+    Object.keys(F.phoneJobs || {}).forEach(function(jk){
+      const job = F.phoneJobs[jk]; if(!job) return;
+      sig += jk + (job.userStopped ? 'S' : '') + ':' + (job.items || []).map(function(it){ return it ? (it._st || (it._hold ? 'held' : 'queued')) : 'x'; }).join(',') + ';';
+    });
+    if(window._v4QSaveSig === sig) return;
+    window._v4QSaveSig = sig;
+    v4PhoneQueueSave();
+  }catch(e){}
+}
+function v4PhoneQueueRestore(){
+  /* Ek page-load mein ek dafa (folder memory saaf ho
+     jaye to dobara chal sakta hai). UNION usool: jo
+     zinda hai use overwrite nahi; har item apni asal
+     halat native ki taaza sachai se mila kar banti hai. */
+  if(window._v4QRestored && (window._v4Folders || {})[V4_FOLDER_KEY]) return;
+  let data = null;
+  try{ data = JSON.parse(localStorage.getItem('pt_ai_phone_queue') || 'null'); }catch(e){}
+  if(!data || !data.jobs || !data.jobs.length){ window._v4QRestored = true; return; }
+  const F = v4AiFolderGet(V4_FOLDER_KEY, '📥 Downloads'); if(!F) return;
+  window._v4QRestored = true;
+  let live = [];
+  try{ if(window.PlayTubeApp && PlayTubeApp.phoneDlState) live = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
+  const liveByVid = {};
+  (live || []).forEach(function(p){ if(p && p.videoId && !liveByVid[p.videoId]) liveByVid[p.videoId] = p; });
+  const storedRec = {};
+  try{ (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ if(s && s.videoId) storedRec[s.videoId] = 1; }); }catch(e){}
+  const claims = (window._v4EntClaim = window._v4EntClaim || {});
+  (data.jobs || []).forEach(function(sj){
+    if(!sj || !sj.key || !sj.items || !sj.items.length) return;
+    if(F.phoneJobs[sj.key] || (window._v4PhoneJobs || {})[sj.key]) return;
+    const job = {id: sj.id || 0, items: [], quality: sj.quality || '360p', format: sj.format || 'mp4', idx: 0, userStopped: !!sj.userStopped, done: 0, failed: 0, show: sj.show || '', key: sj.key, folderKey: F.key, folderTitle: F.title, ts: sj.ts || Date.now()};
+    if(!job.id) job.id = ++v4PhoneJobSeq;
+    if(job.id > v4PhoneJobSeq) v4PhoneJobSeq = job.id;
+    (sj.items || []).forEach(function(si){
+      if(!si || !si.video_id || si.st === 'deleted') return;
+      const it = {video_id: si.video_id, title: si.title || '', _err: si.err || ''};
+      const ent = liveByVid[si.video_id] || null;
+      /* Entry hamari hai — ya to entId ka milan hai, ya
+         item restart se pehle di ja chuki thi; aur kisi
+         aur restore job ne use claim nahi kiya. */
+      const ours = !!(ent && ((si.entId && ent.id === si.entId) || si.st === 'starting' || si.st === 'downloading') && !claims[ent.id]);
+      if(ent && ent.status === 'done'){ it._st = 'done'; it._pct = 100; if(ent.already) it._alreadySkip = true; }
+      else if(si.st === 'done'){ it._st = 'done'; it._pct = 100; }
+      else if(si.st === 'ustop'){ it._st = 'ustop'; }
+      else if(si.st === 'held'){ it._hold = true; }
+      else if(ours && (ent.status === 'running' || ent.status === 'starting' || ent.status === 'waiting' || ent.status === 'paused')){
+        /* Chalti hui asal entry se dobara bandho — poll
+           usi ko aage chalata rahega. */
+        it._entId = ent.id; claims[ent.id] = job.key;
+        it._st = (ent.status === 'waiting') ? 'starting' : 'downloading';
+        it._pct = ent.percent || 0; it._phase = ent.phase || '';
+        it._timer = setInterval(function(){ v4PhoneItemPoll(job, it); }, 1500);
+      }
+      else if(si.st === 'failed'){ it._st = 'failed'; if(ent && ent.error) it._err = ent.error; }
+      else if(ent && ent.status === 'failed'){ it._st = 'failed'; it._err = ent.error || si.err || 'Download fail ho gaya — ↻ se dobara try karein'; }
+      else if(ours && ent.status === 'stopped'){
+        /* Restart ki roki hui entry — user ne band NAHI
+           kiya tha. Murda entry hatao, item wapas line
+           mein: scheduler khud dobara start karega.
+           'Band kar diya' yahan NAHI banta. */
+        try{ if(window.PlayTubeApp && PlayTubeApp.phoneDlRemove) PlayTubeApp.phoneDlRemove(ent.id); }catch(e){}
+        delete liveByVid[si.video_id];
+      }
+      else if((si.st === 'starting' || si.st === 'downloading') && !ent && storedRec[si.video_id]){ it._st = 'done'; it._pct = 100; }
+      /* Baqi har halat: _st nahi = line mein (queued).
+         Di ja chuki item ki entry restart mein mar gayi
+         ho to bhi yehi — failed NAHI, wapas line mein. */
+      job.items.push(it);
+    });
+    if(!job.items.length) return;
+    job.done = job.items.filter(function(x){ return x._st === 'done'; }).length;
+    job.failed = job.items.filter(function(x){ return x._st === 'failed'; }).length;
+    F.phoneJobs[job.key] = job;
+    (window._v4PhoneJobs = window._v4PhoneJobs || {})[job.key] = job;
+  });
+  v4AiFolderRender(F.key);
+  v4PhoneQueueSave();
+  v4FolderSched();
+}
+function v4PhoneQueueEnsure(){
+  /* Downloads tab pehle khule (AI abhi khula hi na ho)
+     tab bhi line wapas aye — refill hi asal rasta hai. */
+  if(window._v4QRestored) return;
+  v4AiFolderRefill();
+}
 function v4AiFolderKeyOfJob(jobId){
   const F = window._v4Folders || {};
   for(const k in F){ if(F[k].serverJobs && F[k].serverJobs[jobId]) return k; }
@@ -7451,6 +7600,9 @@ function v4AiFolderRender(key){
      par na jaye; chat ki scroll bhi wahi rahe. */
   const _newBox = F.el.querySelector('.v4-job-box'); if(_newBox && _svJ) _newBox.scrollTop = _svJ;
   if(box && _svC && Math.abs(box.scrollTop - _svC) > 2) box.scrollTop = _svC;
+  /* Update 184: har folder render ke baad phone line
+     ki halat mehfooz (signature-guarded). */
+  v4PhoneQueueSaveSoon();
 }
 function v4PhoneItemToggle(el){
   /* Update 120: phone row ka apna start/stop — khamosh click. */
@@ -7558,6 +7710,9 @@ function v4AiFolderDeleteAll(el){
     }catch(e){}
     F.restoredDone = [];
   }
+  /* Update 184: phone line ka record bhi saaf — warna
+     delete ki hui line agle khulne par wapas a jayegi. */
+  v4PhoneQueueSave();
   v4AiFolderJobsSave();
   try{ const a = JSON.parse(localStorage.getItem('pt_ai_chat') || '[]'); localStorage.setItem('pt_ai_chat', JSON.stringify(a.filter(function(e){ return e.kind !== 'folder' && jids.indexOf(e.job_id) < 0; }))); }catch(e){}
   if(F.el && F.el.parentNode) F.el.parentNode.removeChild(F.el);
@@ -7591,8 +7746,21 @@ function v4AiFolderRefill(){
   /* Update 118 migration: v38 ke per-purpose folders ka saara data
      (server job ids + phone ki mukammal downloads) EK hi folder
      mein merge — purane alag cards wapas nahi bante. */
-  const F = (window._v4Folders || {})[V4_FOLDER_KEY];
-  if(!F) return;
+  let F = (window._v4Folders || {})[V4_FOLDER_KEY];
+  if(!F){
+    /* Update 184: folder abhi bana hi nahi, lekin mehfooz
+       phone line ya server jobs hon to folder bana kar
+       restore karo (Downloads tab pehle khule tab bhi). */
+    let has184 = false;
+    try{ has184 = !!localStorage.getItem('pt_ai_phone_queue') || !!localStorage.getItem('pt_ai_folder_jobs'); }catch(e){}
+    if(!has184) return;
+    F = v4AiFolderGet(V4_FOLDER_KEY, '📥 Downloads');
+    if(!F) return;
+  }
+  /* Update 184: mehfooz PHONE line pehle wapas — baqi
+     restore (server jobs / mukammal records) is ke
+     baad, taake ginati dohri na ho. */
+  v4PhoneQueueRestore();
   try{
     const m = JSON.parse(localStorage.getItem('pt_ai_folder_jobs') || '{}');
     Object.keys(m).forEach(function(k){
@@ -7603,7 +7771,12 @@ function v4AiFolderRefill(){
   try{
     const stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]');
     const have = {}; (F.restoredDone || []).forEach(function(rd){ have[rd.videoId] = 1; });
-    stored.forEach(function(s){ if(s.title && !s.priv && !have[s.videoId]) F.restoredDone.push({title: s.title, videoId: s.videoId}); });
+    /* Update 184: jo video kisi zinda/restore phone job
+       ki item hai, wo restoredDone mein dobara NAHI —
+       warna ek hi download folder mein do dafa ginegi. */
+    const jobVids184 = {};
+    Object.keys(F.phoneJobs || {}).forEach(function(jk){ (F.phoneJobs[jk].items || []).forEach(function(it){ if(it && it._st !== 'deleted' && it.video_id) jobVids184[it.video_id] = 1; }); });
+    stored.forEach(function(s){ if(s.title && !s.priv && !have[s.videoId] && !jobVids184[s.videoId]) F.restoredDone.push({title: s.title, videoId: s.videoId}); });
     if(F.restoredDone.length) v4AiFolderRender(V4_FOLDER_KEY);
   }catch(e){}
 }
@@ -7631,6 +7804,10 @@ function v4CleanAiChat(){
   try{ localStorage.removeItem('pt_ai_chat'); }catch(e){}
   const box = v4$('v4-ai-msgs'); if(box){ box.innerHTML = ''; box.removeAttribute('data-restored'); }
   window._v4Folders = {}; window._v4CandBubble = null;
+  /* Update 184: folder memory saaf hui — mehfooz phone
+     line ke restore/save flags bhi reset, warna ensure
+     dobara restore hi nahi karega. */
+  window._v4QRestored = false; window._v4QSaveSig = '';
   v4Toast('AI chat saaf ho gayi'); v4RenderSysClean();
 }
 async function v4CleanServer(btn){
