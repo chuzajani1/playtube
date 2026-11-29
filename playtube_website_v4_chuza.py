@@ -267,10 +267,13 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 90  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 91  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
+# Update 180 (H2): browse feed ka session pool cache —
+# {(session, type, sub, q): (ts, [bache hue items])}
+_FEED_POOL_CACHE = {}
 CACHE_DURATION = 1800
 
 # Watch history storage
@@ -1822,8 +1825,9 @@ HTML = '''
       <div class="v4-row" onclick="v4Show('premium')"><span>👑</span><div class="grow">Premium</div><span>›</span></div>
       <div class="v4-row" onclick="v4Show('favorites')"><span>⭐</span><div class="grow">Favorites</div><span>›</span></div>
       <div class="v4-row" onclick="v4Show('history')"><span>🕘</span><div class="grow">Watch History</div><span>›</span></div>
-      <div class="v4-row" onclick="window.location.href='/about'"><span>ℹ️</span><div class="grow">About Playza</div><span>›</span></div>
-      <div class="v4-row" onclick="window.location.href='/contact'"><span>✉️</span><div class="grow">Contact</div><span>›</span></div>
+      <div class="v4-row" onclick="v4OpenInfo('about')"><span>ℹ️</span><div class="grow">About Playza</div><span>›</span></div>
+      <div class="v4-row" onclick="v4OpenInfo('contact')"><span>✉️</span><div class="grow">Contact</div><span>›</span></div>
+      <div class="v4-row" onclick="v4OpenInfo('developer')"><span>👨‍💻</span><div class="grow">Developer</div><span>›</span></div>
       <div class="v4-ratecard">
         <div class="v4-rate-t">⭐ Playza ko Rate karein</div>
         <p class="v4-muted v4-rate-sub">Agar Playza aap ko pasand aya hai to stars de kar hamari hosla-afzai karein — aap ki rating se hi Playza aur behtar banta hai. Shukriya!</p>
@@ -1833,14 +1837,14 @@ HTML = '''
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">90</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">91</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
         <p class="v4-muted" style="text-align:center">PC par Playza app: Chrome ya Edge mein ye website kholein → address bar mein Install (⊕) icon ya menu (⋮) → <b>Install Playza</b> dabayein. Desktop par Playza ki app ban jayegi — downloads seedha PC par honge.</p>
       </div>
       <div class="v4-footlinks">
-        <a href="/privacy-policy">Privacy Policy</a><span>|</span><a href="/terms-of-service">Terms of Service</a><span>|</span><a href="/about">About</a><span>|</span><a href="/contact">Contact</a>
+        <a href="#" onclick="v4OpenInfo('privacy');return false;">Privacy Policy</a><span>|</span><a href="#" onclick="v4OpenInfo('terms');return false;">Terms of Service</a><span>|</span><a href="#" onclick="v4OpenInfo('about');return false;">About</a><span>|</span><a href="#" onclick="v4OpenInfo('contact');return false;">Contact</a>
         <p>© 2026 Playza - All Rights Reserved</p>
       </div>
     </section>
@@ -1951,7 +1955,7 @@ HTML = '''
         <div class="v4-tool" onclick="v4Show('app')"><div class="ic">📱</div><div class="tn">Download App</div><div class="td">Android APK + PC</div></div>
         <div class="v4-tool" onclick="v4ShareApp()"><div class="ic">🔗</div><div class="tn">Share App</div><div class="td">Doston ko bhejein</div></div>
         <div class="v4-tool" onclick="v4Show('settings')"><div class="ic">⚙️</div><div class="tn">Settings</div><div class="td">Folder, quality, language, theme</div></div>
-        <div class="v4-tool" onclick="window.location.href='/contact'"><div class="ic">✉️</div><div class="tn">Contact</div><div class="td">Madad aur rabta</div></div>
+        <div class="v4-tool" onclick="v4OpenInfo('contact')"><div class="ic">✉️</div><div class="tn">Contact</div><div class="td">Madad aur rabta</div></div>
         <div class="v4-tool" onclick="v4Show('private')"><div class="ic">🔒</div><div class="tn">Private Folder</div><div class="td">PIN ke peeche chhupi downloads</div></div>
         <div class="v4-tool" onclick="v4Show('failed')"><div class="ic">❌</div><div class="tn">Fail Hui Downloads</div><div class="td">Fail hui — dobara try / delete</div></div>
         <div class="v4-tool" onclick="v4Show('compress')"><div class="ic">🗜️</div><div class="tn">Video Compressor</div><div class="td">Quality wohi — sirf size kam</div></div>
@@ -2046,10 +2050,18 @@ HTML = '''
       <div class="v4-vcard" style="padding:16px">
         <div style="font-size:28px">💻</div>
         <div class="v4-h" style="margin:8px 0 4px">PC (Windows) App</div>
-        <p class="v4-muted">PC par Playza install karein — desktop icon banega aur apni window me khule ga (Chrome / Edge).</p>
-        <button class="v4-bigbtn" onclick="v4InstallPC()">Install for PC</button>
+        <p class="v4-muted">Asli Playza PC app — apni download engine ke sath full speed downloads, wahi account, aur Auto Mode: Windows ke sath khud start ho kar Auto list wale dramas ki nayi episode ate hi download. Zip download karke Playza.exe chalayein — install ki zaroorat nahi.</p>
+        <a class="v4-bigbtn" style="display:block;text-align:center;text-decoration:none" href="https://drive.google.com/uc?export=download&id=1Pl9vxXeYmSC8T3iqyOZawkY5bF3M6tjF">⬇ Download PC App</a>
+        <p class="v4-muted" style="margin-top:10px">Ya website ko PC par icon ki tarah lagayein:</p>
+        <button class="v4-btn2" onclick="v4InstallPC()">Install for PC (PWA)</button>
       </div>
     </section>
+    <section id="v4-view-info" class="v4-view">
+      <button class="v4-btn2" onclick="v4Show('more')">← Back</button>
+      <div class="v4-h" id="v4-info-title" style="margin-top:10px"></div>
+      <div id="v4-info-body" style="margin-top:10px"></div>
+    </section>
+
 <!-- Auth view (v9: page ke andar hi, alag layer nahi) -->
 <section id="v4-view-auth" class="v4-view">
   <div class="v4-modalpanel v4-authpanel">
@@ -2342,6 +2354,7 @@ function v4Show(view){
   if(view === 'history') v4LoadHistory();
   if(view === 'premium') v4RenderPremium();
   if(view === 'app') v4CheckApk();
+  if(view === 'info') v4RenderInfo();
   if(view === 'settings') v4FillSettings();
   if(view === 'youtube' && !v4State.loadedYt){ v4State.loadedYt = 1; v4LoadFeed('v4-youtube-feed', 'trending videos'); }
   if(view === 'music' && !v4State.loadedMu){ v4State.loadedMu = 1; v4LoadFeed('v4-music-feed', 'trending songs'); }
@@ -2442,7 +2455,46 @@ function v4OpenShortFromStrip(el){
   }
   v4ShortsSeedItems = null;
 }
+/* ---------- Update 180 (Part I): PERMANENT BLOCKLIST ----------
+   User ka hukam (2026-11-29, Home strip par nishan laga kar):
+   ye videos dobara KABHI na ayen — "tasveer bhi nahi".
+   pt_blocked localStorage mein rehti hai (website/APK
+   updates se NAHI urti — pt_ai_auto wali hi class; sirf
+   uninstall / clear-data se saaf hoti hai) aur seed
+   defaults har boot par us ke sath union ho jate hain.
+   Choke points (item render se PEHLE hat ti hai, is liye
+   thumbnail bhi kabhi nahi banti): v4Diverse (server /
+   phone / sync / search paints), v4ShortsSyncFilter,
+   v4ShortStripHTML (Home strip ke dono zaraye),
+   v4ShortsRenderItems (Shorts view). */
+const V4_BLOCK_SEED_IDS = ['ljbCqbwyxho', '6t-6ha1EVyA'];
+const V4_BLOCK_SEED_TITLES = [{substr:'for the love of money', maxDur:30}];
+function v4BlockedDef(){
+  const ids = {}; V4_BLOCK_SEED_IDS.forEach(function(x){ ids[x] = 1; });
+  const titles = V4_BLOCK_SEED_TITLES.slice();
+  try{ const b = JSON.parse(localStorage.getItem('pt_blocked') || 'null');
+    if(b){ (b.ids || []).forEach(function(x){ if(x) ids[x] = 1; });
+      (b.titles || []).forEach(function(t){ if(t && t.substr) titles.push({substr:String(t.substr).toLowerCase(), maxDur:t.maxDur}); }); }
+  }catch(e){}
+  return {ids:ids, titles:titles};
+}
+function v4DurSec(v){
+  let d = v ? (v.duration != null ? v.duration : v.dur) : 0;
+  if(typeof d === 'string' && d.indexOf(':') >= 0){ const p = d.split(':'); let s = 0; p.forEach(function(x){ s = s * 60 + (parseInt(x, 10) || 0); }); return s; }
+  return Number(d) || 0;
+}
+function v4IsBlocked(v){
+  if(!v) return false;
+  const id = v.videoId || (v.id && v.id.videoId) || (typeof v.id === 'string' ? v.id : '') || '';
+  const B = v4BlockedDef();
+  if(id && B.ids[id]) return true;
+  const t = (v.title || (v.snippet && v.snippet.title) || '').toLowerCase();
+  if(t){ for(let i = 0; i < B.titles.length; i++){ const r = B.titles[i]; if(t.indexOf(r.substr) >= 0){ const d = v4DurSec(v); if(r.maxDur == null || (d > 0 && d <= r.maxDur)) return true; } } }
+  return false;
+}
+function v4FilterBlocked(list){ return (list || []).filter(function(v){ return !v4IsBlocked(v); }); }
 function v4ShortStripHTML(items){
+  items = v4FilterBlocked(items);
   if(!items || !items.length) return '';
   let h = '<div class="v4-srow"><div class="v4-srow-h">⚡ Shorts</div><div class="v4-srow-track">';
   items.forEach(function(it){ const v = v4Norm(it); if(!v.videoId) return; v4Videos[v.videoId] = v; v4StripRaw[v.videoId] = it; h += '<div class="v4-scard" data-id="' + v.videoId + '" onclick="v4OpenShortFromStrip(this)"><div class="im"><img loading="lazy" src="https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg" alt="">' + (v.duration ? '<span class="du">' + v4Dur(v.duration) + '</span>' : '') + '</div><div class="ti">' + v4Esc(v.title) + '</div><div class="vw">' + v4Views(v.views) + '</div></div>'; });
@@ -2556,60 +2608,136 @@ function v4ShowKey(v){
   const t = (v.title || '').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(function(w){ return w.length > 2; }).slice(0, 2).join(' ');
   return t + '|' + (v.channel || '').toLowerCase();
 }
+/* Update 180 (H1): TOPIC classifier — title + channel se
+   cluster. v4Diverse ka pehla darjay ka takrao signal:
+   bayan/naat wali deewar isiliye banti thi ke lambi bayan
+   titles mein 2 mushtarak lafz nahi milte thay aur har
+   channel alag tha — topic ek tha. Hadd: har 6-item
+   window mein ek topic (other ke siwa) zyada se zyada 2. */
+function v4TopicOf(v){
+  const t = ((v.title || '') + ' ' + (v.channel || '')).toLowerCase();
+  const has = function(){ for(let i = 0; i < arguments.length; i++){ if(t.indexOf(arguments[i]) >= 0) return true; } return false; };
+  if(has('bayan', 'naat', 'molana', 'maulana', 'mufti', 'peer', 'dr israr', 'tariq jameel', 'ajmal raza', 'quran', 'tafseer', 'tafsir', 'khutba', 'khutbah', 'islamic', 'deen', 'surah', 'hadith', 'tilawat', 'hamd', 'manqabat', 'dua', 'wazifa', 'seerat', 'ramadan', 'ramzan')) return 'islamic';
+  if(has('motu', 'patlu', 'cartoon', 'kids', 'shiva', 'rudra', 'bheem', 'doraemon', 'shinchan', 'ben 10', 'oggy', 'rhymes', 'nursery', 'peppa', 'cocomelon')) return 'kids';
+  if(has('episode', 'drama') || /\bep\.?\s*\d+/.test(t)) return 'drama';
+  if(has('cricket', 'kabaddi', 'match', 'highlights', 'psl', 'world cup', 'football', 'wwe', 'hockey')) return 'sports';
+  if(has('news', 'breaking', 'bulletin', 'headlines')) return 'news';
+  if(has('song', 'ost', 'official video', 'lyrics', 'audio', 'album', 'remix')) return 'music';
+  return 'other';
+}
+function _v4FitsAt(resM, p, m, words){
+  /* resM mein position p par m rakhna saare takrao
+     signals (show-key/channel/2-lafz/topic-window) ke
+     khilaf check — candidate tartib bana kar parakhta hai. */
+  for(let j = 0; j < resM.length; j++){
+    const cj = j < p ? j : j + 1;
+    if(Math.abs(cj - p) >= 6 || cj === p) continue;
+    if(resM[j].k === m.k || (m.c && resM[j].c === m.c)) return false;
+    let shared = 0;
+    for(let w = 0; w < m.ws.length; w++){ if(resM[j].ws.indexOf(m.ws[w]) >= 0) shared++; }
+    if(shared >= 2) return false;
+  }
+  if(m.tp !== 'other'){
+    for(let s = Math.max(0, p - 5); s <= p; s++){
+      let c = 0;
+      for(let x = s; x < s + 6; x++){
+        if(x === p) c++;
+        else { const rx = x < p ? x : x - 1; if(rx >= 0 && rx < resM.length && resM[rx].tp === m.tp) c++; }
+      }
+      if(c > 2) return false;
+    }
+  }
+  return true;
+}
 function v4Diverse(list){
+  list = v4FilterBlocked(list);
   if(!list || list.length < 3) return list || [];
-  /* Update 158: khidki 4 se 6; takrao sirf show-key/
-     channel par nahi — title ke 2 bare lafz kahin bhi
-     milein to bhi topic takrao (ek topic ki bharmaar
-     khatam). Atki items aakhir mein dher nahi banti —
-     faslay par wapas ghusayi jati hain. */
+  /* Update 158: khidki 6; takrao show-key/channel/2-lafz.
+     Update 180 (H1): TOPIC bhi pehla signal — har 6 ki
+     window mein ek topic zyada se zyada 2. Atki items
+     window-safe jagah par ghusayi jati hain (koi item
+     gum nahi hoti); jagah na mile to aakhir mein backfill
+     (_interleave wali falsafa: totals/has_more waisa hi). */
   const words = function(v){ return (v.title || '').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(function(w){ return w.length > 3; }); };
+  const meta = function(v){ return {k: v4ShowKey(v), c: (v.channel || '').toLowerCase(), ws: words(v), tp: v4TopicOf(v)}; };
   const out = [], hold = [], win = [];
   list.forEach(function(v){
-    const k = v4ShowKey(v), c = (v.channel || '').toLowerCase(), ws = words(v);
+    const m = meta(v);
     let clash = false;
-    for(let i = Math.max(0, win.length - 6); i < win.length && !clash; i++){
-      if(win[i].k === k || (c && win[i].c === c)){ clash = true; break; }
+    const last = win.slice(-6);
+    for(let i = 0; i < last.length && !clash; i++){
+      if(last[i].k === m.k || (m.c && last[i].c === m.c)){ clash = true; break; }
       let shared = 0;
-      for(let j = 0; j < ws.length; j++){ if(win[i].ws.indexOf(ws[j]) >= 0) shared++; }
+      for(let j = 0; j < m.ws.length; j++){ if(last[i].ws.indexOf(m.ws[j]) >= 0) shared++; }
       if(shared >= 2) clash = true;
     }
+    if(!clash && m.tp !== 'other'){
+      let tc = 0;
+      win.slice(-5).forEach(function(x){ if(x.tp === m.tp) tc++; });
+      if(tc >= 2) clash = true;
+    }
     if(clash) hold.push(v);
-    else { out.push(v); win.push({k:k, c:c, ws:ws}); }
+    else { out.push(v); win.push(m); }
   });
   if(!hold.length) return out;
   if(!out.length) return hold;
-  if(hold.length <= out.length){
-    /* Atki items ko hisaab se phaila do (jis hisse ka
-       jitna share, utni jagah) — dher nahi banta. */
-    const res = [];
-    let oi = 0, hi = 0;
-    while(oi < out.length || hi < hold.length){
-      if(hi < hold.length && (oi >= out.length || (hi / hold.length) < (oi / out.length))){ res.push(hold[hi]); hi++; }
-      else { res.push(out[oi]); oi++; }
+  const res = out.slice();
+  const resM = res.map(meta);
+  hold.forEach(function(v){
+    const m = meta(v);
+    let placed = false;
+    for(let p = res.length; p >= 0 && !placed; p--){
+      if(_v4FitsAt(resM, p, m, words)){ res.splice(p, 0, v); resM.splice(p, 0, m); placed = true; }
     }
-    return res;
+    if(!placed){ res.push(v); resM.push(m); }
+  });
+  /* Repair (H1): pehli ghani window ke topic ka aakhri
+     item aage wale ghair-topic item se SWAP — kharabi
+     peeche sarkti hai, sar saaf rehta hai. Aage
+     ghair-topic item na bache to ruk jao. */
+  for(let _rp = 0; _rp < 500; _rp++){
+    let badS = -1, badTp = null;
+    for(let s = 0; s < resM.length && badS < 0; s++){
+      const cnt = {};
+      for(let x = s; x < Math.min(s + 6, resM.length); x++){ const tp2 = resM[x].tp; if(tp2 !== 'other'){ cnt[tp2] = (cnt[tp2] || 0) + 1; if(cnt[tp2] > 2){ badS = s; badTp = tp2; break; } } }
+    }
+    if(badS < 0) break;
+    let idx = Math.min(badS + 5, resM.length - 1);
+    while(resM[idx].tp !== badTp) idx--;
+    let j = badS + 6;
+    while(j < resM.length && resM[j].tp === badTp) j++;
+    if(j >= resM.length) break;
+    const _tv = res[idx]; res[idx] = res[j]; res[j] = _tv;
+    const _tm = resM[idx]; resM[idx] = resM[j]; resM[j] = _tm;
   }
-  /* Ek hi topic aadhi se zyada list par bhari — sab
-     se bari tokri nikaal kar doosri items ko barabar
-     faslay par rakho, topic un ke beech mein (lagatar
-     lambay block ka yahi ilaaj hai). */
-  const bkey = function(v){ return words(v).slice(0, 2).join(' ') || (v.channel || '').toLowerCase(); };
-  const counts = {};
-  list.forEach(function(v){ const k = bkey(v); counts[k] = (counts[k] || 0) + 1; });
-  let topK = null;
-  Object.keys(counts).forEach(function(k){ if(topK === null || counts[k] > counts[topK]) topK = k; });
-  const maj = [], min = [];
-  list.forEach(function(v){ if(bkey(v) === topK) maj.push(v); else min.push(v); });
-  const total = list.length;
-  const res2 = new Array(total);
-  min.forEach(function(v, j){ let pos = Math.floor((j + 1) * total / (min.length + 1)); while(res2[pos]) pos = (pos + 1) % total; res2[pos] = v; });
-  let mi = 0;
-  for(let i2 = 0; i2 < total; i2++){ if(!res2[i2]){ res2[i2] = maj[mi]; mi++; } }
-  return res2;
+  return res;
 }
+
 /* Update 142: app khulne par pehli video pichli dafa
    wali na ho — wahi first item ho to list ghuma do. */
+/* Update 180 (Part K): browse paint ki seen discipline —
+   HAR browse satah (Home/YouTube/Playlists/Dramas/Movies/
+   Kids/Music) ke sar par sirf NA-DEKHI items; dekhi hui
+   sirf aakhir mein backfill; sab dekhi hui hon to list
+   ek random jagah se ghumti hai — har open ka sar
+   mukhtalif, purani-nayi YouTube ki tarah mili hui.
+   Search is se bahir hai (wo topical/exact rehti hai) —
+   ye sirf browse paints par lagta hai. Playlists ke
+   liye alag halka store (pt_seen_pl) hai taake video
+   wala seen set ganda na ho. */
+function v4PlSeenGet(){ try{ return JSON.parse(localStorage.getItem('pt_seen_pl') || '[]'); }catch(e){ return []; } }
+function v4PlSeenAdd(ids){ if(!ids || !ids.length) return; try{ let a = v4PlSeenGet(); const h = {}; a.forEach(function(x){ h[x] = 1; }); ids.forEach(function(id){ if(id && !h[id]){ a.push(id); h[id] = 1; } }); if(a.length > 500) a = a.slice(a.length - 500); localStorage.setItem('pt_seen_pl', JSON.stringify(a)); }catch(e){} }
+function v4FreshOrder(list){
+  if(!list || list.length < 2) return list || [];
+  const g = {}; v4SeenGet().forEach(function(x){ if(x && x.id) g[x.id] = 1; });
+  const pg = {}; v4PlSeenGet().forEach(function(x){ if(x) pg[x] = 1; });
+  const un = [], sn = [];
+  list.forEach(function(v){ const id = v ? (v.videoId || v.playlistId || '') : ''; const seen = id ? (v.playlistId ? !!pg[id] : !!g[id]) : false; if(seen) sn.push(v); else un.push(v); });
+  if(!sn.length) return list;
+  if(un.length) return un.concat(sn);
+  const off = 1 + ((Math.random() * (list.length - 1)) | 0);
+  return list.slice(off).concat(list.slice(0, off));
+}
 function v4RotateFirst(elId, list){
   if(!list || list.length < 5) return list;
   try{
@@ -2719,12 +2847,57 @@ async function v4SyncFeedTry(elId, st, gen){
     if(!data || !data.videos || !data.videos.length) return false;
     const el = v4$(elId); if(!el) return false;
     let html = '';
-    const shorts = (data.shorts || []).map(function(s){ return {id:{videoId:s.id}, snippet:{title:s.title || '', channelTitle:s.channel || ''}, view_count:s.views || ''}; });
-    if(shorts.length >= 3) html += v4ShortStripHTML(shorts);
-    let n = 0;
+    const shorts = (data.shorts || []).map(function(s){ return {id:{videoId:s.id}, snippet:{title:s.title || '', channelTitle:s.channel || ''}, view_count:s.views || '', duration:(s.dur != null ? s.dur : 0)}; }).filter(function(it){ return it.id.videoId; });
+    /* Update 180: Home ki sync strip par bhi Shorts view
+       wali seen discipline (176) — pehle ye strip BINA
+       parakh ke har refresh par wahi 5-6 sync shorts sar
+       par laga deti thi. Ab: dono seen-store se guzar kar
+       (v4ShortsSyncFilter), zyada se zyada 4 na-dekhi
+       hui; jo lag gayin wo shown mark (server wali
+       shorts_row ki rawish) taake agli refresh par
+       dobara sar par na ayen. */
+    let _syncStrip = v4ShortsSyncFilter(shorts);
+    if(_syncStrip.length < 3){
+      /* Update 180 (Part I.2): sync ki na-dekhi shorts
+         khatam hon to strip TAZA server pool (Part A ke
+         baad wasee + session-shuffled) se bharti hai —
+         purani dobara NAHI dikhtin. */
+      try{
+        const _sfr = await v4Fetch('/api/feed?q=trending&type=shorts&page=0&r=' + v4FeedSession + '&seen=' + encodeURIComponent(v4ShortsSeenParam()));
+        if(_sfr.ok && _sfr.data && _sfr.data.items){
+          const _sg = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _sg[x.id] = 1; });
+          const _ss = {}; v4ShortsSeenGet().forEach(function(x){ if(x) _ss[x] = 1; });
+          const _fill = _sfr.data.items.filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !_sg[id] && !_ss[id] && !v4IsBlocked(it); }).slice(0, 10);
+          if(_fill.length >= 3) _syncStrip = _fill;
+        }
+      }catch(e){}
+    }
+    if(_syncStrip.length >= 3){ html += v4ShortStripHTML(_syncStrip); const _sids = _syncStrip.map(function(x){ return x.id.videoId; }); v4SeenAdd(_sids); v4ShortsSeenAdd(_sids); }
+    const _syncVs = [];
     data.videos.forEach(function(sv){
       const v = {videoId:sv.id, title:sv.title || '', channel:sv.channel || '', duration:sv.dur || '', views:sv.views || '', age:sv.age || ''};
-      if(!v.videoId || st.seen[v.videoId]) return;
+      if(v.videoId && !st.seen[v.videoId] && !v4IsBlocked(v)) _syncVs.push(v);
+    });
+    /* Update 180 (H1): sync list bhi v4Diverse se guzarti
+       hai — user ki apni YouTube home ek hi topic (bayan)
+       se bhari ho to sar par deewar nahi banti. Pehle ye
+       rasta baghair kisi diversity ke seedha paint karta
+       tha (recording 2026-11-29: 20 bayan lagatar).
+       Update 180 (Part J): lambi videos par bhi seen
+       discipline — pichli dafaon mein dikhi hui (pt_seen)
+       SAR par nahi atin: na-dekhi pehle (diverse ke
+       sath), dekhi hui sirf aakhir mein backfill. Sab
+       dekhi hui hon to list ek random jagah se ghuma do
+       taake har open ka sar mukhtalif ho. Ye sirf
+       browse/sync paint hai — SEARCH is se bahir hai
+       (wo topical/exact rehti hai, purani rawish). */
+    const _seenG2 = {}; v4SeenGet().forEach(function(x){ if(x && x.id) _seenG2[x.id] = 1; });
+    const _unseen = [], _seenBack = [];
+    _syncVs.forEach(function(v){ if(_seenG2[v.videoId]) _seenBack.push(v); else _unseen.push(v); });
+    let _syncOrd = v4Diverse(_unseen).concat(_seenBack);
+    if(!_unseen.length && _syncOrd.length > 1){ const _off = 1 + ((Math.random() * (_syncOrd.length - 1)) | 0); _syncOrd = _syncOrd.slice(_off).concat(_syncOrd.slice(0, _off)); }
+    let n = 0;
+    _syncOrd.forEach(function(v){
       st.seen[v.videoId] = 1; v4FeedShown[v.videoId] = 1; v4Videos[v.videoId] = v; html += v4CardHTML(v); n++; v4SeenAdd([v.videoId]);
     });
     if(!n) return false;
@@ -2946,6 +3119,10 @@ async function v4PhoneFeedFallback(elId, st, guardFn){
     ordered = v4ApplySearchOpts(ordered, st);
     if(st.sort !== 'date') ordered = v4Diverse(ordered);
     if(!st.q || /trend/i.test(st.q)) ordered = v4RotateFirst(elId, ordered);
+    /* Update 180 (Part K): phone paint par bhi poori
+       pt_seen wali discipline (recent-150 window se
+       bahir wali dekhi hui bhi sar par na aye). */
+    if((!st.q || /trend/i.test(st.q)) && st.sort !== 'date') ordered = v4FreshOrder(ordered);
     if(!ordered.length) return false;
     /* Update 150: race mein server pehle paint kar chuka
        ho to phone wali list us ke upar NAHI charhti. */
@@ -3097,6 +3274,26 @@ async function v4LoadFeedInner(elId, q, type, sub, opts){
   }
   await v4FeedMore(elId, true);
 }
+/* Update 180 (H2): tappable halat — ghumta spinner
+   khatam, tap par dobara koshish. */
+function v4FeedMoreTap(btn){
+  const elId = btn && btn.getAttribute ? btn.getAttribute('data-feed') : '';
+  const st = v4FeedState[elId]; const el = v4$(elId);
+  if(!st || !el) return;
+  st._moreRetry = 0; st.loading = false;
+  const s = el.querySelector('.v4-more'); if(s) s.remove();
+  v4FeedMore(elId);
+}
+/* Update 180 (H2): ek feed page ki fetch — 25s ki sakht
+   hadd (pehle v4Fetch ki 30s x 5-8 pages = ghumta
+   spinner). Timeout par asal promise bhi milta hai
+   taake der se aya kamyab jawab paint ho sake
+   (Update 166 falsafa). */
+function v4FeedPageRace(url){
+  const fp = v4Fetch(url);
+  return Promise.race([fp.then(function(r){ return {r:r, fp:fp}; }),
+    new Promise(function(res){ setTimeout(function(){ res({timeout:true, fp:fp}); }, 25000); })]);
+}
 async function v4FeedMore(elId, first){
   const st = v4FeedState[elId]; const el = v4$(elId);
   if(!st || !el || st.loading || st.done) return;
@@ -3113,12 +3310,11 @@ async function v4FeedMore(elId, first){
   let added = 0, tries = 0, failed = false;
   let stripHtml = '';
   const maxTries = (st.sort === 'date' || st.minDur || v4Filters.date !== 'any') ? 8 : 5;
-  while(tries < maxTries && added < 8 && !st.done){
-    tries++;
-    const r = await v4Fetch('/api/feed?q=' + encodeURIComponent(st.q) + '&page=' + st.page + '&type=' + (st.type || 'videos') + (st.sub ? '&sub=' + st.sub : '') + (st.sort ? '&sort=' + st.sort : '') + (st.minDur ? '&min_dur=' + st.minDur : '') + '&seen=' + encodeURIComponent(v4SeenParam()) + '&r=' + v4FeedSession + '&int=' + encodeURIComponent(v4InterestTop(5).join('|')));
-    if(v4FeedGen[elId] !== gen || v4FeedState[elId] !== st){ st.loading = false; return; }
-    if(!(r.ok && r.data && r.data.items)){ failed = true; break; }
-    if(first && !stripHtml && r.data.shorts_row){ stripHtml = v4ShortStripHTML(r.data.shorts_row); v4SeenAdd(r.data.shorts_row.map(function(x){ return (x.id && x.id.videoId) || ''; }).filter(Boolean)); }
+  /* Ek server page paint karna — loop aur late-paint
+     (timeout ke baad aya jawab) dono yahi istemal karte
+     hain. Paint hue items ki tadaad wapas milti hai. */
+  const paintPage = function(r){
+    if(first && !stripHtml && r.data.shorts_row){ stripHtml = v4ShortStripHTML(r.data.shorts_row); const _rids = r.data.shorts_row.map(function(x){ return (x.id && x.id.videoId) || ''; }).filter(Boolean); v4SeenAdd(_rids); v4ShortsSeenAdd(_rids); }
     st.page++;
     if(r.data.has_more === false){
       /* Update 127: browse feed par 'Bas' NAHI — pool khatam ho
@@ -3131,10 +3327,11 @@ async function v4FeedMore(elId, first){
     v4AudioCards = (elId === 'v4-music-feed' && st.type === 'mp3');
     let pageHtml = '', pageCount = 0;
     const pageVs = [];
+    const pagePls = [];
     r.data.items.forEach(function(it){
       if(it.kind === 'playlist'){
         const pid = (it.id && it.id.playlistId) || '';
-        if(pid && !st.seen['pl:' + pid]){ st.seen['pl:' + pid] = 1; pageHtml += v4PlaylistCardHTML(it); pageCount++; }
+        if(pid && !st.seen['pl:' + pid]){ st.seen['pl:' + pid] = 1; pagePls.push({playlistId: pid, html: v4PlaylistCardHTML(it)}); pageCount++; }
       } else {
         const v = v4Norm(it);
         if(v.videoId && !st.seen[v.videoId]){ st.seen[v.videoId] = 1; pageVs.push(v); }
@@ -3143,19 +3340,54 @@ async function v4FeedMore(elId, first){
     let pageVs2 = (st.type === 'playlists') ? pageVs : v4ApplyFilters(pageVs, st);
     if(st.type !== 'playlists'){ pageVs2 = v4ApplySearchOpts(pageVs2, st); if(st.sort !== 'date') pageVs2 = v4Diverse(pageVs2); }
     if(first && st.type !== 'playlists' && st.sort !== 'date' && (!st.q || /trend/i.test(st.q))) pageVs2 = v4RotateFirst(elId, pageVs2);
+    /* Update 180 (Part K): browse ke pehle paint par
+       seen discipline — dekhi hui sar par NAHI (videos
+       + playlists dono), sab dekhi hon to ghumao. */
+    let pagePls2 = pagePls;
+    if(first && st.sort !== 'date' && (!st.q || /trend/i.test(st.q))){
+      if(st.type !== 'playlists') pageVs2 = v4FreshOrder(pageVs2);
+      pagePls2 = v4FreshOrder(pagePls2);
+    }
+    pagePls2.forEach(function(p){ pageHtml += p.html; v4PlSeenAdd([p.playlistId]); });
     pageVs2.forEach(function(v){ v4Videos[v.videoId] = v; pageHtml += v4CardHTML(v); pageCount++; v4SeenAdd([v.videoId]); });
     v4AudioCards = false;
     if(pageCount){
-      if(first && added === 0){ el.innerHTML = stripHtml + pageHtml; st._srvPainted = st.gen; }
+      if(first && added === 0 && !el.querySelector('.v4-card')){ el.innerHTML = stripHtml + pageHtml; st._srvPainted = st.gen; }
       else { const old = el.querySelector('.v4-more'); if(old) old.remove(); el.insertAdjacentHTML('beforeend', pageHtml); }
       added += pageCount;
     }
+    return pageCount;
+  };
+  while(tries < maxTries && added < 8 && !st.done){
+    tries++;
+    const race = await v4FeedPageRace('/api/feed?q=' + encodeURIComponent(st.q) + '&page=' + st.page + '&type=' + (st.type || 'videos') + (st.sub ? '&sub=' + st.sub : '') + (st.sort ? '&sort=' + st.sort : '') + (st.minDur ? '&min_dur=' + st.minDur : '') + '&seen=' + encodeURIComponent(v4SeenParam()) + '&r=' + v4FeedSession + '&int=' + encodeURIComponent(v4InterestTop(5).join('|')));
+    if(v4FeedGen[elId] !== gen || v4FeedState[elId] !== st){ st.loading = false; return; }
+    if(race.timeout){
+      failed = true;
+      /* Der se aya kamyab jawab phir bhi paint ho
+         (25-30s ke darmiyan wala) — sirf wahi page. */
+      race.fp.then(function(r2){
+        if(v4FeedGen[elId] !== gen || v4FeedState[elId] !== st) return;
+        if(r2 && r2.ok && r2.data && r2.data.items && !st.done){
+          const pc = paintPage(r2);
+          if(pc > 0){
+            st.empty = 0;
+            const s2 = el.querySelector('.v4-more');
+            if(s2 && s2.getAttribute('data-tap')){ s2.remove(); el.insertAdjacentHTML('beforeend', v4FeedSentinelHTML(elId)); const s3 = el.querySelector('.v4-more'); if(s3 && v4FeedObs) v4FeedObs.observe(s3); }
+          }
+        }
+      });
+      break;
+    }
+    const r = race.r;
+    if(!(r.ok && r.data && r.data.items)){ failed = true; break; }
+    paintPage(r);
     if(!r.data.items.length) break;
   }
   if(v4FeedGen[elId] !== gen || v4FeedState[elId] !== st) return;
   const oldS = el.querySelector('.v4-more'); if(oldS) oldS.remove();
   st.loading = false;
-  if(added > 0){ st.empty = 0; st._cycled = 0; } else { st.empty = (st.empty || 0) + 1; if(st.empty >= 2) st.done = true; }
+  if(added > 0){ st.empty = 0; st._cycled = 0; st._moreRetry = 0; } else { st.empty = (st.empty || 0) + 1; if(st.empty >= 2) st.done = true; }
   if(first && !added){
     /* Update 147: cache wali list dikh rahi ho to use
        rehne do — error paigham list ko gayab na kare. */
@@ -3184,11 +3416,27 @@ async function v4FeedMore(elId, first){
     el.insertAdjacentHTML('beforeend', '<p class="v4-muted" style="grid-column:1 / -1;text-align:center;padding:12px">Bas — filhal itni hi videos hain.</p>');
     return;
   }
+  if(!first && added === 0 && failed && !st._moreRetry){
+    /* Update 180 (H2): EK khamosh auto-retry — spinner
+       rehta hai, 2.5s baad dobara koshish. */
+    st._moreRetry = 1;
+    el.insertAdjacentHTML('beforeend', v4FeedSentinelHTML(elId));
+    const sR = el.querySelector('.v4-more'); if(sR && v4FeedObs) v4FeedObs.observe(sR);
+    setTimeout(function(){ if(v4FeedGen[elId] === gen && v4FeedState[elId] === st && !st.done) v4FeedMore(elId); }, 2500);
+    return;
+  }
+  if(!first && added === 0 && failed){
+    /* Update 180 (H2): retry bhi nakam — ghumta spinner
+       khatam, ab TAPPABLE halat ('Phir try karein'). */
+    el.insertAdjacentHTML('beforeend', '<div class="v4-more" data-tap="1" data-feed="' + elId + '" style="grid-column:1 / -1;text-align:center;padding:16px;cursor:pointer" onclick="v4FeedMoreTap(this)"><span class="v4-muted">Aur videos load nahi ho sakin — ↻ Phir try karein</span></div>');
+    return;
+  }
   el.insertAdjacentHTML('beforeend', v4FeedSentinelHTML(elId));
   const s = el.querySelector('.v4-more');
   if(s && v4FeedObs) v4FeedObs.observe(s);
   if(s){ const rc = s.getBoundingClientRect(); if(rc.top < window.innerHeight + 700) v4FeedMore(elId); }
 }
+
 function v4HomeSearch(e){ e.preventDefault(); const q = v4$('v4-q-home').value.trim(); if(!q) return; if(q.indexOf('http') === 0){ v4SmartLink(q); return; } v4RunSearch(q); }
 async function v4SmartLink(q){
   const r = await v4Post('/api/smart-link', {url:q});
@@ -3586,7 +3834,36 @@ function v4ShortActivate(sec){
   v.addEventListener('waiting', _armStall);
   v.addEventListener('stalled', _armStall);
   v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; });
-  v.addEventListener('error', function(){ if(sec.contains(v)) v4ShortSkip(sec, v, spin); });
+  v.addEventListener('error', function(){
+    if(!sec.contains(v)) return;
+    const _esrc = v.getAttribute('src') || '';
+    const _ecode = (v.error && v.error.code) ? v.error.code : 0;
+    if(_esrc.indexOf('/api/stream/') >= 0){
+      /* Update 180: server wali stream bhi fail — asal
+         HTTP status diag mein likho (lehar mein 503),
+         phir purana skip rawaiya. */
+      v4ShortsDiagServer(vid);
+      v4ShortSkip(sec, v, spin);
+      return;
+    }
+    if(v4PageDone[vid] && v4StreamCache[vid] && _esrc === v4StreamCache[vid] && !v4SrvTried[vid]){
+      /* Update 180: page route se link MILA lekin player
+         ne us par error diya (link aksar page-session se
+         bandha hota hai — <video> headers nahi bhej
+         sakta) — ek dafa server stream try karo, Playza
+         ke apne saaf player mein hi. Ye MOQA-PARAST
+         koshish hai: lehar ke doran server 503 deta hai
+         (parent ki live parakh 2026-11-29); asal rasta
+         page hi hai. Har video par session mein sirf
+         ek dafa (v4SrvTried). */
+      v4SrvTried[vid] = 1;
+      v4ShortsDiag(vid, 'page', 'player error' + (_ecode ? ' (code ' + _ecode + ')' : ''));
+      v.src = '/api/stream/' + vid;
+      const p6 = v.play(); if(p6 && p6.catch) p6.catch(function(){});
+      return;
+    }
+    v4ShortSkip(sec, v, spin);
+  });
   const prog = sec.querySelector('.v4-short-prog');
   v.addEventListener('timeupdate', function(){ if(_stallT) clearTimeout(_stallT); if(v.duration) prog.style.width = (v.currentTime / v.duration * 100) + '%'; });
   sec.insertBefore(v, sec.children[1] || null);
@@ -3602,6 +3879,7 @@ function v4ShortDeactivate(sec){
 }
 function v4FetchT(url, ms){ const c = new AbortController(); const t = setTimeout(function(){ c.abort(); }, ms || 30000); return fetch(url, {signal: c.signal}).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; }); }
 function v4ShortsRenderItems(items, hasMore){
+  items = v4FilterBlocked(items);
   const track = v4$('v4-shorts-track'); if(!track) return;
   const _ld0 = track.querySelector('#v4-shorts-loading'); if(_ld0) _ld0.remove();
   /* Update 151: khulne par pehle mehfooz (purani) list
@@ -3776,7 +4054,7 @@ function v4ShortPreloadNext(sec){
 function v4ShortsSyncFilter(items){
   const g = {}; v4SeenGet().forEach(function(x){ if(x && x.id) g[x.id] = 1; });
   const s = {}; v4ShortsSeenGet().forEach(function(x){ if(x) s[x] = 1; });
-  return (items || []).filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !g[id] && !s[id]; }).slice(0, 4);
+  return (items || []).filter(function(it){ const id = it && it.id && it.id.videoId; return !!id && !g[id] && !s[id] && !v4IsBlocked(it); }).slice(0, 4);
 }
 async function v4ShortsSyncTry(){
   try{
@@ -3788,7 +4066,7 @@ async function v4ShortsSyncTry(){
     if(!data || !data.shorts || !data.shorts.length) return;
     const ov = v4$('v4-shorts'); if(!ov || !ov.classList.contains('open')) return;
     if(v4ShortsQuery !== 'trending shorts') return;
-    const items = data.shorts.map(function(s){ return {id:{videoId:s.id}, snippet:{title:s.title || '', channelTitle:s.channel || ''}, view_count:s.views || ''}; }).filter(function(it){ return it.id.videoId; });
+    const items = data.shorts.map(function(s){ return {id:{videoId:s.id}, snippet:{title:s.title || '', channelTitle:s.channel || ''}, view_count:s.views || '', duration:(s.dur != null ? s.dur : 0)}; }).filter(function(it){ return it.id.videoId; });
     /* Update 176: sync wali bhi seen-store se guzar kar —
        jo pehle dikh chuki hain wo dobara sar par NAHI
        atin; sar par zyada se zyada 4; sab dekhi hui hon
@@ -4022,9 +4300,9 @@ let v4PageReq = 0;
 const v4PageFmtWait = {};
 const v4PageStrWait = {};
 function v4PageFormatsResult(reqId, jsonStr){ const w = v4PageFmtWait[reqId]; delete v4PageFmtWait[reqId]; if(!w) return; if(!jsonStr){ w(null); return; } try{ w(JSON.parse(jsonStr)); }catch(e){ w(null); } }
-function v4PageStreamResult(reqId, jsonStr){ const w = v4PageStrWait[reqId]; delete v4PageStrWait[reqId]; if(!w) return; if(!jsonStr){ w(null); return; } try{ const d = JSON.parse(jsonStr); w(d && d.url ? d.url : null); }catch(e){ w(null); } }
+function v4PageStreamResult(reqId, jsonStr){ const w = v4PageStrWait[reqId]; delete v4PageStrWait[reqId]; if(!w) return; if(!jsonStr){ w(null); return; } try{ const d = JSON.parse(jsonStr); if(d && d.error) window._v4PageErr = String(d.error).slice(0, 80); w(d && d.url ? d.url : null); }catch(e){ w(null); } }
 function v4PageFormats(id){ return new Promise(function(res){ if(!(window.PlayTubeApp && PlayTubeApp.pageFormats)){ res(null); return; } const rid = ++v4PageReq; v4PageFmtWait[rid] = res; try{ PlayTubeApp.pageFormats(id, rid); }catch(e){ delete v4PageFmtWait[rid]; res(null); return; } setTimeout(function(){ if(v4PageFmtWait[rid] === res){ delete v4PageFmtWait[rid]; res(null); } }, 40000); }); }
-function v4PageStreamGet(vid){ return new Promise(function(res){ if(!(window.PlayTubeApp && PlayTubeApp.pageStream)){ res(null); return; } const rid = ++v4PageReq; v4PageStrWait[rid] = res; try{ PlayTubeApp.pageStream(vid, rid); }catch(e){ delete v4PageStrWait[rid]; res(null); return; } setTimeout(function(){ if(v4PageStrWait[rid] === res){ delete v4PageStrWait[rid]; res(null); } }, 40000); }); }
+function v4PageStreamGet(vid){ return new Promise(function(res){ if(!(window.PlayTubeApp && PlayTubeApp.pageStream)){ res(null); return; } window._v4PageErr = ''; const rid = ++v4PageReq; v4PageStrWait[rid] = res; try{ PlayTubeApp.pageStream(vid, rid); }catch(e){ delete v4PageStrWait[rid]; res(null); return; } setTimeout(function(){ if(v4PageStrWait[rid] === res){ delete v4PageStrWait[rid]; res(null); } }, 40000); }); }
 /* Update 178: Shorts ki stream — pehle phone ki NewPipe
    stream (v4PhoneStreamGet); wo fail ho to page wala
    rasta, har video par session mein sirf EK dafa (chal
@@ -4033,15 +4311,63 @@ function v4PageStreamGet(vid){ return new Promise(function(res){ if(!(window.Pla
    saaf player mein hi chalti hai. */
 const v4PagePromise = {};
 const v4PageDone = {};
+/* Update 180: page wala link player mein fail ho to
+   server-stream ki ek koshish — har video par session
+   mein sirf ek dafa. */
+const v4SrvTried = {};
+/* Update 180: Shorts ki aakhri nakami ka STAGE TRAIL —
+   konsa rasta (newpipe / page / server) kahan fail hua,
+   har stage ki chhoti wajah ke sath, localStorage
+   'pt_shorts_diag' mein. Tools > YouTube account page
+   par ek line mein dikhta hai taake device ki agli
+   recording se wajah alag ho sake: page route jawab
+   hi nahi de raha / page ka link player mein fail /
+   server 503 — teeno ke nishan alag hain. */
+function v4ShortsDiag(vid, stage, err){
+  try{
+    if(!vid || !stage) return;
+    let d = null;
+    try{ d = JSON.parse(localStorage.getItem('pt_shorts_diag') || 'null'); }catch(e){}
+    if(!d || d.id !== vid || !d.trail) d = {id: vid, trail: {}};
+    d.trail[stage] = String(err || '').replace(/\s+/g, ' ').slice(0, 60);
+    d.at = Date.now();
+    localStorage.setItem('pt_shorts_diag', JSON.stringify(d));
+  }catch(e){}
+}
+function v4ShortsDiagText(){
+  try{
+    const d = JSON.parse(localStorage.getItem('pt_shorts_diag') || 'null');
+    if(!d || !d.id) return '';
+    const t = d.trail || {}; const parts = [];
+    ['newpipe', 'page', 'server'].forEach(function(k){ if(t[k]) parts.push(k + '=' + t[k]); });
+    if(!parts.length) return '';
+    return parts.join(' · ') + ' · id ' + d.id;
+  }catch(e){ return ''; }
+}
+function v4ShortsDiagServer(vid){
+  try{
+    if(!vid || !window.fetch) return;
+    const ac = ('AbortController' in window) ? new AbortController() : null;
+    fetch('/api/stream/' + vid, {headers: {Range: 'bytes=0-0'}, signal: ac ? ac.signal : undefined}).then(function(r){
+      const st = r.status; if(ac) ac.abort();
+      v4ShortsDiag(vid, 'server', 'HTTP ' + st);
+    }).catch(function(){ v4ShortsDiag(vid, 'server', 'jawab nahi aya'); });
+  }catch(e){}
+}
 function v4ShortStreamGet(vid){
   return v4PhoneStreamGet(vid).then(function(url){
     if(url) return url;
+    /* Update 180: diag — NewPipe wala rasta fail (bridge
+       JS ko sirf url/null deta hai, wajah ka text nahi,
+       is liye stage ka nishan hi likhte hain). */
+    if(window.PlayTubeApp && PlayTubeApp.phoneStream) v4ShortsDiag(vid, 'newpipe', 'stream nahi mili');
     if(!(window.PlayTubeApp && PlayTubeApp.pageStream)) return null;
     if(v4PagePromise[vid]) return v4PagePromise[vid];
     if(v4PageDone[vid]) return null;
     const p = v4PageStreamGet(vid).then(function(purl){
       delete v4PagePromise[vid]; v4PageDone[vid] = 1;
       if(purl){ v4StreamCache[vid] = purl; delete v4StreamFail[vid]; window._v4StreamWarm = 1; }
+      else v4ShortsDiag(vid, 'page', window._v4PageErr || 'jawab nahi aya');
       return purl;
     });
     v4PagePromise[vid] = p;
@@ -6959,6 +7285,7 @@ function v4RenderYtAccount(){
     '<div style="background:#123a34;border:1px solid #1f8a70;color:#4ade80;font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 12px;margin-top:8px">✓ Link hai</div></div>' +
     '<p class="v4-muted" style="text-align:center;margin:2px 0 4px">Aap ke YouTube home ki videos aur shorts ab Playza ke <b>Home</b>, <b>YouTube</b> aur <b>Shorts</b> mein sync ho kar ati hain — har khulne par taza. Bahir wala YouTube yahan nahi khulta.</p>' +
     (window._v4SyncErr ? '<p style="text-align:center;color:#f59e0b;font-size:12.5px;margin:4px 0">⚠ Sync ki aakhri koshish na-kamyab rahi (wajah: ' + (({no_cookies:'account ki login nahi mili — Sign out karke dobara link karein', no_data:'YouTube ne home wala page nahi diya', no_videos:'page mila lekin us mein videos nahi milen', exception:'page uthane mein kharabi ayi'})[window._v4SyncErr] || window._v4SyncErr) + ')<br>Home kholne par dobara koshish hogi.</p>' : '<p style="text-align:center;color:#4ade80;font-size:12.5px;margin:4px 0">✓ Sync tayyar hai — Home kholein, aap ki videos wahan hongi.</p>') +
+    '<p style="text-align:center;color:#8fa8c8;font-size:12px;margin:4px 0">' + (v4ShortsDiagText() ? 'Shorts aakhri error: ' + v4Esc(v4ShortsDiagText()) : 'Shorts: koi error nahi aya') + '</p>' +
     '<div style="margin-top:12px">' +
     '<div class="v4-row" data-url="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fwww.youtube.com%2F" onclick="v4YtOpenEl(this)"><span>🔄</span><div class="grow">Switch Account</div><span>›</span></div>' +
     '<div class="v4-row" onclick="v4YtSignOut()"><span>🚪</span><div class="grow" style="color:#ff8fa8">Sign out</div></div>' +
@@ -7238,11 +7565,79 @@ async function v4SocialDownload(fmt){
 /* ---------- tools / settings ---------- */
 function v4DlPathLabel(){ const el = v4$('v4-set-dlpath'); if(el && window.PlayTubeApp && window.PlayTubeApp.getDownloadFolderLabel) el.textContent = window.PlayTubeApp.getDownloadFolderLabel(); }
 function v4PickFolder(){ if(window.PlayTubeApp && window.PlayTubeApp.pickFolder){ window.PlayTubeApp.pickFolder(); setTimeout(v4DlPathLabel, 1000); setTimeout(v4DlPathLabel, 2500); } }
+/* ---------- Info pages (Update 180): About / Contact / Developer /
+   Privacy / Terms ab app ke ANDAR view mein khulti hain (ONE-PAGE
+   rule) — purani standalone kaali pages par navigation khatam.
+   Content wahi hai jo server pages par hai; JazzCash/EasyPaisa lines
+   settings (site-config payment_accounts) se aati hain, account na
+   ho to 'No account added yet'. Direct external hit ke liye server
+   routes ab Playza-theme styled shell serve karte hain. ---------- */
+let v4InfoKey = 'about';
+function v4OpenInfo(key){ v4InfoKey = key || 'about'; v4Show('info'); }
+function v4InfoPayText(label, m, emoji){
+  const pa = (v4State.config && v4State.config.payment_accounts) || {};
+  const a = pa[m] || {};
+  const num = String(a.account_number || '').trim();
+  const val = num ? v4Esc(num) + (a.account_title ? ' (' + v4Esc(a.account_title) + ')' : '') : 'No account added yet';
+  return (emoji ? '📱 ' : '') + label + ': ' + val;
+}
+function v4InfoCard(head, paras){
+  let h = '<div class="v4-vcard" style="padding:16px;margin-bottom:12px">';
+  if(head) h += '<div class="v4-sect" style="margin-top:0">' + head + '</div>';
+  (paras || []).forEach(function(p){ h += '<p class="v4-muted" style="margin:6px 0">' + p + '</p>'; });
+  return h + '</div>';
+}
+function v4RenderInfo(){
+  const t = v4$('v4-info-title'), b = v4$('v4-info-body');
+  if(!t || !b) return;
+  const k = v4InfoKey;
+  let title = '', h = '';
+  if(k === 'privacy'){
+    title = 'Privacy Policy';
+    h += v4InfoCard('', ['Last updated: 2024']);
+    h += v4InfoCard('1. Information We Collect', ['When you register on Playza, we collect your username and email address. We do not collect any payment information directly.']);
+    h += v4InfoCard('2. How We Use Your Information', ['Your information is used to manage your account, provide download services, and process premium subscriptions.']);
+    h += v4InfoCard('3. Cookies', ['We use cookies for session management to keep you logged in.']);
+    h += v4InfoCard('4. Third-Party Services', ['We may use Google AdSense for advertisements. Google may use cookies to serve personalized ads.']);
+    h += v4InfoCard('5. Data Security', ['Your passwords are encrypted using SHA-256 hashing. We do not store plain text passwords.']);
+    h += v4InfoCard('6. Contact Us', ['Email: chuzajani1@gmail.com']);
+  } else if(k === 'terms'){
+    title = 'Terms of Service';
+    h += v4InfoCard('', ['Last updated: 2026']);
+    h += v4InfoCard('1. Acceptance of Terms', ['By accessing and using Playza, you agree to be bound by these Terms of Service.']);
+    h += v4InfoCard('2. Description of Service', ['Playza is a video downloading tool that allows users to download videos from various platforms for personal use only.']);
+    h += v4InfoCard('3. User Accounts', ['You are responsible for maintaining the confidentiality of your account credentials.']);
+    h += v4InfoCard('4. Premium Subscriptions', ['Premium plans provide additional features. Payments are processed via JazzCash and EasyPaisa. All sales are final.']);
+    h += v4InfoCard('5. Acceptable Use', ['You agree not to use Playza for any illegal or unauthorized purpose.']);
+    h += v4InfoCard('6. Intellectual Property', ['All downloaded content belongs to their respective owners. Playza does not claim ownership.']);
+    h += v4InfoCard('7. Refund Policy', ['Due to the digital nature of our service, we do not offer refunds for premium subscriptions.']);
+    h += v4InfoCard('8. Contact', ['Email: chuzajani1@gmail.com']);
+  } else if(k === 'developer'){
+    title = '👨‍💻 Developer Info';
+    h += '<div class="v4-vcard" style="padding:16px;margin-bottom:12px;text-align:center"><div style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#8b6dff,#14b8a6);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:2.4rem">👨‍💻</div><div class="v4-sect" style="margin-top:12px">Chuza</div><p class="v4-muted" style="margin:6px 0">Full Stack Developer & Creator of Playza</p><p class="v4-muted" style="margin:6px 0">📍 Pakistan</p><p class="v4-muted" style="margin:6px 0">📧 chuzajani1@gmail.com</p></div>';
+    h += v4InfoCard('🛠️ Skills', ['✅ Python (Flask)', '✅ Web Development', '✅ Video Downloading Systems', '✅ Payment Integration', '✅ API Development']);
+    h += v4InfoCard('📱 Contact', [v4InfoPayText('JazzCash', 'jazzcash', true), v4InfoPayText('EasyPaisa', 'easypaisa', true)]);
+    h += '<p class="v4-muted" style="text-align:center">Coded by Chuza © 2026</p>';
+  } else if(k === 'contact'){
+    title = '📞 Contact Us';
+    h += v4InfoCard('', ['📧 Email: chuzajani1@gmail.com', v4InfoPayText('JazzCash', 'jazzcash', true), v4InfoPayText('EasyPaisa', 'easypaisa', true)]);
+  } else {
+    v4InfoKey = 'about';
+    title = 'About Playza';
+    h += v4InfoCard('🎬 What is Playza?', ['Playza is a free video downloader that allows users to download videos from YouTube and other social media platforms. We provide high-quality MP3 and MP4 downloads for personal use.']);
+    h += v4InfoCard('⚡ Our Features', ['✅ YouTube Video Download (MP3/MP4)', '✅ Social Media Downloader', '✅ Playlist Download (Premium)', '✅ Batch Download (Premium)', '✅ HD Quality Downloads', '✅ Thumbnail Download', '✅ Subtitle Download']);
+    h += v4InfoCard('💎 Premium Plans', ['Weekly: Rs. 200', 'Monthly: Rs. 500', 'Yearly: Rs. 3000']);
+    h += v4InfoCard('📞 Contact Us', ['Email: chuzajani1@gmail.com', v4InfoPayText('JazzCash', 'jazzcash', false), v4InfoPayText('EasyPaisa', 'easypaisa', false)]);
+  }
+  t.textContent = title;
+  b.innerHTML = h;
+}
 function v4ShareApp(){
-  const url = window.location.origin + '/';
-  if(navigator.share){ navigator.share({title:'Playza', text:'Playza — All in One Downloader', url:url}).catch(function(){}); }
-  else if(navigator.clipboard){ navigator.clipboard.writeText(url); v4Toast('App ka link copy ho gaya'); }
-  else v4Toast(url);
+  /* Update 180 (Part G): asal share chooser — Update 174 wala
+     v4ShareText rasta (APK: native chooser bridge shareText,
+     browser: navigator.share, warna clipboard + 'Link copy ho
+     gaya' toast). Text: app naam + site URL + APK link. */
+  v4ShareText('Playza — All in One Video Downloader\\nhttps://playza.up.railway.app/\\nAPK download: https://playza.up.railway.app/playza.apk');
 }
 function v4SwitchUI(id, on){ const el = v4$(id); if(el) el.classList.toggle('on', !!on); }
 function v4FillSettings(){
@@ -8634,6 +9029,130 @@ def _interleave(lists, limit=30, cap_window=20, cap_share=0.5,
     return out
 
 
+def _feed_topic(it):
+    """Update 180 (H1): topic classifier — JS v4TopicOf ka
+    mirror (title + channel text se cluster)."""
+    sn = it.get('snippet') or {}
+    t = ((sn.get('title') or it.get('title') or '') + ' ' +
+         (sn.get('channelTitle') or it.get('channel') or '')).lower()
+
+    def has(*ws):
+        return any(w in t for w in ws)
+
+    if has('bayan', 'naat', 'molana', 'maulana', 'mufti', 'peer',
+           'dr israr', 'tariq jameel', 'ajmal raza', 'quran',
+           'tafseer', 'tafsir', 'khutba', 'khutbah', 'islamic',
+           'deen', 'surah', 'hadith', 'tilawat', 'hamd',
+           'manqabat', 'dua', 'wazifa', 'seerat', 'ramadan',
+           'ramzan'):
+        return 'islamic'
+    if has('motu', 'patlu', 'cartoon', 'kids', 'shiva', 'rudra',
+           'bheem', 'doraemon', 'shinchan', 'ben 10', 'oggy',
+           'rhymes', 'nursery', 'peppa', 'cocomelon'):
+        return 'kids'
+    if has('episode', 'drama') or re.search(r'\bep\.?\s*\d+', t):
+        return 'drama'
+    if has('cricket', 'kabaddi', 'match', 'highlights', 'psl',
+           'world cup', 'football', 'wwe', 'hockey'):
+        return 'sports'
+    if has('news', 'breaking', 'bulletin', 'headlines'):
+        return 'news'
+    if has('song', 'ost', 'official video', 'lyrics', 'audio',
+           'album', 'remix'):
+        return 'music'
+    return 'other'
+
+
+def _topic_spread(items):
+    """Update 180 (H1): greedy + window-safe insertion —
+    har 6-item window mein ek topic (other ke siwa) zyada
+    se zyada 2. Koi item drop NAHI hoti; jagah na mile to
+    aakhir mein backfill (totals waisa hi)."""
+    if not items or len(items) < 3:
+        return items
+    out, hold, win = [], [], []
+    for it in items:
+        tp = _feed_topic(it)
+        clash = False
+        if tp != 'other':
+            c = sum(1 for x in win[-5:] if x == tp)
+            if c >= 2:
+                clash = True
+        if clash:
+            hold.append(it)
+        else:
+            out.append(it)
+            win.append(tp)
+    if not hold:
+        return out
+    if not out:
+        return hold
+    res = list(out)
+    res_tp = [_feed_topic(x) for x in res]
+
+    def fits(p, tp):
+        if tp == 'other':
+            return True
+        for s in range(max(0, p - 5), p + 1):
+            c = 0
+            for x in range(s, s + 6):
+                if x == p:
+                    c += 1
+                else:
+                    rx = x if x < p else x - 1
+                    if 0 <= rx < len(res_tp) and res_tp[rx] == tp:
+                        c += 1
+            if c > 2:
+                return False
+        return True
+
+    # Jagah peeche se dhoondo — ghana hissa aakhir mein
+    # rehta hai, sar (jo user ko dikhta hai) saaf rehta hai.
+    for it in hold:
+        tp = _feed_topic(it)
+        placed = False
+        p = len(res)
+        while p >= 0 and not placed:
+            if fits(p, tp):
+                res.insert(p, it)
+                res_tp.insert(p, tp)
+                placed = True
+            p -= 1
+        if not placed:
+            res.append(it)
+            res_tp.append(tp)
+    # Repair: pehli ghani window ke topic ka aakhri item
+    # aage wale kisi ghair-topic item se SWAP — kharabi
+    # hamesha peeche ki taraf sarkti hai aur sar (jo user
+    # ko dikhta hai) saaf ho jata hai. Aage ghair-topic
+    # item hi na bache to list asal mein hi ghani hai —
+    # wahan ruk jao (backfill falsafa).
+    for _ in range(500):
+        bad_s = -1
+        bad_tp = None
+        for s in range(len(res)):
+            w = res_tp[s:s + 6]
+            for tp2 in set(w):
+                if tp2 != 'other' and w.count(tp2) > 2:
+                    bad_s, bad_tp = s, tp2
+                    break
+            if bad_s >= 0:
+                break
+        if bad_s < 0:
+            break
+        idx = bad_s + 5
+        while res_tp[idx] != bad_tp:
+            idx -= 1
+        j = bad_s + 6
+        while j < len(res) and res_tp[j] == bad_tp:
+            j += 1
+        if j >= len(res):
+            break
+        res[idx], res[j] = res[j], res[idx]
+        res_tp[idx], res_tp[j] = res_tp[j], res_tp[idx]
+    return res
+
+
 @app.route('/api/feed')
 def api_feed():
     q = (request.args.get('q', 'trending') or 'trending').strip()
@@ -8797,7 +9316,12 @@ def api_feed():
     if ftype == 'shorts':
         # Sirf ASAL shorts (duration <= 65s) — lambi "shorts" naam wali
         # compilations nahi. Kai seeds mila kar dhoondte hain.
-        tries = 6 if shorts_pool_mode else 4
+        # Update 180: pool mode mein zyada seeds — merged
+        # unique pool bara (neeche break ki hadd 120), taake
+        # har session ko wasee ikhtiyar mile; pehle sirf
+        # offset ghumta tha aur wahi ~40 items wahi tay
+        # tartib mein har session mein ajate thay.
+        tries = 12 if shorts_pool_mode else 6
         _sqs = []
         for k in range(tries):
             s_k = pool[(eff + k) % len(pool)]
@@ -8841,8 +9365,30 @@ def api_feed():
                                         _shorts_feed_items):
                 _buckets.append(_prep177(_lst))
             real_so_far = sum(len(_b) for _b in _buckets)
-            if real_so_far >= 24:
+            if real_so_far >= 120:
                 break
+        # Update 180: SESSION-SEEDED SHUFFLE — har bucket ke
+        # andar items md5(sess + videoId) se sort, aur
+        # bucketon ki tartib bhi session se ghumti hai.
+        # _interleave ke topic caps (cap_share / chan_cap)
+        # bilkul waisay rehte hain (wo source/channel par
+        # lagte hain, andar ki tartib par nahi) — lekin do
+        # mukhtalif sessions ko ab mukhtalif tartib milti
+        # hai. Pehle pool ek tay tartib mein sirf offset se
+        # ghumta tha (live parakh: do sessions, overlap
+        # items, HU-BAHU wahi tartib).
+        _skey180 = (sess or '') + '|'
+
+        def _h180(_it):
+            _v = (_it.get('id') or {}).get('videoId') or ''
+            return hashlib.md5(
+                (_skey180 + _v).encode('utf-8')).hexdigest()
+
+        _buckets = [sorted(_b, key=_h180) for _b in _buckets if _b]
+        if len(_buckets) > 1:
+            _rot180 = offset % len(_buckets)
+            if _rot180:
+                _buckets = _buckets[_rot180:] + _buckets[:_rot180]
         items = _interleave(_buckets, limit=40, cap_window=24,
                             cap_share=0.34, chan_cap=3)
         return _R(items, page < total_pages - 1, False)
@@ -8991,6 +9537,22 @@ def api_feed():
     # Update 64: MIXED feed — har page 3 alag seeds se round-robin mila
     # kar banta hai, taake ek hi topic ki videos na bharein. Ek channel
     # ki zyada se zyada 4 videos per page, duplicate bilkul nahi.
+    # Update 180 (H2): SESSION POOL CACHE — page >= 1
+    # pehle pichli page ki merged list ke bache hue hisse
+    # (stash) se serve: 0 nayi extraction, lehar mein slow
+    # page hang nahi hota. Stash khatam/kami ho tab hi
+    # neeche wali fresh extraction chalti hai.
+    _sess180h = (request.args.get('r', '') or '')
+    _pkey180 = (_sess180h, ftype,
+                (request.args.get('sub', '') or ''), ql)
+    _tail180 = []
+    if _sess180h:
+        _st180 = _FEED_POOL_CACHE.get(_pkey180)
+        if _st180 and time.time() - _st180[0] < 600:
+            _tail180 = _st180[1]
+    if page >= 1 and len(_tail180) >= 8:
+        _FEED_POOL_CACHE[_pkey180] = (time.time(), [])
+        return _R(_topic_spread(_tail180[:30]), True)
     _base = eff % len(pool)
     _step = max(1, len(pool) // 3)
     _seeds = []
@@ -9010,7 +9572,30 @@ def api_feed():
     # hissa 50% se zyada nahi (ek topic sar par na
     # bhare); ek channel ki zyada se zyada 4 wali
     # purani hadd bhi waisi hi (chan_cap=4).
-    items = _interleave(_buckets, limit=30, chan_cap=4)
+    # Update 180 (H2): poori merged list (interleave,
+    # hadd bari) pehle topic-spread hoti hai, phir pehle
+    # 30 serve aur baki stash mein (page >= 1 ka khana —
+    # upar wala stash-serve hisaab). Spread poori list
+    # par is liye ke 30-ki slice akeli ghani ho sakti hai.
+    _full180 = _interleave(_buckets, limit=1000, chan_cap=4)
+    if _tail180:
+        _tids180 = set(((_x.get('id') or {}).get('videoId') or '')
+                       for _x in _tail180)
+        _full180 = _tail180 + [
+            _x for _x in _full180
+            if (((_x.get('id') or {}).get('videoId') or '')
+                not in _tids180)]
+    _spread180 = _topic_spread(_full180)
+    items = _spread180[:30]
+    if _sess180h:
+        if len(_FEED_POOL_CACHE) > 200:
+            _FEED_POOL_CACHE.clear()
+        _FEED_POOL_CACHE[_pkey180] = (time.time(), _spread180[30:])
+        if len(_spread180) > 30:
+            has_more = True
+    # Update 180 (H1): server par bhi topic-spread (JS
+    # v4Diverse har painted list par lagta hi hai — ye
+    # asal Home wale raste ki pehli hifazat hai).
     return _R(items, has_more)
 
 
@@ -9563,254 +10148,157 @@ def logout():
     # ============ LEGAL PAGES ============
 
 
+def _info_pay_lines():
+    """Update 180: Contact/About/Developer ki JazzCash/EasyPaisa lines
+    settings se (PAKISTAN_PAYMENTS = admin ke saved accounts). Account
+    ho to 'number (title)', warna purana 'No account added yet'."""
+    out = {}
+    for m in ('jazzcash', 'easypaisa'):
+        acc = PAKISTAN_PAYMENTS.get(m) or {}
+        num = str(acc.get('account_number', '')).strip()
+        if num:
+            title = str(acc.get('account_title', '')).strip()
+            out[m] = num + ((' (' + title + ')') if title else '')
+        else:
+            out[m] = 'No account added yet'
+    return out
+
+
+def _info_page(title, body_html):
+    """Update 180: standalone info pages ka Playza-theme shell — direct
+    external hit par bhi app jaisa style (purana kaala/laal page khatam).
+    Rang app ke CSS vars se liye gaye hain (#12101f/#1a1730/#2c2852)."""
+    return ('<!DOCTYPE html><html><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>' + title + ' - Playza</title><style>'
+        '*{box-sizing:border-box}'
+        'body{background:#12101f;color:#eceaf6;margin:0;font-family:\'Segoe UI\',Arial,sans-serif;line-height:1.75}'
+        '.bar{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#1a1730;border-bottom:1px solid #2c2852;position:sticky;top:0}'
+        '.logo{font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent}'
+        '.back{margin-left:auto;color:#12101f;background:linear-gradient(90deg,#8b6dff,#14b8a6);padding:7px 14px;border-radius:999px;text-decoration:none;font-weight:700;font-size:14px}'
+        '.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}'
+        'h1{font-size:24px;margin:10px 2px 14px}'
+        'h2{font-size:17px;margin:0 0 8px;color:#c9cffc}'
+        'p{color:#a49ec4;margin:6px 0}'
+        '.card{background:#1a1730;border:1px solid #2c2852;border-radius:14px;padding:16px;margin:12px 0}'
+        'a{color:#14b8a6}'
+        '.foot{text-align:center;color:#6d7194;font-size:13px;margin-top:22px}'
+        '.foot a{color:#a49ec4;margin:0 8px;text-decoration:none}'
+        '.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#8b6dff,#14b8a6);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:2.4rem}'
+        '.center{text-align:center}'
+        '.social-links{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}'
+        '.social-btn{padding:9px 18px;border-radius:999px;text-decoration:none;color:#fff;font-weight:600}'
+        '</style></head><body>'
+        '<div class="bar"><span class="logo">&#9654; Playza</span><a class="back" href="/">&#8592; Back to Playza</a></div>'
+        '<div class="wrap">' + body_html +
+        '<div class="foot"><a href="/about">About</a>|<a href="/contact">Contact</a>|<a href="/developer">Developer</a>|<a href="/privacy-policy">Privacy Policy</a>|<a href="/terms-of-service">Terms</a>'
+        '<p>&copy; 2026 Playza - All Rights Reserved</p></div>'
+        '</div></body></html>')
+
+
 @app.route('/privacy-policy')
 def privacy_policy():
-    return '''
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>Privacy Policy - Playza</title>
-        <style>
-            body { background: #0f0f0f; color: #fff; padding: 50px; font-family: Arial; line-height: 1.8; }
-            h1 { color: #ff0000; }
-            h2 { color: #ff0000; margin-top: 30px; }
-            p { color: #aaa; }
-            a { color: #ff0000; }
-            .container { max-width: 800px; margin: 0 auto; }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <h1>Privacy Policy</h1>
-            <p>Last updated: 2024</p>
-
-            <h2>1. Information We Collect</h2>
-            <p>When you register on Playza, we collect your username and email address. We do not collect any payment information directly.</p>
-
-            <h2>2. How We Use Your Information</h2>
-            <p>Your information is used to manage your account, provide download services, and process premium subscriptions.</p>
-
-            <h2>3. Cookies</h2>
-            <p>We use cookies for session management to keep you logged in.</p>
-
-            <h2>4. Third-Party Services</h2>
-            <p>We may use Google AdSense for advertisements. Google may use cookies to serve personalized ads.</p>
-
-            <h2>5. Data Security</h2>
-            <p>Your passwords are encrypted using SHA-256 hashing. We do not store plain text passwords.</p>
-
-            <h2>6. Contact Us</h2>
-            <p>Email: chuzajani1@gmail.com</p>
-
-            <p><a href="/">← Back to Playza</a></p>
-        </div>
-    </body>
-    </html>
-    '''
+    body = ('<h1>Privacy Policy</h1>'
+        '<div class="card"><p>Last updated: 2024</p></div>'
+        '<div class="card"><h2>1. Information We Collect</h2>'
+        '<p>When you register on Playza, we collect your username and email address. We do not collect any payment information directly.</p></div>'
+        '<div class="card"><h2>2. How We Use Your Information</h2>'
+        '<p>Your information is used to manage your account, provide download services, and process premium subscriptions.</p></div>'
+        '<div class="card"><h2>3. Cookies</h2>'
+        '<p>We use cookies for session management to keep you logged in.</p></div>'
+        '<div class="card"><h2>4. Third-Party Services</h2>'
+        '<p>We may use Google AdSense for advertisements. Google may use cookies to serve personalized ads.</p></div>'
+        '<div class="card"><h2>5. Data Security</h2>'
+        '<p>Your passwords are encrypted using SHA-256 hashing. We do not store plain text passwords.</p></div>'
+        '<div class="card"><h2>6. Contact Us</h2>'
+        '<p>Email: chuzajani1@gmail.com</p></div>')
+    return _info_page('Privacy Policy', body)
 
 
 @app.route('/terms-of-service')
 def terms_of_service():
-    return '''
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>Terms of Service - Playza</title>
-        <style>
-            body { background: #0f0f0f; color: #fff; padding: 50px; font-family: Arial; line-height: 1.8; }
-            h1 { color: #ff0000; }
-            h2 { color: #ff0000; margin-top: 30px; }
-            p { color: #aaa; }
-            a { color: #ff0000; }
-            .container { max-width: 800px; margin: 0 auto; }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <h1>Terms of Service</h1>
-            <p>Last updated: 2026</p>
-
-            <h2>1. Acceptance of Terms</h2>
-            <p>By accessing and using Playza, you agree to be bound by these Terms of Service.</p>
-
-            <h2>2. Description of Service</h2>
-            <p>Playza is a video downloading tool that allows users to download videos from various platforms for personal use only.</p>
-
-            <h2>3. User Accounts</h2>
-            <p>You are responsible for maintaining the confidentiality of your account credentials.</p>
-
-            <h2>4. Premium Subscriptions</h2>
-            <p>Premium plans provide additional features. Payments are processed via JazzCash and EasyPaisa. All sales are final.</p>
-
-            <h2>5. Acceptable Use</h2>
-            <p>You agree not to use Playza for any illegal or unauthorized purpose.</p>
-
-            <h2>6. Intellectual Property</h2>
-            <p>All downloaded content belongs to their respective owners. Playza does not claim ownership.</p>
-
-            <h2>7. Refund Policy</h2>
-            <p>Due to the digital nature of our service, we do not offer refunds for premium subscriptions.</p>
-
-            <h2>8. Contact</h2>
-            <p>Email: chuzajani1@gmail.com</p>
-
-            <p><a href="/">← Back to Playza</a></p>
-        </div>
-    </body>
-    </html>
-    '''
+    body = ('<h1>Terms of Service</h1>'
+        '<div class="card"><p>Last updated: 2026</p></div>'
+        '<div class="card"><h2>1. Acceptance of Terms</h2>'
+        '<p>By accessing and using Playza, you agree to be bound by these Terms of Service.</p></div>'
+        '<div class="card"><h2>2. Description of Service</h2>'
+        '<p>Playza is a video downloading tool that allows users to download videos from various platforms for personal use only.</p></div>'
+        '<div class="card"><h2>3. User Accounts</h2>'
+        '<p>You are responsible for maintaining the confidentiality of your account credentials.</p></div>'
+        '<div class="card"><h2>4. Premium Subscriptions</h2>'
+        '<p>Premium plans provide additional features. Payments are processed via JazzCash and EasyPaisa. All sales are final.</p></div>'
+        '<div class="card"><h2>5. Acceptable Use</h2>'
+        '<p>You agree not to use Playza for any illegal or unauthorized purpose.</p></div>'
+        '<div class="card"><h2>6. Intellectual Property</h2>'
+        '<p>All downloaded content belongs to their respective owners. Playza does not claim ownership.</p></div>'
+        '<div class="card"><h2>7. Refund Policy</h2>'
+        '<p>Due to the digital nature of our service, we do not offer refunds for premium subscriptions.</p></div>'
+        '<div class="card"><h2>8. Contact</h2>'
+        '<p>Email: chuzajani1@gmail.com</p></div>')
+    return _info_page('Terms of Service', body)
 
 
 @app.route('/about')
 def about():
-    return '''
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>About - Playza</title>
-        <style>
-            body { background: #0f0f0f; color: #fff; padding: 50px; font-family: Arial; line-height: 1.8; }
-            h1 { color: #ff0000; }
-            h2 { color: #ff0000; margin-top: 30px; }
-            p { color: #aaa; }
-            a { color: #ff0000; }
-            .box { background: #1a1a1a; padding: 20px; border-radius: 10px; margin: 20px 0; }
-        </style>
-    </head>
-    <body>
-        <h1>About Playza</h1>
-
-        <div class="box">
-            <h2>🎬 What is Playza?</h2>
-            <p>Playza is a free video downloader that allows users to download videos from YouTube and other social media platforms. We provide high-quality MP3 and MP4 downloads for personal use.</p>
-        </div>
-
-        <div class="box">
-            <h2>⚡ Our Features</h2>
-            <p>✅ YouTube Video Download (MP3/MP4)</p>
-            <p>✅ Social Media Downloader</p>
-            <p>✅ Playlist Download (Premium)</p>
-            <p>✅ Batch Download (Premium)</p>
-            <p>✅ HD Quality Downloads</p>
-            <p>✅ Thumbnail Download</p>
-            <p>✅ Subtitle Download</p>
-        </div>
-
-        <div class="box">
-            <h2>💎 Premium Plans</h2>
-            <p>Weekly: Rs. 200</p>
-            <p>Monthly: Rs. 500</p>
-            <p>Yearly: Rs. 3000</p>
-        </div>
-
-        <div class="box">
-            <h2>📞 Contact Us</h2>
-            <p>Email: chuzajani1@gmail.com</p>
-            <p>JazzCash: No account added yet</p>
-            <p>EasyPaisa: No account added yet</p>
-        </div>
-
-        <p><a href="/">← Back to Playza</a></p>
-    </body>
-    </html>
-    '''
+    pay = _info_pay_lines()
+    body = ('<h1>About Playza</h1>'
+        '<div class="card"><h2>&#127916; What is Playza?</h2>'
+        '<p>Playza is a free video downloader that allows users to download videos from YouTube and other social media platforms. We provide high-quality MP3 and MP4 downloads for personal use.</p></div>'
+        '<div class="card"><h2>&#9889; Our Features</h2>'
+        '<p>&#9989; YouTube Video Download (MP3/MP4)</p>'
+        '<p>&#9989; Social Media Downloader</p>'
+        '<p>&#9989; Playlist Download (Premium)</p>'
+        '<p>&#9989; Batch Download (Premium)</p>'
+        '<p>&#9989; HD Quality Downloads</p>'
+        '<p>&#9989; Thumbnail Download</p>'
+        '<p>&#9989; Subtitle Download</p></div>'
+        '<div class="card"><h2>&#128142; Premium Plans</h2>'
+        '<p>Weekly: Rs. 200</p>'
+        '<p>Monthly: Rs. 500</p>'
+        '<p>Yearly: Rs. 3000</p></div>'
+        '<div class="card"><h2>&#128222; Contact Us</h2>'
+        '<p>Email: chuzajani1@gmail.com</p>'
+        '<p>JazzCash: ' + pay['jazzcash'] + '</p>'
+        '<p>EasyPaisa: ' + pay['easypaisa'] + '</p></div>')
+    return _info_page('About', body)
 
 
 @app.route('/developer')
 def developer():
-    return '''
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>Developer - Playza</title>
-        <style>
-            body { background: #0f0f0f; color: #fff; padding: 50px; font-family: Arial; line-height: 1.8; text-align: center; }
-            h1 { color: #ff0000; }
-            h2 { color: #ff0000; margin-top: 30px; }
-            p { color: #aaa; }
-            a { color: #ff0000; }
-            .box { background: #1a1a1a; padding: 30px; border-radius: 15px; margin: 20px auto; max-width: 500px; }
-            .avatar { width: 100px; height: 100px; border-radius: 50%; background: #ff0000; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
-            .social-links { display: flex; gap: 15px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
-            .social-btn { padding: 10px 20px; border-radius: 25px; text-decoration: none; color: #fff; }
-        </style>
-    </head>
-    <body>
-        <h1>👨‍💻 Developer Info</h1>
-
-        <div class="box">
-            <div class="avatar">👨‍💻</div>
-            <h2 style="margin-top:20px;">Chuza</h2>
-            <p>Full Stack Developer & Creator of Playza</p>
-            <p>📍 Pakistan</p>
-            <p>📧 chuzajani1@gmail.com</p>
-        </div>
-
-        <div class="box">
-            <h2>🛠️ Skills</h2>
-            <p>✅ Python (Flask)</p>
-            <p>✅ Web Development</p>
-            <p>✅ Video Downloading Systems</p>
-            <p>✅ Payment Integration</p>
-            <p>✅ API Development</p>
-        </div>
-
-        <div class="box">
-            <h2>📱 Contact</h2>
-            <p>📱 JazzCash: No account added yet</p>
-            <p>📱 EasyPaisa: No account added yet</p>
-        </div>
-
-        <div class="social-links">
-            <a href="#" target="_blank" class="social-btn" style="background:#25d366;">WhatsApp</a>
-            <a href="mailto:chuzajani1@gmail.com" class="social-btn" style="background:#ff0000;">Email</a>
-        </div>
-
-        <p style="margin-top:30px; color:#666;">Coded by Chuza © 2026</p>
-        <p><a href="/">← Back to Playza</a></p>
-            <!-- Quick Links -->
-    <div style="text-align:center; padding:20px;">
-        <a href="/about" style="color:#aaa; margin:0 10px; text-decoration:none;" data-i18n="about">About</a>
-        <span style="color:#666;">|</span>
-        <a href="/contact" style="color:#aaa; margin:0 10px; text-decoration:none;" data-i18n="contact">Contact</a>
-        <span style="color:#666;">|</span>
-        <a href="/developer" style="color:#aaa; margin:0 10px; text-decoration:none;">Developer</a>
-        <span style="color:#666;">|</span>
-        <a href="/privacy-policy" style="color:#aaa; margin:0 10px; text-decoration:none;" data-i18n="privacy">Privacy Policy</a>
-        <span style="color:#666;">|</span>
-        <a href="/terms-of-service" style="color:#aaa; margin:0 10px; text-decoration:none;">Terms</a>
-    </div>
-</body>
-    </body>
-    </html>
-    '''
+    pay = _info_pay_lines()
+    body = ('<h1>&#128104;&#8205;&#128187; Developer Info</h1>'
+        '<div class="card center"><div class="avatar">&#128104;&#8205;&#128187;</div>'
+        '<h2 style="margin-top:14px">Chuza</h2>'
+        '<p>Full Stack Developer &amp; Creator of Playza</p>'
+        '<p>&#128205; Pakistan</p>'
+        '<p>&#128231; chuzajani1@gmail.com</p></div>'
+        '<div class="card"><h2>&#128736;&#65039; Skills</h2>'
+        '<p>&#9989; Python (Flask)</p>'
+        '<p>&#9989; Web Development</p>'
+        '<p>&#9989; Video Downloading Systems</p>'
+        '<p>&#9989; Payment Integration</p>'
+        '<p>&#9989; API Development</p></div>'
+        '<div class="card"><h2>&#128241; Contact</h2>'
+        '<p>&#128241; JazzCash: ' + pay['jazzcash'] + '</p>'
+        '<p>&#128241; EasyPaisa: ' + pay['easypaisa'] + '</p></div>'
+        '<div class="social-links">'
+        '<a href="#" class="social-btn" style="background:#25d366">WhatsApp</a>'
+        '<a href="mailto:chuzajani1@gmail.com" class="social-btn" style="background:#7c5cff">Email</a>'
+        '</div>'
+        '<p class="center" style="color:#6d7194;margin-top:22px">Coded by Chuza &copy; 2026</p>')
+    return _info_page('Developer', body)
 
 
 @app.route('/contact')
 def contact():
-    return '''
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>Contact - Playza</title>
-        <style>
-            body { background: #0f0f0f; color: #fff; padding: 50px; font-family: Arial; }
-            h1 { color: #ff0000; }
-            a { color: #ff0000; }
-            .box { background: #1a1a1a; padding: 20px; border-radius: 10px; margin: 20px 0; }
-        </style>
-    </head>
-    <body>
-        <h1>📞 Contact Us</h1>
-        <div class="box">
-            <p>📧 Email: chuzajani1@gmail.com</p>
-            <p>📱 JazzCash: No account added yet</p>
-            <p>📱 EasyPaisa: No account added yet</p>
-        </div>
-        <p><a href="/">← Back to Playza</a></p>
-    </body>
-    </html>
-    '''
+    pay = _info_pay_lines()
+    body = ('<h1>&#128222; Contact Us</h1>'
+        '<div class="card">'
+        '<p>&#128231; Email: chuzajani1@gmail.com</p>'
+        '<p>&#128241; JazzCash: ' + pay['jazzcash'] + '</p>'
+        '<p>&#128241; EasyPaisa: ' + pay['easypaisa'] + '</p></div>')
+    return _info_page('Contact', body)
+
 
 @app.route('/channel/<channel_id>')
 def channel_page(channel_id):
