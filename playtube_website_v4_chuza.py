@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 98  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 99  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1866,7 +1866,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">98</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">99</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -6653,6 +6653,14 @@ function v4AiRestore(){
       b.setAttribute('data-ts', String(en.t)); b.setAttribute('data-jid', en.job_id);
       const holder = document.createElement('div'); holder.id = 'v4-job-' + en.job_id; b.appendChild(holder);
       v4PollJob(en.job_id);
+    } else if(en.kind === 'plb188' && en.plb){
+      /* Update 188: playlist-browser bubble apni halat
+         (LIST/OPEN + khuli playlist + cache + selection)
+         ke sath wapas banta hai — Back bhi chalta hai. */
+      const b = v4AiBubble('', false);
+      b.setAttribute('data-ts', String(en.t));
+      b._plbKey = en.key;
+      v4PlbInit188(b, {msg: en.text || '', playlists: en.plb.playlists || [], view: en.plb.view || 'list', openId: en.plb.openId || '', cache: en.plb.cache || {}});
     } else {
       const b = v4AiBubble(en.text || '', en.kind === 'me');
       b.setAttribute('data-ts', String(en.t));
@@ -6689,16 +6697,13 @@ async function v4AiSend(e, _sendText, _dispText){
     return;
   }
   if(d.intent === 'playlists'){
-    const b = v4AiBubble(d.message || 'Playlists mil gayin — jo wali chahiye us par tap karein:');
-    (d.playlists || []).forEach(function(p){
-      const row = document.createElement('div'); row.className = 'v4-ep'; row.style.cssText = 'align-items:center;gap:8px;cursor:pointer';
-      const nm = document.createElement('span'); nm.style.flex = '1'; nm.style.fontSize = '13px';
-      nm.textContent = '📋 ' + (p.title || 'Playlist') + (p.channel ? ' • ' + p.channel : '') + (p.count ? ' • ' + p.count + ' videos' : '');
-      row.appendChild(nm);
-      const ar = document.createElement('span'); ar.textContent = '›'; ar.style.cssText = 'font-size:19px;opacity:.7'; row.appendChild(ar);
-      row.onclick = function(){ v4AiSend(null, 'https://www.youtube.com/playlist?list=' + p.playlist_id, '📋 ' + (p.title || 'Playlist')); };
-      b.appendChild(row);
-    });
+    /* Update 188: playlists ki list ab EK hi bubble ke andar
+       khulti hai — kisi playlist par tap se naya user/AI msg
+       NAHI banta; bubble ke andar hi us ki videos wali list
+       aati hai, ghalat ho to '← Playlists' se wapas list par
+       ja kar dusri khol sakte hain (v4Plb*188 neeche). */
+    const b = v4AiBubble('');
+    v4PlbInit188(b, {msg: d.message || 'Playlists mil gayin — jo wali chahiye us par tap karein:', playlists: d.playlists || [], view: 'list', openId: '', cache: {}});
     setTimeout(function(){ window.scrollTo(0, document.body.scrollHeight); }, 60);
     return;
   }
@@ -6733,6 +6738,141 @@ async function v4AiSend(e, _sendText, _dispText){
     b.appendChild(orow);
   }
   if(d.job_id){ v4AiAttachJob(d.job_id); }
+}
+/* ============================================================
+   Update 188 — PLAYLIST BROWSER USI BUBBLE KE ANDAR.
+   User order (2026-11-29, recording): 'X playlist' search par
+   playlists ki list aati hai; pehle kisi playlist par tap se
+   naya user msg + naya bara AI msg banta tha — user ek playlist
+   khol kar CHECK karta hai, ghalat nikle to chat mein bubbles
+   ki deewar ban jati thi. Ab: list wala bubble hi do halaton
+   wala card hai — LIST (saari playlists) aur OPEN (usi bubble
+   mein khuli hui playlist ki videos, wohi purana candidates
+   wala andaaz). '← Playlists' se wapas LIST par, bina koi
+   naya bubble banaye. Khuli hui playlist ki videos + selection
+   bubble ke state (b._plb) mein cache rehti hai — dobara
+   kholna fauran, selection mehfooz. Poora state pt_ai_chat
+   mein 'plb188' entry ke tor par mehfooz hota hai, taake app
+   band/khol par bubble waisa hi mile jaisa chhora tha aur
+   Back bhi chale (v4AiRestore mein is ka khaas branch hai).
+   ============================================================ */
+function v4PlbStore188(b){
+  if(!b || !b._plb || !b._plbKey) return;
+  const st = b._plb;
+  const snap = {playlists: st.playlists || [], view: st.view || 'list', openId: st.openId || '', cache: {}};
+  Object.keys(st.cache || {}).forEach(function(pid){
+    const e = st.cache[pid] || {};
+    const o = {title: e.title || '', sel: e.sel || {}};
+    if(e.error) o.error = e.error;
+    if(e.cands){ o.cands = e.cands; o.count = e.cands.length; o.quality = e.quality || '360p'; o.format = e.format || 'mp4'; o.qexp = !!e.qexp; o.kind = e.kind || 'playlist'; o.src = e.src || ''; }
+    snap.cache[pid] = o;
+  });
+  try{
+    const a = JSON.parse(localStorage.getItem('pt_ai_chat') || '[]');
+    let found = false;
+    for(let i = 0; i < a.length; i++){ if(a[i].kind === 'plb188' && a[i].key === b._plbKey){ a[i].plb = snap; found = true; break; } }
+    if(!found){ a.push({t: Date.now(), kind: 'plb188', key: b._plbKey, text: st.msg || '', plb: snap}); while(a.length > 200) a.shift(); }
+    localStorage.setItem('pt_ai_chat', JSON.stringify(a));
+  }catch(e){}
+}
+function v4PlbInit188(b, st){
+  b._plb = st || {msg: '', playlists: [], view: 'list', openId: '', cache: {}};
+  if(!b._plbKey) b._plbKey = 'plb' + Date.now() + '' + Math.floor(Math.random() * 1000);
+  b.setAttribute('data-plbkey', b._plbKey);
+  const root = document.createElement('div'); root.className = 'v4-plb-root';
+  b.appendChild(root); b._plbRoot = root;
+  v4PlbRender188(b);
+  v4PlbStore188(b);
+  /* Restore par bubble OPEN halat mein mile aur us playlist
+     ki videos cache mein na hon (fetch ke beech app band
+     hua tha) to load khud dobara shuru ho jata hai —
+     loading par atka nahi rehta. */
+  if(b._plb.view === 'open' && b._plb.openId && !(b._plb.cache || {})[b._plb.openId]){ v4PlbOpen188(b, b._plb.openId, true); }
+}
+function v4PlbRender188(b){
+  const st = b._plb, root = b._plbRoot;
+  if(!st || !root) return;
+  root.innerHTML = '';
+  if(st.view === 'open' && st.openId){ v4PlbRenderOpen188(b); return; }
+  const m = document.createElement('div');
+  m.textContent = st.msg || 'Playlists mil gayin — jo wali chahiye us par tap karein:';
+  root.appendChild(m);
+  (st.playlists || []).forEach(function(p){
+    const row = document.createElement('div'); row.className = 'v4-ep'; row.style.cssText = 'align-items:center;gap:8px;cursor:pointer';
+    row.setAttribute('data-plid', p.playlist_id || '');
+    const nm = document.createElement('span'); nm.style.flex = '1'; nm.style.fontSize = '13px';
+    nm.textContent = '📋 ' + (p.title || 'Playlist') + (p.channel ? ' • ' + p.channel : '') + (p.count ? ' • ' + p.count + ' videos' : '');
+    row.appendChild(nm);
+    const ar = document.createElement('span'); ar.textContent = '›'; ar.style.cssText = 'font-size:19px;opacity:.7'; row.appendChild(ar);
+    row.onclick = function(){ v4PlbOpen188(b, p.playlist_id); };
+    root.appendChild(row);
+  });
+}
+function v4PlbRenderOpen188(b){
+  const st = b._plb, root = b._plbRoot;
+  const pid = st.openId;
+  const p = (st.playlists || []).filter(function(x){ return x.playlist_id === pid; })[0] || {};
+  const ent = (st.cache || {})[pid];
+  const hdr = document.createElement('div'); hdr.style.cssText = 'display:flex;align-items:flex-start;gap:8px;margin-bottom:6px';
+  const back = document.createElement('button'); back.className = 'v4-btn2 v4-plb-back'; back.textContent = '← Playlists'; back.style.cssText = 'flex:none;font-size:12px';
+  back.onclick = function(){ v4PlbBack188(b); };
+  hdr.appendChild(back);
+  const tt = document.createElement('div'); tt.style.cssText = 'flex:1;font-size:13px;font-weight:600;line-height:1.3';
+  tt.textContent = '📋 ' + ((ent && ent.title) || p.title || 'Playlist') + ((ent && ent.cands) ? ' • ' + ent.cands.length + ' videos' : (p.count ? ' • ' + p.count + ' videos' : ''));
+  hdr.appendChild(tt);
+  root.appendChild(hdr);
+  const holder = document.createElement('div'); holder.className = 'v4-plb-holder'; root.appendChild(holder);
+  if(!ent){
+    const ld = document.createElement('div'); ld.className = 'v4-muted'; ld.style.padding = '8px 2px'; ld.textContent = '⏳ Videos load ho rahi hain...';
+    holder.appendChild(ld);
+    return;
+  }
+  if(ent.error){
+    const er = document.createElement('div'); er.className = 'v4-muted'; er.style.padding = '8px 2px'; er.textContent = ent.error;
+    holder.appendChild(er);
+    const rt = document.createElement('button'); rt.className = 'v4-btn2 v4-plb-retry'; rt.textContent = '↻ Dobara try karein'; rt.style.marginTop = '4px';
+    rt.onclick = function(){ v4PlbOpen188(b, pid, true); };
+    holder.appendChild(rt);
+    return;
+  }
+  const ctx = v4RenderCandidates(holder, ent.cands || [], {quality: ent.quality || '360p', format: ent.format || 'mp4', qexp: !!ent.qexp, show: '', category: '', kind: ent.kind || 'playlist', src: ent.src || ''});
+  /* Cache wali selection wapas lagao (rows DOM se dhoondh
+     kar — querySelector par inhisaar nahi). */
+  const savedSel = ent.sel || {};
+  Object.keys(savedSel).forEach(function(ix){ ctx.sel[ix] = 1; });
+  const nSel = Object.keys(ctx.sel).length;
+  if(nSel){
+    (function(){ const ch = holder.children || []; for(let i = 0; i < ch.length; i++){ if((' ' + (ch[i].className || '') + ' ').indexOf(' v4-cand-box ') >= 0){ const rows = ch[i].children || []; for(let j = 0; j < rows.length; j++){ const ix2 = rows[j].getAttribute('data-ix'); if(ix2 != null && savedSel[ix2]){ rows[j].style.background = 'rgba(124,92,255,.20)'; const ck = rows[j].children && rows[j].children[0]; if(ck && (' ' + (ck.className || '') + ' ').indexOf(' v4-candchk ') >= 0) ck.textContent = '☑'; } } } } })();
+    if(ctx.goBtn){ ctx.goBtn.disabled = false; ctx.goBtn.style.opacity = '1'; ctx.goBtn.textContent = '⬇ Download karein (' + nSel + ' select)'; }
+  }
+  ctx._plbSave = function(){ ent.sel = {}; Object.keys(ctx.sel || {}).forEach(function(k){ ent.sel[k] = 1; }); v4PlbStore188(b); };
+  b._plbCtx = ctx;
+}
+async function v4PlbOpen188(b, pid, force){
+  const st = b._plb; if(!st || !pid) return;
+  if(!st.cache) st.cache = {};
+  st.view = 'open'; st.openId = pid;
+  v4PlbRender188(b);
+  v4PlbStore188(b);
+  const ent = st.cache[pid];
+  if(ent && !force) return;   /* cache (videos ya error) pehle se hai — fauran wahi dikha */
+  const p = (st.playlists || []).filter(function(x){ return x.playlist_id === pid; })[0] || {};
+  const r = await v4Post('/api/ai/command', {command: 'https://www.youtube.com/playlist?list=' + pid, phone_mode: v4PhoneAiOk()});
+  const d = (r && r.data) || {};
+  if(r && r.ok && d.intent === 'candidates' && d.candidates){
+    st.cache[pid] = {title: p.title || '', cands: d.candidates, sel: (ent && ent.sel) || {}, quality: (d.parsed && d.parsed.quality) || '360p', format: (d.parsed && d.parsed.format) || 'mp4', qexp: !!d.qexp, kind: d.kind || 'playlist', src: d.src || ''};
+  } else {
+    if(d.login_required){ v4Pending = {type: 'ai', text: 'https://www.youtube.com/playlist?list=' + pid}; v4OpenAuth('signin', false, d.guest_limit ? 'limit' : ''); }
+    st.cache[pid] = {title: p.title || '', error: (d.error || d.message || '😔 Playlist khul nahi saki — dobara try karein.'), sel: (ent && ent.sel) || {}};
+  }
+  v4PlbStore188(b);
+  if(st.view === 'open' && st.openId === pid) v4PlbRender188(b);
+}
+function v4PlbBack188(b){
+  const st = b._plb; if(!st) return;
+  st.view = 'list';
+  v4PlbRender188(b);
+  v4PlbStore188(b);
 }
 /* Update 109: candidates renderer — scroll-box (5 jitni rows dikhti
    hain), pic tap = USI bubble ke upar inline player (ek waqt me ek),
@@ -6793,14 +6933,24 @@ function v4RenderCandidates(b, candidates, opts){
     im.setAttribute('data-vid', c.video_id);
     im.onclick = function(ev){ ev.stopPropagation(); v4CandPlay(ctx, this.getAttribute('data-vid')); };
     row.appendChild(im);
-    const tx = document.createElement('div'); tx.style.flex = '1';
-    const t1 = document.createElement('div'); t1.textContent = c.title || ''; t1.style.cssText = 'font-size:13px;font-weight:600;line-height:1.3'; tx.appendChild(t1);
+    const tx = document.createElement('div'); tx.style.flex = '1'; tx.style.minWidth = '0';
+    /* Update 188 (Part B): '↗ Isi jaisi aur' chip ab title ki
+       pehli line ke sath UPAR (top-right) — pehle wo row ke
+       beech mein (vertically centered) tha aur scroll karte
+       hue ungli bar bar us par par jati thi (user report
+       2026-11-29). Kaam bilkul waisa hi (v4AiSimilar), sirf
+       jagah badli: chip top wali line ke flex mein rehta
+       hai, title baqi jagah leta hai — takrata nahi, row
+       tap = select aur pic tap = play bhi waisa hi. */
+    const top188 = document.createElement('div'); top188.className = 'v4-cand-top188'; top188.style.cssText = 'display:flex;align-items:flex-start;gap:6px';
+    const t1 = document.createElement('div'); t1.textContent = c.title || ''; t1.style.cssText = 'font-size:13px;font-weight:600;line-height:1.3;flex:1;min-width:0'; top188.appendChild(t1);
+    const sim = document.createElement('button'); sim.className = 'v4-btn2 v4-simtop188'; sim.textContent = '↗ Isi jaisi aur'; sim.style.cssText = 'font-size:10.5px;padding:4px 7px;flex:none';
+    sim.onclick = function(ev){ ev.stopPropagation(); v4AiSimilar(c); };
+    top188.appendChild(sim);
+    tx.appendChild(top188);
     const meta = [c.channel || '', c.duration ? v4Dur(c.duration) : '', c.view_count ? v4FmtCount(c.view_count) + ' views' : '', c.age || ''].filter(Boolean).join(' • ');
     const t2 = document.createElement('div'); t2.textContent = meta; t2.style.cssText = 'font-size:11px;opacity:.75;margin-top:2px'; tx.appendChild(t2);
     row.appendChild(tx);
-    const sim = document.createElement('button'); sim.className = 'v4-btn2'; sim.textContent = '↗ Isi jaisi aur'; sim.style.cssText = 'font-size:10.5px;padding:4px 7px;flex:none';
-    sim.onclick = function(ev){ ev.stopPropagation(); v4AiSimilar(c); };
-    row.appendChild(sim);
     row.setAttribute('data-ix', ix);
     row.onclick = function(){ window._v4CandCtx = ctx; v4CandToggle(this); };
     box.appendChild(row);
@@ -6843,6 +6993,11 @@ function v4CandToggle(el){
   else { if(!ctx.sel) ctx.sel = {}; ctx.sel[ix] = 1; if(chk) chk.textContent = '☑'; el.style.background = 'rgba(124,92,255,.20)'; }
   const n = Object.keys(ctx.sel || {}).length;
   if(ctx.goBtn){ ctx.goBtn.disabled = !n; ctx.goBtn.style.opacity = n ? '1' : '.55'; ctx.goBtn.textContent = '⬇ Download karein (' + n + ' select)'; }
+  /* Update 188: playlist-browser ke andar wali list apni
+     selection mehfooz (persist) karti hai — hook sirf tab
+     hota hai jab ctx us bubble ka ho, baqi lists par asar
+     nahi. */
+  if(ctx._plbSave){ try{ ctx._plbSave(); }catch(e){} }
 }
 function v4CandGo(el){
   const ctx = window._v4CandCtx || {};
