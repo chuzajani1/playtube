@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 99  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 100  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1771,8 +1771,10 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-chip v4-kchip" data-w="home" data-s="tomjerry" onclick="v4SetKidsSub(this)">🐱 Tom & Jerry</button>
       </div>
       <div class="v4-frow"><span class="v4-fact" id="v4-fact-home"></span><button class="v4-chip" style="margin-left:auto" onclick="v4OpenFilters('home')">⛃ Filters</button></div>
+      <div id="v4-cw189"></div>
       <div class="v4-h" id="v4-home-heading">Trending Videos</div>
       <div id="v4-searchbar" style="display:none"></div>
+      <div id="v4-spell189" style="display:none"></div>
       <div id="v4-home-feed" class="v4-feedgrid"><p class="v4-muted">Load ho raha hai...</p></div>
     </section>
 
@@ -1866,7 +1868,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">99</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">100</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -1915,6 +1917,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div id="v4-phone-active"></div>
       <div id="v4-dl-active"><p class="v4-muted">Koi download nahi chal raha</p></div>
       <div class="v4-sect">DOWNLOADED</div>
+      <div id="v4-dl-totals189" class="v4-dlstats" style="display:none"></div>
       <div id="v4-phone-done"></div>
       <div id="v4-dl-done"><p class="v4-muted">Abhi tak koi download nahi</p></div>
     </section>
@@ -2393,6 +2396,7 @@ function v4Show(view){
   if(view === 'ai'){ const _sb109 = function(){ window.scrollTo(0, document.body.scrollHeight); }; setTimeout(_sb109, 50); setTimeout(_sb109, 400); }
   else window.scrollTo(0, 0);
   if(view === 'downloads' || view === 'failed' || view === 'downloading'){ v4LoadDownloads(); try{ v4PhoneDlRender(); v4PhonePollStart(); }catch(e){} } else v4PhonePollStop();
+  if(view === 'home'){ try{ v4CwRender189(); }catch(e){} }
   if(view === 'ai'){ v4RenderAiChips(); v4AiShowCheck(); v4AutoOnOpen(); }
   if(view === 'private') v4RenderPrivate();
   if(view === 'compress') v4RenderCompress();
@@ -3339,6 +3343,18 @@ async function v4LoadFeed(elId, q, type, sub, opts){
     }, 50000);
   }
   await p;
+  /* Update 189 (Addition 3): asal search ka pehla
+     paint mukammal — ab spell wali line ka faisla
+     (natijon ki ginati ke sath). Browse/trending
+     load par purani line saaf. */
+  try{
+    if(elId === 'v4-home-feed'){
+      if(window._v4SpellQ189 && q === window._v4SpellQ189){
+        const _sq189 = window._v4SpellQ189; window._v4SpellQ189 = '';
+        v4SpellMaybe189(_sq189, el.querySelectorAll('.v4-card').length);
+      } else if(!q || /trend/i.test(q)) v4SpellHide189();
+    }
+  }catch(e){}
   try{ if(el.querySelector('.v4-card') && el.innerHTML.length < 150000) localStorage.setItem(key, el.innerHTML); }catch(e){}
 }
 async function v4LoadFeedInner(elId, q, type, sub, opts){
@@ -3555,10 +3571,96 @@ function v4WatchClick(id){
 /* ---------- Watch player (v9: purana tareeqa wapas — bahir Playza ka frame,
    andar wahi purana player jo har video chalata hai: chhoti ho ya lambi) ---------- */
 let v4FrameId = '';
-function v4FrameSetup(id){
+/* Update 189 (Addition 2): CONTINUE WATCHING —
+   lambi video adhoori chhori ho to Home par wahi se
+   dobara. Position ka asal zariya watch page ka
+   YouTube embed hai (enablejsapi pehle se on tha):
+   player postMessage se infoDelivery bhejta hai —
+   usi se asal currentTime/duration milta hai, koi
+   andaza nahi. Store localStorage 'pt_cw189' —
+   {id, title, pos, dur, ts}, sab se nayi pehle,
+   zyada se zyada 20. 10 second se kam dekhi hui
+   save nahi hoti; 95% ya end par entry khatam.
+   Native player (NativePlayActivity/BgPlay) ke pas
+   position ka bridge nahi — wo rasta is store ko
+   nahi bharta (wahan progress jhooti hoti). */
+function v4CwGet189(){ try{ return JSON.parse(localStorage.getItem('pt_cw189') || '[]'); }catch(e){ return []; } }
+function v4CwSet189(a){ try{ localStorage.setItem('pt_cw189', JSON.stringify((a || []).slice(0, 20))); }catch(e){} }
+function v4CwDrop189(id){ if(!id) return; v4CwSet189(v4CwGet189().filter(function(x){ return x.id !== id; })); }
+function v4CwUpsert189(it){
+  if(!it || !it.id) return;
+  const a = v4CwGet189().filter(function(x){ return x.id !== it.id; });
+  a.unshift(it);
+  v4CwSet189(a);
+}
+function v4CwSave189(){
+  const t = window._v4Cw189; if(!t || !t.id || t.id !== v4FrameId) return;
+  const pos = Math.floor(t.pos || 0), dur = Math.floor(t.dur || 0);
+  if(dur > 0 && pos >= dur * 0.95){ v4CwDrop189(t.id); return; }
+  if(pos <= 10) return;
+  const v = (v4Current && v4Current.videoId === t.id) ? v4Current : (v4Videos[t.id] || {});
+  v4CwUpsert189({id: t.id, title: v.title || '', pos: pos, dur: dur, ts: Date.now()});
+}
+function v4CwMsg189(e){
+  try{
+    if(!e || !e.origin || e.origin.indexOf('youtube') < 0) return;
+    let d = e.data; if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(x){ return; } }
+    if(!d || typeof d !== 'object') return;
+    const t = window._v4Cw189; if(!t || !t.id) return;
+    if(d.event === 'infoDelivery' && d.info){
+      if(d.info.currentTime != null) t.pos = +d.info.currentTime || 0;
+      if(d.info.duration != null && +d.info.duration > 0) t.dur = +d.info.duration;
+      if(d.info.playerState != null){ t.state = d.info.playerState; if(d.info.playerState === 0){ v4CwDrop189(t.id); t.pos = 0; } }
+    }
+    if(d.event === 'onStateChange' && d.info === 0){ v4CwDrop189(t.id); t.pos = 0; }
+  }catch(x){}
+}
+function v4CwTrackStart189(id){
+  window._v4Cw189 = {id: id, pos: 0, dur: 0, state: -1};
+  if(!window._v4CwListen189){ window._v4CwListen189 = 1; try{ window.addEventListener('message', v4CwMsg189); }catch(e){} }
+  if(window._v4CwTimer189) return;
+  window._v4CwTimer189 = setInterval(function(){
+    const fr = v4$('v4-player');
+    if(fr && fr.contentWindow && window._v4Cw189 && window._v4Cw189.id){
+      try{ fr.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 'v4cw189'}), '*'); }catch(e){}
+    }
+    v4CwSave189();
+  }, 2000);
+}
+function v4CwRender189(){
+  const box = v4$('v4-cw189'); if(!box) return;
+  const list = v4CwGet189();
+  if(!list.length){ if(box.innerHTML) box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = '';
+  let h = '<div class="v4-h" style="margin-top:10px">▶ Continue Watching</div><div style="display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px">';
+  list.forEach(function(it){
+    const pct = it.dur > 0 ? Math.min(100, Math.round(it.pos / it.dur * 100)) : 0;
+    const rem = it.dur > 0 ? Math.max(0, it.dur - it.pos) : 0;
+    h += '<div class="v4-cwcard189" data-cwid="' + v4Esc(it.id) + '" style="flex:none;width:168px;cursor:pointer" onclick="v4CwOpen189(this)">' +
+      '<div style="position:relative"><img src="https://i.ytimg.com/vi/' + v4Esc(it.id) + '/mqdefault.jpg" style="width:168px;height:94px;object-fit:cover;border-radius:10px;display:block" alt="">' +
+      '<span data-cwx="' + v4Esc(it.id) + '" onclick="event.stopPropagation();v4CwRemove189(this)" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;font-size:12px">✕</span>' +
+      '<div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35)"><div style="height:100%;width:' + pct + '%;background:#14b8a6"></div></div></div>' +
+      '<div style="font-size:12px;font-weight:600;margin-top:5px;line-height:1.3">' + v4Esc(it.title || '') + '</div>' +
+      '<div class="v4-muted" style="font-size:11px">' + (rem ? ('Baqi: ' + v4Dur(rem)) : '') + '</div></div>';
+  });
+  h += '</div>';
+  if(h !== box.innerHTML) box.innerHTML = h;
+}
+function v4CwOpen189(el){
+  const id = el.getAttribute('data-cwid');
+  const it = v4CwGet189().filter(function(x){ return x.id === id; })[0]; if(!it) return;
+  const v = {videoId: id, title: it.title || '', channel: ''}; v4Videos[id] = v;
+  v4OpenWatch(v, it.pos);
+}
+function v4CwRemove189(el){ const id = el.getAttribute('data-cwx'); if(id){ v4CwDrop189(id); v4CwRender189(); } }
+function v4FrameSetup(id, startSec){
+  /* Update 189 (Addition 2): dusri video khulne se
+     pehle purani ki aakhri position mehfooz. */
+  try{ if(window._v4Cw189 && window._v4Cw189.id && window._v4Cw189.id !== id) v4CwSave189(); }catch(e){}
   v4FrameId = id;
   const fr = v4$('v4-player');
-  if(fr) fr.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1';
+  if(fr) fr.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1' + ((startSec && +startSec > 10) ? ('&start=' + Math.floor(+startSec)) : '');
+  try{ v4CwTrackStart189(id); }catch(e){}
   const wm = v4$('v4-watch-msg'); if(wm){ wm.style.display = 'none'; wm.textContent = ''; }
   if(window._v4ft) clearTimeout(window._v4ft);
   if(fr) fr.onload = function(){ if(window._v4ft){ clearTimeout(window._v4ft); window._v4ft = null; } };
@@ -3574,6 +3676,11 @@ function v4FrameSetup(id){
   if(fb){ let favs = []; try{ favs = JSON.parse(localStorage.getItem('pt_favs') || '[]'); }catch(e){} fb.textContent = favs.some(function(f){ return f.id === id; }) ? '♥' : '♡'; }
 }
 function v4FrameStop(){
+  /* Update 189 (Addition 2): band hone se pehle
+     aakhri position mehfooz, phir tracking band. */
+  try{ v4CwSave189(); }catch(e){}
+  if(window._v4CwTimer189){ clearInterval(window._v4CwTimer189); window._v4CwTimer189 = null; }
+  window._v4Cw189 = null;
   const fr = v4$('v4-player');
   if(fr && v4FrameId){ fr.src = 'about:blank'; v4FrameId = ''; }
 }
@@ -4635,13 +4742,13 @@ async function v4LoadRelated(v){
     if(el.querySelectorAll('img').length) return;
   }
 }
-function v4OpenWatch(v){
+function v4OpenWatch(v, startSec){
   v4Current = v;
   if(v && v.videoId) v4SeenAdd([v.videoId]);
   if(v.channel) v4InterestAdd(v.channel, 1);
   if(v.title) v4InterestAdd(v.title.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(function(w){ return w.length > 2; }).slice(0, 3).join(' '), 1);
   if(v4State.view !== 'watch') v4PrevView = v4State.view;
-  v4FrameSetup(v.videoId);
+  v4FrameSetup(v.videoId, startSec);
   v4$('v4-watch-title').textContent = v.title || '';
   v4$('v4-watch-channel').textContent = v.channel || '';
   v4CmtWatchReset(v.videoId);
@@ -5915,6 +6022,51 @@ function v4ConvertResult(jsonStr){
   v4PhoneDlRender();
   if(v4State.view === 'private') v4RenderPrivate();
 }
+/* Update 189 (Part 2): Downloads ka KUL HISAAB —
+   DOWNLOADED hisse ke upar wali card: kul files +
+   kul size, Video / Audio alag alag. Hisaab sirf
+   asal records se banta hai: phone ke pt_phone_dl
+   (totalMB — asal size jo native ne likhi thi) aur
+   server ki mukammal downloads (file_size — asal
+   bytes). Jis record ki size na ho wo files ki
+   ginati mein ata hai lekin size mein nahi, aur
+   kul par phir '≈' lag jata hai — jhooti pakki
+   size kabhi nahi. Private records is tab par
+   dikhte hi nahi, ginati mein bhi nahi. */
+function v4DlTotals189(){
+  let n = 0, mb = 0, vn = 0, vmb = 0, an = 0, amb = 0, unsized = 0;
+  let stored = []; try{ stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
+  stored.forEach(function(s){
+    if(!s || s.priv) return;
+    n++;
+    const kind = v4RecKind(s); const m = parseFloat(s.totalMB); const ok = isFinite(m) && m > 0;
+    if(kind === 'audio'){ an++; if(ok) amb += m; }
+    else if(kind === 'video'){ vn++; if(ok) vmb += m; }
+    if(ok) mb += m; else unsized++;
+  });
+  (v4DlData.list || []).forEach(function(d){
+    if(!d || d.status !== 'completed') return;
+    n++;
+    const fm = (d.format || '').toUpperCase(); const isA = (fm === 'MP3' || fm === 'M4A');
+    const b = +(d.file_size || 0); const ok = b > 0; const m = ok ? b / 1048576 : 0;
+    if(isA){ an++; if(ok) amb += m; } else { vn++; if(ok) vmb += m; }
+    if(ok) mb += m; else unsized++;
+  });
+  return {n: n, mb: mb, vn: vn, vmb: vmb, an: an, amb: amb, unsized: unsized};
+}
+function v4DlTotalsUpd189(){
+  const el = v4$('v4-dl-totals189'); if(!el) return;
+  const t = v4DlTotals189();
+  if(!t.n){ if(el.innerHTML) el.innerHTML = ''; el.style.display = 'none'; return; }
+  const ap = t.unsized ? '≈ ' : '';
+  let h = '📥 Kul: ' + t.n + ' files — ' + ap + v4FmtMB189(t.mb);
+  const parts = [];
+  if(t.vn) parts.push('🎬 Video: ' + t.vn + ' — ' + ap + v4FmtMB189(t.vmb));
+  if(t.an) parts.push('🎵 Audio: ' + t.an + ' — ' + ap + v4FmtMB189(t.amb));
+  if(parts.length) h += '<div style="font-weight:600;font-size:.8rem;opacity:.85;margin-top:3px">' + parts.join(' • ') + '</div>';
+  if(h !== el.innerHTML) el.innerHTML = h;
+  el.style.display = '';
+}
 function v4PhoneDlRender(){
   const boxA = v4$('v4-phone-active'); if(!boxA) return;
   const boxD = v4$('v4-phone-done'); if(!boxD) return;
@@ -5977,6 +6129,7 @@ function v4PhoneDlRender(){
   try{ v4DlingRender(); }catch(e){}
   v4DlEmptyFix();
   v4FailSectSync();
+  try{ v4DlTotalsUpd189(); }catch(e){}
   const _fb1 = boxA.querySelector('.v4-dlf-body'); if(_fb1 && _svF) _fb1.scrollTop = _svF;
   if(Math.abs((window.scrollY || 0) - _svY) > 2) window.scrollTo(0, _svY);
 }
@@ -6525,6 +6678,7 @@ function v4RenderDownloads(){
   try{ v4DlingRender(); }catch(e){}
   v4DlEmptyFix();
   v4FailSectSync();
+  try{ v4DlTotalsUpd189(); }catch(e){}
   const _da1 = v4$('v4-dl-active'); const _fb1 = _da1 ? _da1.querySelector('.v4-dlf-body') : null; if(_fb1 && _svF) _fb1.scrollTop = _svF;
   if(Math.abs((window.scrollY || 0) - _svY) > 2) window.scrollTo(0, _svY);
 }
@@ -6919,6 +7073,46 @@ function v4AiSortCands(list, kind){
   });
   return [head].concat(rest).map(function(x){ return x.c; });
 }
+/* Update 189: list ka KUL SIZE download se pehle —
+   user-approved design (2026-11-30). Size ka sach:
+   candidate items mein asal filesize hota hi nahi,
+   sirf asal duration (seconds) hoti hai. Is liye kul
+   size duration x quality ki mamooli bitrate se
+   ANDAZA hai (bilkul wohi bunyad jo server
+   /api/formats ki MP3 rows istemal karti hai:
+   kbps x 1000/8 x duration), aur har kul par '~'
+   ka nishan rehta hai — jhooti pakki size kabhi
+   nahi. MP3 ki 192 wohi bitrate hai jo ye flow asal
+   mein encode karta hai (v4CandStart '192'). Jis
+   item ki duration na ho wo ginati se bahar rehta
+   hai aur kul ke aakhir mein '+' lag jata hai; ek
+   bhi item ki duration na mile to kul dikhta hi
+   nahi (invent nahi hota). */
+const _V4_KBPS189 = {'360p': 800, '720p': 2500, '1080p': 4500, 'mp3': 192};
+function v4EstItemMB189(c, qkey){
+  const d = +(c && c.duration) || 0;
+  if(!d) return null;
+  const kb = _V4_KBPS189[qkey] || _V4_KBPS189['360p'];
+  return kb * 1000 / 8 * d / 1048576;
+}
+function v4FmtMB189(mb){
+  if(mb >= 1024) return (mb / 1024).toFixed(1) + ' GB';
+  return (mb >= 100 ? String(Math.round(mb)) : mb.toFixed(1)) + ' MB';
+}
+function v4TotalText189(items, qkey){
+  let mb = 0, known = 0; const all = items || [];
+  all.forEach(function(c){ const m = v4EstItemMB189(c, qkey); if(m != null){ mb += m; known++; } });
+  if(!known) return '';
+  return 'Kul size: ~' + v4FmtMB189(mb) + (known < all.length ? '+' : '');
+}
+function v4CandSizeUpd189(ctx){
+  if(!ctx || !ctx.sizeEl) return;
+  const items = Object.keys(ctx.sel || {}).map(function(ix){ return (ctx.items || [])[+ix] || null; }).filter(Boolean);
+  const qk = ctx.format === 'mp3' ? 'mp3' : (ctx.quality || '360p');
+  const t = items.length ? v4TotalText189(items, qk) : '';
+  ctx.sizeEl.textContent = t ? (t + ' (' + (qk === 'mp3' ? 'MP3' : qk) + ' par)') : '';
+  ctx.sizeEl.style.display = t ? '' : 'none';
+}
 function v4RenderCandidates(b, candidates, opts){
   opts = opts || {};
   candidates = v4AiSortCands(candidates || [], opts.kind || '');
@@ -6959,6 +7153,13 @@ function v4RenderCandidates(b, candidates, opts){
   go.onclick = function(){ window._v4CandCtx = ctx; v4CandGo(this); };
   ctx.goBtn = go;
   b.appendChild(go);
+  /* Update 189: kul size wali line — go button ke
+     bilkul neeche; select 0 ho to chhupi rehti hai,
+     har toggle par v4CandSizeUpd189 se taza hoti hai. */
+  const sz189 = document.createElement('div'); sz189.className = 'v4-muted'; sz189.style.cssText = 'margin-top:6px;display:none';
+  sz189.style.display = 'none';
+  ctx.sizeEl = sz189;
+  b.appendChild(sz189);
   /* Update 156: drama/show ki list mein neeche
      'All episodes' wala option — ye pehle tha, kisi
      safai mein gir gaya tha (v4AiEpisodes maujood
@@ -6993,6 +7194,7 @@ function v4CandToggle(el){
   else { if(!ctx.sel) ctx.sel = {}; ctx.sel[ix] = 1; if(chk) chk.textContent = '☑'; el.style.background = 'rgba(124,92,255,.20)'; }
   const n = Object.keys(ctx.sel || {}).length;
   if(ctx.goBtn){ ctx.goBtn.disabled = !n; ctx.goBtn.style.opacity = n ? '1' : '.55'; ctx.goBtn.textContent = '⬇ Download karein (' + n + ' select)'; }
+  v4CandSizeUpd189(ctx);
   /* Update 188: playlist-browser ke andar wali list apni
      selection mehfooz (persist) karti hai — hook sirf tab
      hota hai jab ctx us bubble ka ho, baqi lists par asar
@@ -7002,6 +7204,7 @@ function v4CandToggle(el){
 function v4CandGo(el){
   const ctx = window._v4CandCtx || {};
   const items = Object.keys(ctx.sel || {}).map(function(ix){ const c = (ctx.items || [])[+ix]; return c ? {video_id:c.video_id, title:c.title} : null; }).filter(Boolean);
+  const _full189 = Object.keys(ctx.sel || {}).map(function(ix){ return (ctx.items || [])[+ix] || null; }).filter(Boolean);
   if(!items.length) return;
   ctx.selItems = items;
   if(ctx.format === 'mp3'){ v4CandStart('192', 'mp3'); return; }
@@ -7020,6 +7223,10 @@ function v4CandGo(el){
   const _qopts109 = ctx.kind === 'songs' ? [['MP3','mp3'],['360p','mp4'],['720p','mp4'],['1080p','mp4']] : [['360p','mp4'],['720p','mp4'],['1080p','mp4'],['MP3','mp3']];
   _qopts109.forEach(function(qo){
     const ob = document.createElement('button'); ob.className = 'v4-btn2'; ob.textContent = qo[0];
+    /* Update 189: is quality par KUL size button ke
+       andar hi — quality chunne se pehle pata ho. */
+    const _tt189 = v4TotalText189(_full189, qo[1] === 'mp3' ? 'mp3' : qo[0]);
+    if(_tt189){ const _sp189 = document.createElement('span'); _sp189.className = 'v4-qsz189'; _sp189.textContent = ' — kul ' + _tt189.slice(10); ob.appendChild(_sp189); }
     ob.setAttribute('data-q', qo[0]); ob.setAttribute('data-f', qo[1]);
     ob.onclick = function(){ window._v4CandCtx = ctx; const f = this.getAttribute('data-f'); v4CandStart(f === 'mp3' ? '192' : this.getAttribute('data-q'), f); };
     row.appendChild(ob);
@@ -7108,6 +7315,11 @@ async function v4AiEpisodes(el){
   go.style.cssText = 'margin-top:10px;opacity:.55;position:sticky;bottom:6px;z-index:5';
   go.onclick = function(){ v4AiEpGoSel187(b); };
   b._epGoBtn = go; b.appendChild(go);
+  /* Update 189: episodes ki kul size wali line —
+     go button ke neeche, candidates wali rawish. */
+  const esz189 = document.createElement('div'); esz189.className = 'v4-muted'; esz189.style.cssText = 'margin-top:6px;display:none';
+  esz189.style.display = 'none';
+  b._epSizeEl = esz189; b.appendChild(esz189);
   v4EnsureDlCache(function(){ if(b._baqi){ v4EpBaqiPrune187(b); v4RenderEpRows(b); v4EpSelUpdate187(b); } });
 }
 function v4RenderEpRows(b){
@@ -7146,6 +7358,7 @@ function v4EpSelUpdate187(b){
   const n = Object.keys(b._epSel || {}).length;
   if(b._epSelCount) b._epSelCount.textContent = n + ' select';
   if(b._epGoBtn){ b._epGoBtn.disabled = !n; b._epGoBtn.style.opacity = n ? '1' : '.55'; b._epGoBtn.textContent = '⬇ Download karein (' + n + ' select)'; }
+  if(b._epSizeEl){ const _esel189 = (b._epItems || []).filter(function(ep){ return b._epSel && b._epSel[ep.video_id]; }); const _et189 = _esel189.length ? v4TotalText189(_esel189, '360p') : ''; b._epSizeEl.textContent = _et189 ? (_et189 + ' (360p par)') : ''; b._epSizeEl.style.display = _et189 ? '' : 'none'; }
 }
 function v4EpToggleSel187(b, ep, row){
   if(!b._epSel) b._epSel = {};
@@ -7181,7 +7394,7 @@ function v4AiEpGoSel187(b){
   const eps = (b._epItems || []).filter(function(ep){ return b._epSel && b._epSel[ep.video_id]; });
   if(!eps.length) return;
   const ctx = {quality:'360p', format:'mp4', qexp:false, show: b._epShow || '', category:'', kind:'', src:'', items: [], sel: {}};
-  eps.forEach(function(ep, ix){ ctx.items.push({video_id: ep.video_id, title: ep.title || ''}); ctx.sel[ix] = 1; });
+  eps.forEach(function(ep, ix){ ctx.items.push({video_id: ep.video_id, title: ep.title || '', duration: ep.duration || 0}); ctx.sel[ix] = 1; });
   window._v4CandCtx = ctx;
   v4CandGo(null);
 }
@@ -9109,8 +9322,59 @@ function v4SuggRender(){
 }
 function v4SuggPick(el){ const q = el.getAttribute('data-q'); if(q) v4RunSearch(q); }
 function v4SetSearchBoxes(q){ ['v4-q-home','v4-q-youtube','v4-q-music'].forEach(function(id){ const el = v4$(id); if(el) el.value = q; }); }
+/* Update 189 (Addition 3): 'Matlab ye tha?' —
+   ghalat spelling par sudhaari hui search ki peshkash.
+   Correction YouTube ke APNE suggestions se ati hai
+   (/api/suggest = YouTube autocomplete) — koi apni
+   dictionary nahi. Line sirf tab: koi asal correction
+   mile (suggestion query se alag ho, sirf us ka
+   barhaya hua roop na ho) AUR (natije 0-2 hon YA
+   correction query ke qareeb ho — Levenshtein).
+   Query khud kabhi chup chaap nahi badalti; line
+   par tap karne se hi sudhaari search chalti hai. */
+function v4Lev189(a, b){
+  a = String(a || ''); b = String(b || '');
+  const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
+  let prev = [], cur = [], i, j;
+  for(j = 0; j <= n; j++) prev[j] = j;
+  for(i = 1; i <= m; i++){
+    cur[0] = i;
+    for(j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[n];
+}
+function v4SpellPick189(q, list){
+  const ql = (q || '').trim().toLowerCase(); if(!ql) return '';
+  const arr = list || [];
+  for(let i = 0; i < arr.length; i++){
+    const s = String(arr[i] || '').trim(); const sl = s.toLowerCase();
+    if(!sl || sl === ql) continue;
+    if(sl.indexOf(ql) === 0) continue;
+    return s;
+  }
+  return '';
+}
+function v4SpellHide189(){ const box = v4$('v4-spell189'); if(box){ box.style.display = 'none'; box.innerHTML = ''; } }
+function v4SpellMaybe189(q, count){
+  const box = v4$('v4-spell189'); if(!box) return;
+  if(!q || /trend/i.test(q)){ v4SpellHide189(); return; }
+  v4Fetch('/api/suggest?q=' + encodeURIComponent(q)).then(function(r){
+    if(!v4SearchState || v4SearchState.q !== q) return;
+    const list = (r && r.data && r.data.suggestions) || [];
+    const corr = v4SpellPick189(q, list);
+    if(!corr){ v4SpellHide189(); return; }
+    const thin = (count != null && count <= 2);
+    const close = v4Lev189(q.toLowerCase(), corr.toLowerCase()) <= Math.max(2, Math.floor(q.length / 3));
+    if(!thin && !close){ v4SpellHide189(); return; }
+    box.innerHTML = '<div class="v4-spellrow189" data-q="' + v4Esc(corr) + '" onclick="v4SpellGo189(this)" style="cursor:pointer;padding:9px 12px;margin:8px 0;border-radius:12px;background:rgba(124,58,237,.14);border:1px solid rgba(124,58,237,.35);font-size:13.5px">Matlab ye tha: <b>' + v4Esc(corr) + '</b>?</div>';
+    box.style.display = '';
+  }).catch(function(){});
+}
+function v4SpellGo189(el){ const q = el && el.getAttribute ? el.getAttribute('data-q') : ''; if(q) v4RunSearch(q); }
 function v4RunSearch(q){
   q = (q || '').trim(); if(!q) return;
+  window._v4SpellQ189 = q; v4SpellHide189();
   v4RecentAdd(q);
   v4CloseSearch();
   v4Show('home');
