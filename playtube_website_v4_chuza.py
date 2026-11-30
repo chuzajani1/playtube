@@ -13,7 +13,7 @@ distribution is strictly prohibited.
 
 Contact: chuzajani1@gmail.com
 """
-from flask import Flask, request, jsonify, send_file, render_template_string, Response, stream_with_context, session, redirect, url_for
+from flask import Flask, request, jsonify, send_file, render_template_string, Response, stream_with_context, session, redirect, url_for, make_response
 import yt_dlp
 
 
@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 100  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 101  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1868,7 +1868,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">100</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">101</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -7890,7 +7890,62 @@ function v4AutoGet(){
   if(!Array.isArray(c.deleted)) c.deleted = [];
   return c;
 }
+/* Update 190: battery ijazat — Auto/Sirf khabar mode
+   enable hone par (v4AutoSet ke andar mode tabdeeli
+   ki pehchan se) Android ka system dialog seedha
+   khulta hai; Playza ka apna koi popup NAHI. Khud-kar
+   mangna ek session mein sirf ek dafa; panel wali
+   line se dobara manga ja sakta hai. Bridge na ho
+   (browser/PC) to khamosh skip. */
+function v4BattAsk190(){
+  try{
+    if(window._v4BattAsked190) return;
+    var B = window.PlayTubeApp;
+    if(!B || typeof B.isBatteryExempt !== 'function' || typeof B.requestBatteryExemption !== 'function') return;
+    if(B.isBatteryExempt()) return;
+    window._v4BattAsked190 = 1;
+    B.requestBatteryExemption();
+  }catch(e){}
+}
+function v4BattRow190(){
+  try{
+    var B = window.PlayTubeApp;
+    if(!B || typeof B.isBatteryExempt !== 'function') return null;
+    var row = document.createElement('div');
+    row.className = 'v4-muted'; row.id = 'v4-batt190'; row.style.cssText = 'margin-top:8px';
+    if(B.isBatteryExempt()){
+      row.textContent = 'Background ijazat: mili hui hai ✓';
+    } else {
+      row.appendChild(document.createTextNode('Background ijazat: nahi mili — phone Auto check rok sakta hai. '));
+      var bb = document.createElement('button');
+      bb.className = 'v4-btn2'; bb.textContent = 'Background ijazat dein';
+      bb.onclick = function(){ try{ var B2 = window.PlayTubeApp; if(B2 && typeof B2.requestBatteryExemption === 'function') B2.requestBatteryExemption(); }catch(e){} };
+      row.appendChild(bb);
+    }
+    return row;
+  }catch(e){ return null; }
+}
+function v4BattLineUpd190(){
+  try{
+    var old = document.getElementById('v4-batt190');
+    if(!old || !old.parentNode) return;
+    var nw = v4BattRow190();
+    if(nw) old.parentNode.replaceChild(nw, old);
+  }catch(e){}
+}
+try{ window.addEventListener('focus', function(){ v4BattLineUpd190(); }); }catch(e){}
 function v4AutoSet(c){
+  /* Update 190: mode tabdeeli ki pehchan — koi show
+     pehle Auto/Sirf khabar mein NAHI tha aur ab hai
+     to ye ek enable action hai (battery hook neeche,
+     save ke baad). */
+  var _battEnable190 = false;
+  try{
+    var _prev190 = v4AutoGet();
+    var _wasOn190 = {};
+    (_prev190.shows || []).forEach(function(s){ if(s.mode === 'auto' || s.mode === 'notify') _wasOn190[(s.name || '').toLowerCase()] = 1; });
+    _battEnable190 = (c.shows || []).some(function(s){ return (s.mode === 'auto' || s.mode === 'notify') && !_wasOn190[(s.name || '').toLowerCase()]; });
+  }catch(e){}
   try{ localStorage.setItem('pt_ai_auto', JSON.stringify(c)); }catch(e){}
   v4AutoSyncNative(c);
   /* Update 187 (Part B): har save ke baad server
@@ -7898,6 +7953,7 @@ function v4AutoSet(c){
      hai jis se panel edits, lock save, add/delete
      aur nishan (mark) ki har tabdeeli guzarti hai. */
   v4AutoBackupPush187(c);
+  if(_battEnable190) v4BattAsk190();
 }
 function v4AutoSyncNative(c){
   try{
@@ -8177,6 +8233,10 @@ function v4AutoRender(b){
   const trow = document.createElement('div'); trow.className = 'v4-muted'; trow.style.cssText = 'margin-top:10px';
   trow.textContent = 'Check har ~20 minute mein khud hoti hai — nayi episode upload hote hi download ho jayegi.';
   b.appendChild(trow);
+  /* Update 190: battery ijazat ki halat wali line
+     (sirf APK bridge ho tab hi banti hai). */
+  const brow190 = v4BattRow190();
+  if(brow190) b.appendChild(brow190);
   const h2 = document.createElement('div'); h2.style.cssText = 'font-size:12px;font-weight:800;margin-top:12px;opacity:.9'; h2.textContent = '📺 Mere Auto Dramas'; b.appendChild(h2);
   if(!c.shows.length){
     const em = document.createElement('div'); em.className = 'v4-muted'; em.style.marginTop = '4px'; em.textContent = 'Abhi koi drama Auto mein nahi — neeche se add karein.'; b.appendChild(em);
@@ -10108,11 +10168,39 @@ async function v4ClipCheck(){
   }catch(e){}
 }
 
+/* Update 190: shell purana ho to EK dafa khud fresh
+   reload — WebView cache se shell foran khulta hai,
+   lekin naya version deploy ho to ye guard ek hi
+   cache-bypass reload par taza shell le ata hai.
+   sessionStorage ka jhanda loop rokta hai; phir bhi
+   farq rahe to is launch par cached shell chalega,
+   agli launch par dobara koshish hogi. */
+function v4ShellGuard190(cfg){
+  try{
+    var srv = parseInt(cfg && cfg.version) || 0;
+    if(!srv) return;
+    if(window._v4BakedVer190 == null){
+      var el = document.getElementById('v4-ver');
+      var b = el ? (parseInt(el.textContent) || 0) : 0;
+      window._v4BakedVer190 = b || srv;
+    }
+    if(srv === window._v4BakedVer190) return;
+    try{
+      if(sessionStorage.getItem('pt_vg190')) return;
+      sessionStorage.setItem('pt_vg190', '1');
+    }catch(e){ return; }
+    var u = new URL(window.location.href);
+    u.searchParams.set('vgr190', '1');
+    window.location.replace(u.toString());
+  }catch(e){}
+}
+
 /* ---------- config + init ---------- */
 async function v4LoadConfig(){
   const r = await v4Fetch('/api/site-config');
   if(!(r.ok && r.data)) return;
   v4State.config = r.data;
+  v4ShellGuard190(r.data);
   const ann = (r.data.announcement || '').trim();
   const el = v4$('v4-announce');
   if(ann){ el.textContent = '📢 ' + ann; el.style.display = 'block'; } else el.style.display = 'none';
@@ -10159,7 +10247,16 @@ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ na
 
 @app.route('/')
 def index():
-    return render_template_string(HTML)
+    resp = make_response(render_template_string(HTML))
+    # Update 190: shell har user ke liye EK jaisa hai —
+    # user ka data hamesha API se ata hai, is page mein
+    # koi personal cheez nahi. Is liye brief private
+    # caching: APK ka WebView dobara khulne par shell
+    # phone ke cache se foran paint karta hai; taza
+    # version ka JS guard (v4ShellGuard190) ek reload
+    # par fresh shell le ata hai.
+    resp.headers['Cache-Control'] = 'private, max-age=600'
+    return resp
 
 
 
