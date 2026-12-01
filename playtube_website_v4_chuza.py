@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 101  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 102  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1523,7 +1523,7 @@ HTML = '''
 .v4-short img.bg,.v4-short video,.v4-short iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 .v4-shorts-top{position:absolute;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;align-items:center;padding:12px 14px;z-index:5;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);box-sizing:border-box}
 .v4-shorts-logo{font-weight:800;font-size:17px;background:linear-gradient(90deg,var(--v4violet2),var(--v4teal));-webkit-background-clip:text;background-clip:text;color:transparent}
-.v4-shorts-close{margin-left:auto;background:rgba(20,18,40,.55);border:1px solid var(--v4border);color:#fff;width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer}
+/* Update 191 (Part 4): Shorts ka X button khatam — band karna ab title tap (shared back) se hai. */
 .v4-short-rail{position:absolute;right:10px;bottom:96px;display:flex;flex-direction:column;gap:15px;z-index:4;align-items:center}
 .v4-sbtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;cursor:pointer;color:#fff;font-size:11px;padding:0}
 .v4-sbtn .ic{width:47px;height:47px;border-radius:50%;background:rgba(18,16,31,.55);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -1868,7 +1868,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">101</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">102</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -1884,7 +1884,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <button class="v4-btn2" onclick="v4Back()">← Back</button>
       <div class="v4-frame" id="v4-frame"><div class="v4-framein">
         <iframe id="v4-player" src="about:blank" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
-        <div class="v4-fbadge">▶ Playza</div>
+        <div class="v4-fbadge" style="cursor:pointer;pointer-events:auto" onclick="v4GoBack191()">▶ Playza</div>
         <div class="v4-fbadge" style="left:auto;right:10px">HD</div>
         <div id="v4-mini-bar" style="display:none;position:absolute;top:6px;right:6px;gap:6px;z-index:8"><button class="v4-iconbtn" style="width:30px;height:30px;font-size:13px;padding:0" onclick="event.stopPropagation();v4Show('watch')">⤢</button><button class="v4-iconbtn" style="width:30px;height:30px;font-size:13px;padding:0" onclick="event.stopPropagation();v4MiniClose()">✕</button></div>
       </div></div>
@@ -2181,7 +2181,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
 <div id="v4-searchwrap" class="v4-wrap">
   <div style="max-width:640px;margin:0 auto;padding:12px">
     <div style="display:flex;align-items:center;gap:9px;background:#17142e;border:1px solid #2c2852;border-radius:12px;padding:4px 8px 4px 4px">
-      <button class="v4-iconbtn" onclick="v4CloseSearch()">←</button>
+      <button class="v4-iconbtn" onclick="v4GoBack191()">←</button>
       <input id="v4-sq" placeholder="Video ka naam likhein..." autocomplete="off" style="flex:1;background:none;border:0;color:var(--v4text);font-size:15px;padding:9px 2px;outline:none">
       <button class="v4-iconbtn" onclick="v4ClearSearchInput()">✕</button>
     </div>
@@ -2296,7 +2296,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
 </div>
 <div id="v4-shorts">
   <div id="v4-shorts-track"></div>
-  <div class="v4-shorts-top"><span class="v4-shorts-logo">▶ Playza Shorts</span><button class="v4-shorts-close" onclick="v4CloseShorts()">✕</button></div>
+  <div class="v4-shorts-top"><span class="v4-shorts-logo" style="cursor:pointer" onclick="v4GoBack191()">▶ Playza Shorts</span></div>
 </div>
 <div id="v4-playerwrap" class="v4-wrap">
   <div class="v4-overlay" onclick="v4ClosePlayer()"></div>
@@ -2354,6 +2354,43 @@ function v4RefreshCurrent(){
   window.scrollTo(0, 0);
 }
 function v4CloseAllOverlays(){ try{ v4CloseShorts(); }catch(e){} try{ v4CloseSearch(); }catch(e){} try{ v4CloseSheet(); }catch(e){} try{ v4ClosePlayer(); }catch(e){} try{ v4CloseDlMenu(); }catch(e){} }
+/* Update 191 (Part 4 + 7c): SHARED back — har press sirf
+   EK step peeche (selection -> comments -> filter ->
+   dl-menu -> sheet -> search -> Shorts -> search-results
+   -> view). Search se back = search MUKAMMAL saaf: naam
+   box + state se gayab, results gayab, browse/Home feed
+   wapas. Home par 'home' jawab milta hai — wahan Android
+   ka aam exit chalta hai (MainActivity consume NAHI
+   karta); kisi bhi inner level se app seedha band nahi
+   hota. On-screen back (Shorts title, watch pill, search
+   wala teer) aur Android system back — SAB yahi function. */
+function v4SearchExit191(){
+  try{ v4CloseSearch(); }catch(e){}
+  if(v4State.view === 'home'){ v4Show('home'); return; }
+  v4SearchState = {q:'', filter:'all', platform:'all'};
+  try{ v4RenderSearchBar(); }catch(e){}
+  v4SetSearchBoxes('');
+  const hh = v4$('v4-home-heading'); if(hh) hh.textContent = 'Trending Videos';
+}
+function v4GoBack191(){
+  try{
+    if(v4State.view === 'downloading' && v4ActSel.on){ v4ActSelectMode(); return 'step'; }
+    if(v4State.view === 'downloads' && v4DlSel.on){ v4DlSelectMode(); return 'step'; }
+    if(v4State.view === 'failed' && v4FailSel187.on){ v4FailSelectMode187(); return 'step'; }
+    const _cw = v4$('v4-cmtwrap'); if(_cw && _cw.classList.contains('open')){ v4ShortsCommentsClose(); return 'step'; }
+    const _fw = v4$('v4-filterwrap'); if(_fw && _fw.classList.contains('open')){ v4CloseFilters(); return 'step'; }
+    const _dm = v4$('v4-dlmenuwrap'); if(_dm && _dm.classList.contains('open')){ v4CloseDlMenu(); return 'step'; }
+    const _sh = v4$('v4-sheetwrap'); if(_sh && _sh.classList.contains('open')){ v4CloseSheet(); return 'step'; }
+    const _sw = v4$('v4-searchwrap'); if(_sw && _sw.classList.contains('open')){ v4SearchExit191(); return 'step'; }
+    const _so = v4$('v4-shorts'); if(_so && _so.classList.contains('open')){ v4CloseShorts(); return 'step'; }
+    if(v4State.view === 'home' && v4SearchState.q){ v4SearchExit191(); return 'step'; }
+    if(v4State.view === 'watch'){ v4Back(); return 'step'; }
+    if(v4State.view === 'downloading'){ v4Show('downloads'); return 'step'; }
+    if(v4State.view === 'failed'){ v4Show('downloads'); return 'step'; }
+    if(v4State.view !== 'home'){ v4Show((v4PrevView && v4PrevView !== v4State.view) ? v4PrevView : 'home'); return 'step'; }
+  }catch(e){}
+  return 'home';
+}
 function v4MiniOn(){ document.body.classList.add('v4-mini-on'); }
 function v4MiniOff(){ document.body.classList.remove('v4-mini-on'); }
 function v4MiniClose(){ v4MiniOff(); v4FrameStop(); }
@@ -2493,7 +2530,15 @@ function v4OpenShortFromStrip(el){
   if(track0){ track0.querySelectorAll('.v4-scard').forEach(function(c){ const cid = c.getAttribute('data-id'); if(cid && v4StripRaw[cid]) items.push(v4StripRaw[cid]); }); }
   if(!items.length && v4StripRaw[id]) items.push(v4StripRaw[id]);
   v4ShortsSeedItems = items; v4ShortsSeedStart = id;
-  v4OpenShorts(v4SearchState.q || '');
+  /* Update 191 (Part 6a): player ki seed strip ki APNI
+     topic se — pehle sirf search state dekhi jati thi,
+     section strip par tap par generic 'trending shorts'
+     ki race lag jati thi aur topic ki short peeche reh
+     jati thi. */
+  const _row191 = el.closest('.v4-srow');
+  let _sq191 = (_row191 && _row191.getAttribute('data-sq')) || '';
+  if(!_sq191){ const _fe191 = el.closest('[id$="-feed"]'); _sq191 = v4StripQuery191(_fe191 ? _fe191.id : '', _fe191 ? v4FeedState[_fe191.id] : null) || v4SearchState.q || ''; }
+  v4OpenShorts(_sq191);
   const track = v4$('v4-shorts-track');
   if(track && v4ShortsSeedItems){
     v4ShortsSeedItems.forEach(function(it){
@@ -3001,22 +3046,51 @@ async function v4SyncFeedTry(elId, st, gen){
 }
 /* Phone path par Shorts ki row (Home/YouTube ke andar, line
    mein) — server path par ye pehle se ati hai. */
+/* Update 191 (Part 5): strip ki topic query — search ho
+   to USI search ki, section ho to USI section ki (sub ke
+   sath). Browse (koi topic nahi) par '' — wahan rotating
+   seed chalta hai. v4StripPhone aur strip-tap seeding
+   (v4OpenShortFromStrip) DONO yahi istemal karte hain. */
+function v4StripQuery191(elId, st){
+  if(!st) return '';
+  const t = st.type || 'videos';
+  const q0 = (st.q || '').trim();
+  if(q0 && !/^trend/i.test(q0)) return q0 + ' shorts';
+  if(t === 'dramas') return ({pakistani:'pakistani drama shorts', indian:'indian drama serial shorts', turkish:'turkish drama shorts', dubbed:'korean drama hindi dubbed shorts', webseries:'web series shorts'})[st.sub || ''] || 'pakistani drama shorts';
+  if(t === 'movies') return 'movie shorts hindi dubbed';
+  if(t === 'kids') return ({motupatlu:'motu patlu shorts', cocomelon:'cocomelon shorts', doraemon:'doraemon shorts hindi', peppa:'peppa pig shorts', tomjerry:'tom and jerry shorts'})[st.sub || ''] || 'cartoon shorts hindi';
+  if(t === 'mp3') return 'new song shorts';
+  return '';
+}
 async function v4StripPhone(elId, st){
   try{
-    if(elId !== 'v4-home-feed' && elId !== 'v4-youtube-feed') return;
+    if(elId !== 'v4-home-feed' && elId !== 'v4-youtube-feed' && elId !== 'v4-music-feed') return;
     const t = st.type || 'videos';
-    if(t !== 'all' && t !== 'videos') return;
-    const items = await v4PhoneBridge('phoneSearch', 'trending shorts');
+    if(t === 'playlists' || t === 'shorts' || t === 'live') return;
+    /* Update 191 (Part 5): har section/search ki strip USI
+       topic ki — pehle phone rasta har jagah ek hi
+       'trending shorts' lata tha. Browse par rotating
+       seed (Home aur YouTube ki strips mukhtalif), aur
+       dekhi hui / blocked shorts strip mein nahi atin;
+       paint hui ids seen mein jati hain (server rawish). */
+    let sq = v4StripQuery191(elId, st);
+    if(!sq) sq = v4ShortsSeedNext();
+    const items = await v4PhoneBridge('phoneSearch', sq);
     if(!items || !items.length) return;
     const el = v4$(elId); if(!el || v4FeedState[elId] !== st) return;
     if(el.querySelector('.v4-srow')) return;
+    const seen191 = {}; v4ShortsSeenGet().forEach(function(x){ seen191[x] = 1; }); v4SeenGet().forEach(function(x){ if(x && x.id) seen191[x.id] = 1; });
     const raw = [];
-    items.forEach(function(it){ if(it.duration > 0 && it.duration <= 70 && raw.length < 10) raw.push({id:{videoId: it.id}, snippet:{title: it.title || '', channelTitle: it.channel || ''}, duration: it.duration, view_count: (it.views != null && it.views >= 0) ? it.views : ''}); });
+    items.forEach(function(it){ if(it.duration > 0 && it.duration <= 70 && raw.length < 10 && !seen191[it.id]) raw.push({id:{videoId: it.id}, snippet:{title: it.title || '', channelTitle: it.channel || ''}, duration: it.duration, view_count: (it.views != null && it.views >= 0) ? it.views : ''}); });
     if(raw.length < 3) return;
     const strip = v4ShortStripHTML(raw);
+    if(!strip) return;
     const cards = el.querySelectorAll('.v4-vcard');
     if(cards.length >= 5) cards[3].insertAdjacentHTML('afterend', strip);
     else el.insertAdjacentHTML('afterbegin', strip);
+    const sr191 = el.querySelector('.v4-srow'); if(sr191) sr191.setAttribute('data-sq', sq);
+    const ids191 = raw.map(function(x){ return x.id.videoId; }).filter(Boolean);
+    v4SeenAdd(ids191); v4ShortsSeenAdd(ids191);
   }catch(e){}
 }
 /* Floating player (APK v3.5): phone stream wali video dusri
@@ -3322,9 +3396,11 @@ async function v4LoadFeed(elId, q, type, sub, opts){
   const p = v4LoadFeedInner(elId, q, type, sub, o2);
   if(cached){
     if(!el.querySelector('.v4-card')) el.innerHTML = cached;
-    /* Update 153: mehfooz list bhi har open par ghuma
-       kar — pehli videos pichli dafa wali na hon. */
-    try{ const _cs = el.querySelectorAll('.v4-card'); if(_cs.length > 3){ const _o = 1 + ((Math.random() * Math.min(6, _cs.length - 1)) | 0); for(let _i = 0; _i < _o; _i++){ const _f = el.querySelector('.v4-card'); if(_f && _f.parentNode) _f.parentNode.appendChild(_f); } } }catch(e){}
+    /* Update 191 (Part 2): cache-paint par card nodes ki
+       DOM rotation KHATAM — nodes ko re-parent karna har
+       paint par extra reflow / dohri parat (ghost) banata
+       tha. Mehfooz list jaisi hai waisi rehti hai; asal
+       list ate hi us ki jagah le leti hai. */
   } else {
     const g0 = v4FeedGen[elId];
     /* Update 166: 20s wali deadline ab gen BUMP nahi karti —
@@ -3522,7 +3598,7 @@ async function v4FeedMore(elId, first){
       setTimeout(function(){ v4LoadFeed(elId, _aq, _at, _as, {sort: _aso, minDur: _amd, _retry: 1}); }, 3000);
       return;
     }
-    el.innerHTML = failed ? '<p class="v4-muted">Results load nahi ho sake — net check karke dobara try karein.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>' : (v4FilterActive() ? '<p class="v4-muted">In filters ke sath nayi videos nahi milin.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" onclick="v4FilterClearAll();v4FilterApply()">Filters hatayein</button></div>' : (st.sort === 'date' ? '<p class="v4-muted">Is topic par nayi (haal ki) videos nahi milin — Sab wale option par saari results hain.</p>' : ((!st.q || /trend/i.test(st.q)) ? '<p class="v4-muted">Videos load nahi ho sakin — dobara try karein.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>' : '<p class="v4-muted">Is topic ki saari videos aap pehle dekh chuke hain — is liye dobara nahi dikhayi gayin. Koi aur topic ya search try karein 🌟</p>')));
+    el.innerHTML = failed ? '<p class="v4-muted">Results load nahi ho sake — net check karke dobara try karein.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>' : (v4FilterActive() ? '<p class="v4-muted">In filters ke sath nayi videos nahi milin.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" onclick="v4FilterClearAll();v4FilterApply()">Filters hatayein</button></div>' : (st.sort === 'date' ? '<p class="v4-muted">Is topic par nayi (haal ki) videos nahi milin — Sab wale option par saari results hain.</p>' : ((!st.q || /trend/i.test(st.q)) ? '<p class="v4-muted">Videos load nahi ho sakin — dobara try karein.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>' : '<p class="v4-muted">Is search par aur results nahi mile — naam check karke dobara try karein, ya koi aur lafz try karein.</p>')));
     return;
   }
   if(st.done){
@@ -4404,7 +4480,20 @@ async function v4ShortsPhoneLoad(){
         if(v4ShortsPage > 0 && PlayTubeApp.phoneSearchMore && !(window._v4ShortsQDead185 && window._v4ShortsQDead185[q])){ _more185 = true; items = await v4PhoneBridge('phoneSearchMore', q); if(!items || !items.length){ window._v4ShortsQDead185 = window._v4ShortsQDead185 || {}; window._v4ShortsQDead185[q] = 1; items = null; } }
         if(!items || !items.length){ if(!_more185) items = await v4PhoneBridge('phoneSearch', q); }
       } else {
-        items = await v4PhoneBridge('phoneSearch', v4ShortsSeedNext());
+        /* Update 191 (Part 6a): SEARCH mode mein top-up
+           rounds bhi USI topic par — pehle generic rotation
+           seeds ghus jate thay aur topic ki asli short ki
+           jagah koi ajnabi teaser sar par latak jata tha
+           (poster + spinner wali shikayat). Generic seed
+           sirf aakhri rounds mein, jab topic kuch na de. */
+        const _sm191 = !!(v4ShortsQuery && v4ShortsQuery.toLowerCase() !== 'trending shorts');
+        if(_sm191){
+          if(round === 1 && PlayTubeApp.phoneSearchMore) items = await v4PhoneBridge('phoneSearchMore', q);
+          if(!items || !items.length) items = await v4PhoneBridge('phoneSearch', (round % 2) ? q : (q + ' #shorts'));
+          if((!items || !items.length) && round >= 3) items = await v4PhoneBridge('phoneSearch', v4ShortsSeedNext());
+        } else {
+          items = await v4PhoneBridge('phoneSearch', v4ShortsSeedNext());
+        }
       }
       if(!items || !items.length) continue;
       items.forEach(function(it){
@@ -4418,7 +4507,9 @@ async function v4ShortsPhoneLoad(){
     if(!got.length) return false;
     /* Update 153: pehli list har open par ghuma kar —
        sar har dafa mukhtalif short. */
-    if(v4ShortsPage === 0 && got.length > 4){ const _o2 = 1 + ((Math.random() * Math.min(15, got.length - 1)) | 0); const _h2 = got.splice(0, _o2); for(let _i2 = 0; _i2 < _h2.length; _i2++) got.push(_h2[_i2]); }
+    /* Update 191 (Part 6a): SEARCH mode mein head-rotation
+       NAHI — topic ki pehli short hi sar par rehti hai. */
+    if(v4ShortsPage === 0 && got.length > 4 && !(v4ShortsQuery && v4ShortsQuery.toLowerCase() !== 'trending shorts')){ const _o2 = 1 + ((Math.random() * Math.min(15, got.length - 1)) | 0); const _h2 = got.splice(0, _o2); for(let _i2 = 0; _i2 < _h2.length; _i2++) got.push(_h2[_i2]); }
     v4ShortsRenderItems(got, true);
     return true;
   }catch(e){ return false; }
@@ -6064,10 +6155,105 @@ function v4DlTotalsUpd189(){
   if(t.vn) parts.push('🎬 Video: ' + t.vn + ' — ' + ap + v4FmtMB189(t.vmb));
   if(t.an) parts.push('🎵 Audio: ' + t.an + ' — ' + ap + v4FmtMB189(t.amb));
   if(parts.length) h += '<div style="font-weight:600;font-size:.8rem;opacity:.85;margin-top:3px">' + parts.join(' • ') + '</div>';
+  /* Update 191 (Part 9): lifetime line — logged-in par
+     server ke account totals; guest par sirf local
+     records se, '(is phone par)' label ke sath. Data
+     na ho to line NAHI — jhooti ginati kabhi nahi. */
+  let lt191 = null;
+  if(v4State.user){
+    if(window._v4Lifetime191) lt191 = {files: window._v4Lifetime191.files || 0, mb: (window._v4Lifetime191.bytes || 0) / 1048576, guest: false};
+    if(!window._v4Lifetime191 || Date.now() - (window._v4Lifetime191.at || 0) > 30000) v4LifetimeFetch191();
+  } else {
+    const gs191 = v4LifetimeLocalSeed191();
+    if(gs191.files) lt191 = {files: gs191.files, mb: gs191.bytes / 1048576, guest: true};
+  }
+  if(lt191 && lt191.files) h += '<div style="font-weight:600;font-size:.8rem;opacity:.85;margin-top:3px">♾ Lifetime kul' + (lt191.guest ? ' (is phone par)' : '') + ': ' + lt191.files + ' files — ' + v4FmtMB189(lt191.mb) + '</div>';
   if(h !== el.innerHTML) el.innerHTML = h;
   el.style.display = '';
 }
+/* Update 191 (Part 8): Downloaded list = Playza folder
+   ka AAINA. pt_phone_dl ke records native batch check
+   (PlayTubeApp.phoneDlExists — har fileName ki asal
+   parakh, findDownloadedUri wali hi talash) se milaye
+   jate hain: file file-manager se delete ho gayi ho to
+   record bhi list se jata hai (189 hisaab bhi records
+   se banta hai — wo khud theek ho jata hai). Prune
+   SIRF positive 'missing' jawab par: check fail /
+   bridge purana / kisi naam ka jawab na aye — record
+   REHTA hai, jhooti safai kabhi nahi. fileName wale
+   records hi check hote hain (purane be-naam records
+   rehte hain). Ek hi naam-set par 20s ke andar dobara
+   check nahi (har 2.5s poll par MediaStore na mare). */
+let _v4Rec191At = 0, _v4Rec191Sig = '';
+function v4StoredReconcile191(force){
+  try{
+    if(!(window.PlayTubeApp && PlayTubeApp.phoneDlExists)) return false;
+    let stored = []; try{ stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
+    if(!stored.length) return false;
+    const names = [];
+    stored.forEach(function(s){ if(s && s.fileName && names.indexOf(s.fileName) < 0) names.push(s.fileName); });
+    if(!names.length) return false;
+    const sig = names.join('|');
+    const now = Date.now();
+    if(!force && sig === _v4Rec191Sig && now - _v4Rec191At < 20000) return false;
+    _v4Rec191Sig = sig; _v4Rec191At = now;
+    let res = null;
+    try{ res = JSON.parse(PlayTubeApp.phoneDlExists(JSON.stringify(names)) || 'null'); }catch(e){ res = null; }
+    if(!res || typeof res !== 'object') return false;
+    window._v4Gone191 = window._v4Gone191 || {};
+    const kept = stored.filter(function(s){
+      if(!s || !s.fileName) return true;
+      if(!(s.fileName in res)) return true;
+      if(res[s.fileName] === true) return true;
+      window._v4Gone191[s.fileName] = now;
+      return false;
+    });
+    if(kept.length === stored.length) return false;
+    try{ localStorage.setItem('pt_phone_dl', JSON.stringify(kept)); }catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
+/* Update 191 (Part 11): SHEET/native failed downloads ka
+   auto-retry scan — v4PhoneDlRender har poll par chalata
+   hai. Sirf woh entries jo kisi AI job ki NAHI (un ka
+   retry job wale raste se hota hai), size maloom aur
+   <50MB ho, aur 3 koshishen puri na hui hon. Pehli dafa
+   fail dikhne par ghadi shuru hoti hai; backoff
+   5s/20s/60s. Ginati localStorage (pt_retry191) mein —
+   app restart par bhi cap mehfooz; 6 ghante purani
+   ginati taza ho jati hai. Asal restart Java bridge
+   phoneDlRetry se (purani app mein bridge na ho to
+   scan khamosh rehta hai). */
+function v4SheetRetryScan191(live){
+  try{
+    if(!(window.PlayTubeApp && PlayTubeApp.phoneDlRetry)) return;
+    const claims = window._v4EntClaim || {};
+    let map = {}; try{ map = JSON.parse(localStorage.getItem('pt_retry191') || '{}'); }catch(e){}
+    let dirty = false;
+    const now = Date.now();
+    (live || []).forEach(function(p){
+      if(!p || p.status !== 'failed' || !p.videoId) return;
+      if(claims[p.id]) return;
+      const mb = parseFloat(p.totalMB);
+      if(!(mb > 0) || mb >= 50) return;
+      const key = p.videoId + '|' + (p.fileName || '');
+      let rec = map[key];
+      if(rec && now - (rec.last || 0) > 6 * 3600 * 1000){ rec = null; }
+      if(!rec){ map[key] = {n: 0, last: now}; dirty = true; return; }
+      if(rec.n >= 3) return;
+      const wait = [5000, 20000, 60000][rec.n] || 60000;
+      if(now - (rec.last || 0) < wait) return;
+      rec.n++; rec.last = now; map[key] = rec; dirty = true;
+      try{ PlayTubeApp.phoneDlRetry(p.id); }catch(e){}
+    });
+    if(dirty){ try{ localStorage.setItem('pt_retry191', JSON.stringify(map)); }catch(e){} }
+  }catch(e){}
+}
 function v4PhoneDlRender(){
+  /* Update 191 (Part 8): paint se pehle folder se mila
+     lo — bahar se delete hui file ka record is render
+     mein hi gayab. */
+  try{ v4StoredReconcile191(false); }catch(e){}
   const boxA = v4$('v4-phone-active'); if(!boxA) return;
   const boxD = v4$('v4-phone-done'); if(!boxD) return;
   /* Update 145: scroll mehfooz — render ke baad wapis
@@ -6083,8 +6269,11 @@ function v4PhoneDlRender(){
   let changed = false;
   live.forEach(function(p){
     if(p.status === 'done'){
+      /* Update 191 (Part 8): is session ki done entry bhi
+         folder se gayab ho to record dobara NAHI banta. */
+      if(p.fileName && (window._v4Gone191 || {})[p.fileName]) return;
       const k = (p.title || '') + '|' + (p.quality || '');
-      if(!stored.some(function(s){ return ((s.title || '') + '|' + (s.quality || '')) === k; })){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now()}); changed = true; if(!p.already) v4GuestPhoneDone(p.videoId || ''); }
+      if(!stored.some(function(s){ return ((s.title || '') + '|' + (s.quality || '')) === k; })){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now()}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; if(!p.already) v4GuestPhoneDone(p.videoId || ''); }
     }
   });
   if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 50))); }catch(e){} }
@@ -6097,6 +6286,9 @@ function v4PhoneDlRender(){
   const queue = v4AiQueueList(live);
   window._v4LastLive = live;
   window._v4LastQueue = queue;
+  /* Update 191 (Part 11): sheet/native failed ka
+     auto-retry scan (AI job wali entries is se bahar). */
+  try{ v4SheetRetryScan191(live); }catch(e){}
   /* Update 187 (Part D): sig mein DONO selections bhi —
      pehle selection badalne par sig wohi rehti thi, to
      phone wali rows dobara paint hi nahi hoti theen
@@ -6342,7 +6534,7 @@ function v4SrvActRowHtml(a){
     ? '<button class="v4-roundbtn teal" title="Resume" data-id="' + a.id + '" onclick="event.stopPropagation();v4ResumeDl(this.dataset.id)">▶</button>'
     : '<button class="v4-roundbtn" title="Pause" data-id="' + a.id + '" onclick="event.stopPropagation();v4PauseDl(this.dataset.id)">❚❚</button>';
   const rst = sv.status === 'paused' ? '' : '<button class="v4-roundbtn" title="Restart — dobara start" data-id="' + a.id + '" onclick="event.stopPropagation();v4RestartDl(this.dataset.id)">↻</button>';
-  return '<div class="v4-dlrow" data-lp185="act" data-kind="srv" data-sid="' + v4Esc(a.id) + '">' + (vid ? v4Img(vid) : '<span style="width:64px"></span>') + '<div class="tt"><div class="t1">' + v4Esc(title) + '</div><div class="v4-bar"><i style="width:' + pct + '%"></i></div><div class="t2">' + v4Esc(meta) + '</div></div>' + btn + rst + '</div>';
+  return '<div class="v4-dlrow" data-lp185="act" data-kind="srv" data-sid="' + v4Esc(a.id) + '" data-srow="' + v4Esc(a.id) + '">' + (vid ? v4Img(vid) : '<span style="width:64px"></span>') + '<div class="tt"><div class="t1">' + v4Esc(title) + '</div><div class="v4-bar"><i data-pdbar style="width:' + pct + '%"></i></div><div class="t2" data-pdmeta>' + v4Esc(meta) + '</div></div>' + btn + rst + '</div>';
 }
 function v4DlingRender(){
   const box = v4$('v4-dling-list'); if(!box) return;
@@ -6350,13 +6542,44 @@ function v4DlingRender(){
   const active = live.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; });
   const queue = window._v4LastQueue || [];
   const srv = window._v4SrvActives || [];
-  let h = '';
-  active.forEach(function(p){ h += v4PhoneRowHtml(p); });
-  queue.forEach(function(q){ h += v4QueueRowHtml(q); });
-  srv.forEach(function(a){ h += v4SrvActRowHtml(a); });
-  if(!h) h = '<div class="v4-empty"><div class="v4-empty-ic">⬇</div><div class="v4-empty-t">Koi download nahi chal raha</div><p class="v4-muted">Jab koi download chalegi to yahan dikhe gi.</p></div>';
-  if(h !== window._v4DlingSig){
-    window._v4DlingSig = h;
+  /* Update 191 (Part 2): GHOST/OVERLAP ka asal mechanism —
+     pehle is list ka signature PUURA rendered HTML tha,
+     jis mein live percent/speed ke digits bhi thay; har
+     digit badalte hi (har 2.5s poll) sig badal jata aur
+     box.innerHTML se SAARI rows tear-down + repaint hoti
+     theen. Scroll ke darmiyan compositor purani + nayi
+     parat alag offsets par dikha deta = dohri rows /
+     dohre buttons. Ab sig sirf STRUCTURE ka hai
+     (id+status+phase+quality / queue halat / srv halat /
+     selection mode): structure wahi ho to sirf progress
+     ke hooks (bar/MB/speed/%) JAGAH PAR update hote hain,
+     koi repaint nahi. Structure badle tab hi ek saaf
+     full paint. */
+  const sig191 = active.map(function(p){ return 'p' + p.id + ':' + p.status + ':' + (p.phase || '') + ':' + (p.quality || ''); }).join(',')
+    + '#' + queue.map(function(q){ return 'q' + q.jobKey + ':' + q.idx + ':' + q.st; }).join(',')
+    + '#' + srv.map(function(a){ return 's' + a.id + ':' + a.s.status; }).join(',')
+    + '#sel' + (v4ActSel.on ? '1' : '0');
+  if(sig191 === window._v4DlingSig){
+    active.forEach(function(p){
+      const row = box.querySelector('[data-prow="' + p.id + '"]'); if(!row) return;
+      const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = (p.percent || 0) + '%';
+      const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = (p.doneMB || '0') + ' / ' + (p.totalMB || '?') + ' MB';
+      const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
+      const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
+    });
+    srv.forEach(function(a){
+      const row = box.querySelector('[data-srow="' + a.id + '"]'); if(!row) return;
+      const sv = a.s, pct = sv.percent || 0;
+      const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = pct + '%';
+      const m = row.querySelector('[data-pdmeta]'); if(m) m.textContent = [sv.quality || sv.format_type || '', sv.status === 'paused' ? 'Ruka hua' : (pct + '%'), sv.speed || ''].filter(Boolean).join(' • ');
+    });
+  } else {
+    window._v4DlingSig = sig191;
+    let h = '';
+    active.forEach(function(p){ h += v4PhoneRowHtml(p); });
+    queue.forEach(function(q){ h += v4QueueRowHtml(q); });
+    srv.forEach(function(a){ h += v4SrvActRowHtml(a); });
+    if(!h) h = '<div class="v4-empty"><div class="v4-empty-ic">⬇</div><div class="v4-empty-t">Koi download nahi chal raha</div><p class="v4-muted">Jab koi download chalegi to yahan dikhe gi.</p></div>';
     const sy = window.scrollY || 0;
     box.innerHTML = h;
     if(Math.abs((window.scrollY || 0) - sy) > 2) window.scrollTo(0, sy);
@@ -6392,8 +6615,11 @@ function v4DlCtlCounts(){
 function v4DlCtlRender(){
   const el = v4$('v4-dling-ctl'); if(!el) return;
   const mode = v4DlCtlMode(v4DlCtlCounts());
-  el.innerHTML = mode === 'pause' ? '<button class="v4-iconbtn" onclick="v4DlPauseAll()">⏸ Sab Pause</button>'
+  const h = mode === 'pause' ? '<button class="v4-iconbtn" onclick="v4DlPauseAll()">⏸ Sab Pause</button>'
     : mode === 'continue' ? '<button class="v4-iconbtn" onclick="v4DlContinueAll()">▶ Sab Continue</button>' : '';
+  /* Update 191 (Part 2): ctl bar bhi sig-guarded — har
+     poll par innerHTML dobara likhna bhi ek repaint tha. */
+  if(h !== window._v4CtlSig191){ window._v4CtlSig191 = h; el.innerHTML = h; }
 }
 function v4DlPauseAll(){
   let n = 0;
@@ -7088,7 +7314,7 @@ function v4AiSortCands(list, kind){
    hai aur kul ke aakhir mein '+' lag jata hai; ek
    bhi item ki duration na mile to kul dikhta hi
    nahi (invent nahi hota). */
-const _V4_KBPS189 = {'360p': 800, '720p': 2500, '1080p': 4500, 'mp3': 192};
+const _V4_KBPS189 = {'360p': 800, '720p': 2500, '1080p': 4500, 'mp3': 192, '128': 128, '192': 192, '320': 320};
 function v4EstItemMB189(c, qkey){
   const d = +(c && c.duration) || 0;
   if(!d) return null;
@@ -7108,7 +7334,7 @@ function v4TotalText189(items, qkey){
 function v4CandSizeUpd189(ctx){
   if(!ctx || !ctx.sizeEl) return;
   const items = Object.keys(ctx.sel || {}).map(function(ix){ return (ctx.items || [])[+ix] || null; }).filter(Boolean);
-  const qk = ctx.format === 'mp3' ? 'mp3' : (ctx.quality || '360p');
+  const qk = (ctx.format === 'mp3' || ctx.category === 'song' || ctx.kind === 'songs') ? 'mp3' : (ctx.quality || '360p');
   const t = items.length ? v4TotalText189(items, qk) : '';
   ctx.sizeEl.textContent = t ? (t + ' (' + (qk === 'mp3' ? 'MP3' : qk) + ' par)') : '';
   ctx.sizeEl.style.display = t ? '' : 'none';
@@ -7119,6 +7345,14 @@ function v4RenderCandidates(b, candidates, opts){
   const ctx = {quality: opts.quality || '360p', format: opts.format || 'mp4', qexp: !!opts.qexp, show: opts.show || '', category: opts.category || '', kind: opts.kind || '', src: opts.src || '', items: candidates || [], sel: {}};
   const player = document.createElement('div'); b.appendChild(player); ctx.playerBox = player;
   const box = document.createElement('div'); box.className = 'v4-cand-box'; b.appendChild(box);
+  /* Update 191 (Part 3b): Select All toggle — list ke SAB
+     SE UPAR. Ek tap = sab select, dusra tap = sab clear.
+     Label har toggle par asal halat dikhata hai
+     (v4CandSelAllSync191). */
+  const sa191 = document.createElement('button'); sa191.className = 'v4-btn2'; sa191.textContent = '☑ Sab select karein'; sa191.style.cssText = 'margin:0 0 8px';
+  sa191.onclick = function(){ window._v4CandCtx = ctx; v4CandSelectAll191(ctx, box); };
+  ctx.selAllBtn = sa191;
+  b.insertBefore(sa191, box);
   (candidates || []).forEach(function(c, ix){
     const v = {videoId:c.video_id, title:c.title || '', channel:c.channel || ''}; v4Videos[v.videoId] = v;
     const row = document.createElement('div'); row.className = 'v4-ep'; row.style.cssText = 'align-items:center;gap:8px;cursor:pointer';
@@ -7187,6 +7421,29 @@ async function v4AiSimilar(c){
 }
 /* Update 105: candidates multi-select — tap = select, sirf select
    ki hui hi download hongi (3-5 ya jitni chaahein) */
+/* Update 191 (Part 3b): Select All toggle ka kaam —
+   har row ko sirf tab toggle karo jab us ki halat
+   badalni ho (v4CandToggle hi asal rasta hai, taake
+   ginati/size/selection sab ek hi jagah se sync hon). */
+function v4CandSelectAll191(ctx, box){
+  if(!ctx || !box) return;
+  window._v4CandCtx = ctx;
+  const total = (ctx.items || []).length;
+  const allSel = total > 0 && Object.keys(ctx.sel || {}).length >= total;
+  box.querySelectorAll('.v4-ep').forEach(function(r){
+    const ix = r.getAttribute('data-ix');
+    const has = !!(ctx.sel && ctx.sel[ix]);
+    if(allSel && has) v4CandToggle(r);
+    else if(!allSel && !has) v4CandToggle(r);
+  });
+  v4CandSelAllSync191(ctx);
+}
+function v4CandSelAllSync191(ctx){
+  if(!ctx || !ctx.selAllBtn) return;
+  const total = (ctx.items || []).length;
+  const n = Object.keys(ctx.sel || {}).length;
+  ctx.selAllBtn.textContent = (total > 0 && n >= total) ? '☐ Sab clear karein' : '☑ Sab select karein';
+}
 function v4CandToggle(el){
   const ctx = window._v4CandCtx || {}; const ix = el.getAttribute('data-ix');
   const chk = el.querySelector('.v4-candchk');
@@ -7195,6 +7452,7 @@ function v4CandToggle(el){
   const n = Object.keys(ctx.sel || {}).length;
   if(ctx.goBtn){ ctx.goBtn.disabled = !n; ctx.goBtn.style.opacity = n ? '1' : '.55'; ctx.goBtn.textContent = '⬇ Download karein (' + n + ' select)'; }
   v4CandSizeUpd189(ctx);
+  try{ v4CandSelAllSync191(ctx); }catch(e){}
   /* Update 188: playlist-browser ke andar wali list apni
      selection mehfooz (persist) karti hai — hook sirf tab
      hota hai jab ctx us bubble ka ho, baqi lists par asar
@@ -7217,18 +7475,21 @@ function v4CandGo(el){
   const _oldQ = document.getElementById('v4-ai-quality');
   if(_oldQ && _oldQ.getAttribute('data-sig') === _sig){ v4$('v4-ai-msgs').appendChild(_oldQ); window.scrollTo(0, document.body.scrollHeight); return; }
   if(_oldQ) _oldQ.remove();
-  const b = v4AiBubble('✔ ' + items.length + ' videos select ho gayin — Kis quality mein download karun?');
+  const _isSong191 = (ctx.category === 'song' || ctx.kind === 'songs');
+  const b = v4AiBubble(_isSong191 ? ('✔ ' + items.length + ' songs select ho gaye — MP3 ki kis quality mein download karun?') : ('✔ ' + items.length + ' videos select ho gayin — Kis quality mein download karun?'));
   b.id = 'v4-ai-quality'; b.setAttribute('data-sig', _sig);
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
-  const _qopts109 = ctx.kind === 'songs' ? [['MP3','mp3'],['360p','mp4'],['720p','mp4'],['1080p','mp4']] : [['360p','mp4'],['720p','mp4'],['1080p','mp4'],['MP3','mp3']];
+  /* Update 191 (Part 3c): SONG list par quality card mein
+     SIRF MP3 (128/192/320 kbps) — video quality nahi. */
+  const _qopts109 = _isSong191 ? [['MP3 128 kbps','mp3','128'],['MP3 192 kbps','mp3','192'],['MP3 320 kbps','mp3','320']] : (ctx.kind === 'songs' ? [['MP3','mp3'],['360p','mp4'],['720p','mp4'],['1080p','mp4']] : [['360p','mp4'],['720p','mp4'],['1080p','mp4'],['MP3','mp3']]);
   _qopts109.forEach(function(qo){
     const ob = document.createElement('button'); ob.className = 'v4-btn2'; ob.textContent = qo[0];
     /* Update 189: is quality par KUL size button ke
        andar hi — quality chunne se pehle pata ho. */
-    const _tt189 = v4TotalText189(_full189, qo[1] === 'mp3' ? 'mp3' : qo[0]);
+    const _tt189 = v4TotalText189(_full189, qo[1] === 'mp3' ? (qo[2] || 'mp3') : qo[0]);
     if(_tt189){ const _sp189 = document.createElement('span'); _sp189.className = 'v4-qsz189'; _sp189.textContent = ' — kul ' + _tt189.slice(10); ob.appendChild(_sp189); }
-    ob.setAttribute('data-q', qo[0]); ob.setAttribute('data-f', qo[1]);
-    ob.onclick = function(){ window._v4CandCtx = ctx; const f = this.getAttribute('data-f'); v4CandStart(f === 'mp3' ? '192' : this.getAttribute('data-q'), f); };
+    ob.setAttribute('data-q', qo[0]); ob.setAttribute('data-f', qo[1]); if(qo[2]) ob.setAttribute('data-br', qo[2]);
+    ob.onclick = function(){ window._v4CandCtx = ctx; const f = this.getAttribute('data-f'); v4CandStart(f === 'mp3' ? (this.getAttribute('data-br') || '192') : this.getAttribute('data-q'), f); };
     row.appendChild(ob);
   });
   b.appendChild(row);
@@ -7471,6 +7732,61 @@ function v4GuestGate(){
   if(lim <= 0) return false;
   return v4GuestPhoneUsed() < lim;
 }
+/* Update 191 (Part 9): LIFETIME kul ginati — account
+   wale totals server par (GET /api/stats/lifetime);
+   phone ki mukammal download mukammal hote hi report
+   hoti hai (key = videoId|kind|fileName; local
+   reported-set + server seen-set — dohri ginati kabhi
+   nahi). Pehli fetch par maujooda records ka khulasa
+   seed ban kar jata hai (server ek hi dafa apnata
+   hai) aur unhi records ki keys reported-set mein
+   pehle se daal di jati hain (seed ke sath double
+   count na ho). Guest: server ko kuch nahi (401) —
+   line sirf local records se, saaf label ke sath. */
+let _v4Lt191Busy = false;
+function v4LifetimeKey191(videoId, kind, fileName){ return (videoId || '') + '|' + (kind || '') + '|' + (fileName || ''); }
+function v4LifetimeLocalSeed191(){
+  let n = 0, b = 0;
+  try{ (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ if(!s || s.priv) return; const m = parseFloat(s.totalMB); n++; if(isFinite(m) && m > 0) b += Math.round(m * 1048576); }); }catch(e){}
+  return {files: n, bytes: b};
+}
+function v4LifetimeFetch191(){
+  if(!v4State.user || _v4Lt191Busy) return;
+  _v4Lt191Busy = true;
+  if(!window._v4Lifetime191){
+    try{
+      let rep = JSON.parse(localStorage.getItem('pt_lifetime_reported') || '[]');
+      (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ if(s && s.videoId && s.fileName){ const k = v4LifetimeKey191(s.videoId, v4RecKind(s), s.fileName); if(rep.indexOf(k) < 0) rep.push(k); } });
+      localStorage.setItem('pt_lifetime_reported', JSON.stringify(rep.slice(-500)));
+    }catch(e){}
+  }
+  const sd = v4LifetimeLocalSeed191();
+  v4Fetch('/api/stats/lifetime?seed_files=' + sd.files + '&seed_bytes=' + sd.bytes).then(function(r){
+    _v4Lt191Busy = false;
+    if(r && r.ok && r.data && r.data.success){ window._v4Lifetime191 = {files: r.data.files || 0, bytes: r.data.bytes || 0, at: Date.now()}; try{ v4DlTotalsUpd189(); }catch(e){} }
+  }).catch(function(){ _v4Lt191Busy = false; });
+}
+function v4LifetimeReport191(videoId, kind, fileName, bytes){
+  try{
+    if(!videoId || !fileName) return;
+    const key = v4LifetimeKey191(videoId, kind, fileName);
+    let rep = []; try{ rep = JSON.parse(localStorage.getItem('pt_lifetime_reported') || '[]'); }catch(e){}
+    if(rep.indexOf(key) >= 0) return;
+    if(!v4State.user){
+      rep.push(key);
+      try{ localStorage.setItem('pt_lifetime_reported', JSON.stringify(rep.slice(-500))); }catch(e){}
+      return;
+    }
+    v4Post('/api/stats/lifetime', {bytes: Math.max(0, Math.round(bytes || 0)), key: key}).then(function(r){
+      if(r && r.ok && r.data && r.data.success){
+        let rep2 = []; try{ rep2 = JSON.parse(localStorage.getItem('pt_lifetime_reported') || '[]'); }catch(e){}
+        if(rep2.indexOf(key) < 0){ rep2.push(key); try{ localStorage.setItem('pt_lifetime_reported', JSON.stringify(rep2.slice(-500))); }catch(e){} }
+        window._v4Lifetime191 = {files: r.data.files || 0, bytes: r.data.bytes || 0, at: Date.now()};
+        try{ v4DlTotalsUpd189(); }catch(e){}
+      }
+    }).catch(function(){});
+  }catch(e){}
+}
 function v4GuestPhoneDone(vid){
   if(v4State.user || !vid) return;
   try{
@@ -7619,7 +7935,7 @@ function v4PhoneActiveCount(){
   let n = 0;
   const F = (window._v4Folders || {})[V4_FOLDER_KEY]; if(!F) return 0;
   Object.keys(F.phoneJobs || {}).forEach(function(jk){
-    (F.phoneJobs[jk].items || []).forEach(function(it){ if(it._st === 'starting' || it._st === 'downloading') n++; });
+    (F.phoneJobs[jk].items || []).forEach(function(it){ if((it._st === 'starting' || it._st === 'downloading') && !it._conv) n++; });
   });
   return n;
 }
@@ -7645,6 +7961,10 @@ function v4PhoneSched(){
     for(let ii = 0; ii < job.items.length; ii++){
       if(active >= lim) return;
       const it = job.items[ii];
+      /* Update 191 (Part 11): auto-retry ki bari — backoff
+         pura ho gaya ho to failed item wapas line mein
+         (userStopped ho to kabhi nahi). */
+      if(it._st === 'failed' && it._retryAt && it._retryAt <= Date.now() && !job.userStopped){ it._st = undefined; it._err = ''; it._retryAt = 0; if(job.failed > 0) job.failed--; }
       if(!it._st && !it._hold){ v4PhoneItemStart(job, it); if(it._st === 'starting' || it._st === 'downloading') active++; }
     }
   }
@@ -7688,15 +8008,44 @@ function v4PhoneItemPoll(job, it){
       return;
     }
   }
-  if(ent.status === 'done'){ v4ShowTrackTitle(it.title || ''); it._pct = 100; if(ent.already) it._alreadySkip = true; v4PhoneItemFinish(job, it, 'done', ''); return; }
-  if(ent.status === 'failed'){ v4PhoneItemFinish(job, it, 'failed', ent.error || 'Download fail ho gaya — ↻ se dobara try karein'); return; }
+  if(ent.status === 'done'){ v4ShowTrackTitle(it.title || ''); it._pct = 100; if(ent.already) it._alreadySkip = true; if(!ent.already){ try{ v4LifetimeReport191(it.video_id, (job.format === 'mp3' || job.format === 'm4a') ? 'audio' : 'video', ent.fileName || '', Math.round((parseFloat(ent.totalMB) || 0) * 1048576)); }catch(e){} } v4PhoneItemFinish(job, it, 'done', ''); return; }
+  if(ent.status === 'failed'){
+    const _err191 = ent.error || 'Download fail ho gaya — ↻ se dobara try karein';
+    /* Update 191 (Part 11): AUTO-RETRY — <50MB wali failed
+       phone download khud dobara line mein ati hai (3
+       koshish, 5s/20s/60s backoff, scheduler gate se hi).
+       Size namaloom ya >=50MB ho, user ne job roka ho —
+       kabhi auto-retry nahi. Cap ke baad item Failed
+       mein ASAL wajah ke sath rehta hai. */
+    const _mb191 = parseFloat(ent.totalMB) || 0;
+    if(!job.userStopped && _mb191 > 0 && _mb191 < 50 && (it._try191 || 0) < 3){
+      it._try191 = (it._try191 || 0) + 1;
+      const _bkA191 = [5000, 20000, 60000][it._try191 - 1];
+      it._retryAt = Date.now() + _bkA191;
+      v4PhoneItemFinish(job, it, 'failed', _err191);
+      it._err = _err191 + ' — auto dobara koshish hogi (' + it._try191 + '/3)';
+      v4PhoneJobRender(job);
+      const _bkT191 = it._retryAt;
+      setTimeout(function(){ if(it._st === 'failed' && it._retryAt === _bkT191) v4FolderSched(); }, _bkA191 + 400);
+      return;
+    }
+    v4PhoneItemFinish(job, it, 'failed', _err191); return;
+  }
   if(ent.status === 'stopped'){
     if(it._wantStop){ it._wantStop = false; it._hold = true; v4PhoneItemFinish(job, it, 'ustop', ''); return; }
     /* Apni entry par baghair user-stop ke 'stopped' — ye fail hai;
        'stopped' kabhi khud nahi banta. */
     v4PhoneItemFinish(job, it, 'failed', 'Download ruk gaya — ↻ se dobara try karein'); return;
   }
-  it._pct = ent.percent; it._phase = ent.phase || ''; v4PhoneJobRender(job);
+  it._pct = ent.percent; it._phase = ent.phase || '';
+  /* Update 191 (Part 1): convert phase — item JS scheduler
+     ki ginati se bahar (Java wala download slot bhi
+     convert par khali hota hai); convert shuru hote hi
+     scheduler ko jagao taake waiting item fauran start
+     ho, 99% par line na ruke. */
+  const _cv191 = (ent.phase === 'convert');
+  if(_cv191 !== !!it._conv){ it._conv = _cv191; if(_cv191){ try{ v4FolderSched(); }catch(e){} } }
+  v4PhoneJobRender(job);
 }
 function v4PhoneItemFinish(job, it, st, err){
   if(it._timer){ clearInterval(it._timer); it._timer = null; }
@@ -8894,6 +9243,7 @@ function v4PhoneQueueRestore(){
         it._entId = ent.id; claims[ent.id] = job.key;
         it._st = (ent.status === 'waiting') ? 'starting' : 'downloading';
         it._pct = ent.percent || 0; it._phase = ent.phase || '';
+        it._conv = (ent.phase === 'convert');
         it._timer = setInterval(function(){ v4PhoneItemPoll(job, it); }, 1500);
       }
       else if(si.st === 'failed'){ it._st = 'failed'; if(ent && ent.error) it._err = ent.error; }
@@ -9203,6 +9553,15 @@ function v4AiFolderRefill(){
      restore (server jobs / mukammal records) is ke
      baad, taake ginati dohri na ho. */
   v4PhoneQueueRestore();
+  /* Update 191 (Part 8): refill se pehle folder-milan —
+     gayab files ke records restoredDone mein bhi na
+     ayen; pehle se bhare hue bhi saaf. */
+  try{
+    if(v4StoredReconcile191(true) && F.restoredDone && F.restoredDone.length){
+      const alive191 = {}; (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ if(s && s.videoId) alive191[s.videoId] = 1; });
+      F.restoredDone = F.restoredDone.filter(function(rd){ return alive191[rd.videoId]; });
+    }
+  }catch(e){}
   try{
     const m = JSON.parse(localStorage.getItem('pt_ai_folder_jobs') || '{}');
     Object.keys(m).forEach(function(k){
@@ -9228,12 +9587,15 @@ function v4AiFolderRefill(){
 function v4LSSize(){ let n = 0; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); n += (k || '').length + (localStorage.getItem(k) || '').length; } }catch(e){} return n; }
 async function v4RenderSysClean(){
   const box = v4$('v4-clean-body'); if(!box) return;
-  let cacheN = 0, est = '';
+  let cacheN = 0;
   try{ if(window.caches){ const ks = await caches.keys(); cacheN = ks.length; } }catch(e){}
-  try{ if(navigator.storage && navigator.storage.estimate){ const e2 = await navigator.storage.estimate(); if(e2 && e2.usage) est = ' • kul istemal ~' + (e2.usage / 1048576).toFixed(1) + ' MB'; } }catch(e){}
+  /* Update 191 (Part 10): navigator.storage.estimate() ka
+     'kul istemal' WebView mein wildly inflated ata hai
+     (ghalat/feeka number) — cache row se HATA diya;
+     koi dusra ghair-verified number bhi nahi. */
   const lsKb = Math.round(v4LSSize() / 102.4) / 10;
   box.innerHTML =
-    '<div class="v4-row"><div class="grow">Playza cache (app/browser)<div class="v4-muted">' + cacheN + ' cache dabbe' + est + '</div></div><button class="v4-btn2" onclick="v4CleanCache()">Saaf karein</button></div>' +
+    '<div class="v4-row"><div class="grow">Playza cache (app/browser)<div class="v4-muted">' + cacheN + ' cache dabbe — page ki copies, app tez khulne ke liye</div></div><button class="v4-btn2" onclick="v4CleanCache()">Saaf karein</button></div>' +
     '<div class="v4-row"><div class="grow">Save shuda data (settings, AI chat, lists)<div class="v4-muted">~' + lsKb + ' KB — AI chat ki purani baatein yahin se saaf hongi</div></div><button class="v4-btn2" onclick="v4CleanAiChat()">AI chat saaf</button></div>' +
     '<div class="v4-row"><div class="grow">Server par Playza ki temp files<div class="v4-muted">Pic-pehchan (OCR) ki temp + record ke baghair padi purani files</div></div><button class="v4-btn2" onclick="v4CleanServer(this)">Server saaf karein</button></div>' +
     '<p class="v4-muted" style="margin-top:8px">Aap ki mukammal downloads, account aur dusri apps is se bilkul mehfooz hain.</p>';
@@ -9346,7 +9708,12 @@ function v4OpenSearch(){
   const w = v4$('v4-searchwrap'); if(!w) return;
   w.classList.add('open'); v4Lock(true);
   document.documentElement.classList.add('v4-ovl186');
-  const inp = v4$('v4-sq'); inp.value = '';
+  const inp = v4$('v4-sq');
+  /* Update 191 (Part 7a): search dobara khule to maujooda
+     query box mein REHTI hai — pehle har open par box
+     khali ho jata tha aur results page par naam gayab
+     lagta tha. */
+  inp.value = v4SearchState.q || '';
   v4SuggRender();
   setTimeout(function(){ inp.focus(); }, 80);
 }
@@ -9454,6 +9821,10 @@ function v4RenderSearchBar(){
   const fb = function(id, label){ return '<button data-f="' + id + '" class="' + (f === id ? 'active' : '') + '" onclick="v4SearchFilter(this)">' + label + '</button>'; };
   bar.innerHTML = '<div class="v4-sbar">' + pb('all', 'All') + pb('youtube', 'YouTube') + pb('movies', '🎬 Movies') + pb('songs', '🎵 Songs') + '</div>' +
     '<div class="v4-sbar">' + fb('all', 'Sab') + fb('date', '🆕 Nayi') + fb('long', '⏱ Lambi') + fb('shorts', '⚡ Shorts') + '</div>';
+  /* Update 191 (Part 7a): results page par teeno search
+     boxes mein query barkarar — koi aur render use
+     mita na de. */
+  v4SetSearchBoxes(v4SearchState.q);
 }
 function v4SearchPlatform(el){
   const pf = el.getAttribute('data-pf'); v4SearchState.platform = pf; v4RenderSearchBar();
@@ -11389,7 +11760,10 @@ def api_feed():
                     _srow = [it for it in _srow
                              if (((it.get('id') or {}).get('videoId')
                                   or '') not in _seen_ids)]
-                if len(_srow) < 4:
+                if len(_srow) < 4 and len(pool) > 1:
+                    # Update 191 (Part 5/6a): SEARCH (pool<=1)
+                    # par generic fill NAHI — strip sirf usi
+                    # topic ki; kam mile to kam hi sahi.
                     _have = set()
                     for _x in _srow:
                         _have.add((_x.get('id') or {}).get('videoId') or '')
@@ -11644,6 +12018,12 @@ def api_feed():
                 if vid and vid not in seen_ids:
                     seen_ids.add(vid)
                     merged.append(it)
+        # Update 191 (Part 5): _R ka strip seed ISI section
+        # ke pool se bane — pehle pool purana (aam trending)
+        # rehta tha, is liye Dramas/Kids par bhi aam shorts
+        # ki line ati thi. (total_pages pehle hi asal pool
+        # se gin chuka hai — yahan badalne se asar nahi.)
+        pool = base_pool
         return _R(merged[:30], page < total_pages - 1)
     has_more = page < (total_pages - 1)
     if len(pool) <= 1:
@@ -13389,6 +13769,20 @@ def download_in_background(video_id, format_type, quality, download_id, user_id=
                     _gd = guest_pending.pop(download_id, None)
                     if _gd:
                         _guest_inc(_gd)
+
+                    # Update 191 (Part 9): lifetime ginati —
+                    # direct (ghair-AI) mukammal download
+                    # account ke lifetime mein. AI jobs apne
+                    # gate par ginte hain; ai_ wali ids yahan
+                    # skip (dohri ginati na ho).
+                    try:
+                        if user_id and not str(download_id).startswith('ai_'):
+                            _em191b = _email_for_user_id191(user_id)
+                            if _em191b and video_id:
+                                _kind191b = 'audio' if (format_type or '').lower() in ('mp3', 'm4a', 'audio') else 'video'
+                                _lifetime_add191(_em191b, video_id + '|' + _kind191b + '|' + os.path.basename(file_path), file_size)
+                    except Exception:
+                        pass
 
                     download_progress[download_id] = {
                         'status': 'completed', 'percent': 100, 'speed': '',
@@ -15529,6 +15923,28 @@ def _ai_run_job(job_id, only_idx=None):
                 done += 1
             job['completed_count'] = done
             _save_ai_jobs()
+            _lt191 = None
+            if ok and not _stopped and job.get('account_email'):
+                _es191 = job['episodes_status'][idx]
+                _lt191 = (job.get('account_email'),
+                          _es191.get('video_id') or vid,
+                          parsed.get('format'),
+                          _es191.get('file_path'))
+        if _lt191:
+            # Update 191 (Part 9): server job ki mukammal
+            # item account ke lifetime mein — wohi keying
+            # (videoId|kind|fileName), seen-set dohri
+            # ginati khud rokta hai.
+            try:
+                _em191, _vid191, _fmt191, _fp191 = _lt191
+                _sz191 = 0
+                if _fp191 and os.path.exists(_fp191):
+                    _sz191 = os.path.getsize(_fp191)
+                _kind191 = 'audio' if (_fmt191 or '').lower() in ('mp3', 'm4a') else 'video'
+                if _vid191:
+                    _lifetime_add191(_em191, _vid191 + '|' + _kind191 + '|' + (os.path.basename(_fp191) if _fp191 else ''), _sz191)
+            except Exception:
+                pass
     with ai_jobs_lock:
         total = len(episodes)
         job['status'] = 'completed' if done == total else (
@@ -16120,6 +16536,12 @@ def _ai_candidates(parsed, query=None):
         query = title
         if eps:
             query = f"{title} episode {eps[0]}"
+    # Update 191 (Part 3): song command par talash mein
+    # 'song' ka bias — warna 'Pakistani shaadi song' se
+    # shaadi ki films / khana ata tha, ganay nahi.
+    _is_song191 = (parsed.get('category') == 'song') and not eps
+    if _is_song191 and 'song' not in (query or '').lower():
+        query = ((query or title) + ' song').strip()
     _age_warm = threading.Thread(
         target=lambda: _ai182_wide_map(query,
                                        time.monotonic() + 6),
@@ -16175,6 +16597,19 @@ def _ai_candidates(parsed, query=None):
         # Update 181 (C1): pehli item = exact match (relevance
         # #1) apni jagah; baqi SAB date ki line mein.
         out = _ai_sort_cands_date(out, pin_first=True)
+        if _is_song191:
+            # Update 191 (Part 3): gana-nishan wali pehle
+            # (stable partition — har group ke andar 181
+            # wali tartib mehfooz), baqi baad mein.
+            _mk191 = ('song', 'official audio', 'audio',
+                      'lyrics', 'ost', 'gana', 'geet', 'track',
+                      'album', 'mp3')
+            out = ([x for x in out
+                    if any(m in (x.get('title') or '').lower()
+                           for m in _mk191)]
+                   + [x for x in out
+                      if not any(m in (x.get('title') or '').lower()
+                                 for m in _mk191)])
     return out
 
 
@@ -16432,6 +16867,7 @@ def _ai_create_direct_job(items, parsed_like, guest_device,
             'run_at_epoch': time.time(),
             'created_at': datetime.now().isoformat(),
             'direct_items': items, 'guest_device': guest_device,
+            'account_email': _auto_backup_email187(),
             'episodes_status': [{'episode': None, 'status': 'pending',
                                  'title': _it['title']} for _it in items],
             'completed_count': 0, 'total_count': len(items)}
@@ -16689,6 +17125,151 @@ def api_ai_auto_backup_set():
     except Exception:
         return jsonify({'error': 'Backup save nahi ho saka'}), 400
     return jsonify({'success': True})
+
+
+# ============================================================
+# Update 191 (Part 9): LIFETIME download ginati — account
+# se bandhi, server par mehfooz (DATA_DIR/lifetime_stats
+# .json; Update 187 wali hi rawish: lock + atomic
+# replace). Record: {files, bytes, seeded, keys[]} —
+# keys bounded seen-set hai: ek hi download
+# (videoId|kind|fileName) dobara report ho to ginati
+# NAHI barhti (retry / re-render par double count
+# kabhi nahi). Sirf logged-in session; guest ko 401.
+# ============================================================
+_LIFETIME_PATH191 = os.path.join(DATA_DIR, 'lifetime_stats.json')
+_LIFETIME_LOCK191 = threading.Lock()
+_LIFETIME_KEYS_MAX191 = 1000
+
+
+def _lifetime_load191():
+    try:
+        if os.path.exists(_LIFETIME_PATH191):
+            with open(_LIFETIME_PATH191, encoding='utf-8') as _f:
+                _d = json.load(_f)
+            if isinstance(_d, dict):
+                return _d
+    except Exception:
+        pass
+    return {}
+
+
+def _lifetime_write191(_d):
+    _tmp = _LIFETIME_PATH191 + '.tmp'
+    with open(_tmp, 'w', encoding='utf-8') as _f:
+        json.dump(_d, _f)
+    os.replace(_tmp, _LIFETIME_PATH191)
+
+
+def _email_for_user_id191(uid):
+    try:
+        if not uid:
+            return None
+        conn = get_db_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute('SELECT email FROM users WHERE id = ?', (uid,))
+            row = cur.fetchone()
+        finally:
+            conn.close()
+        if not row:
+            return None
+        em = (row['email'] or '').strip().lower()
+        return em or None
+    except Exception:
+        return None
+
+
+def _lifetime_add191(email, key, nbytes):
+    """Ek mukammal download ginno. Wapas (record, counted) —
+    key pehle se seen ho to counted=False, totals wohi."""
+    if not email or not key:
+        return None, False
+    try:
+        nb = max(0, int(nbytes or 0))
+    except Exception:
+        nb = 0
+    with _LIFETIME_LOCK191:
+        _d = _lifetime_load191()
+        _rec = _d.get(email)
+        if not isinstance(_rec, dict):
+            _rec = {'files': 0, 'bytes': 0, 'seeded': False, 'keys': []}
+        _keys = _rec.get('keys') or []
+        if key in _keys:
+            return _rec, False
+        _keys.append(key)
+        _rec['keys'] = _keys[-_LIFETIME_KEYS_MAX191:]
+        _rec['files'] = int(_rec.get('files') or 0) + 1
+        _rec['bytes'] = int(_rec.get('bytes') or 0) + nb
+        _d[email] = _rec
+        _lifetime_write191(_d)
+        return _rec, True
+
+
+@app.route('/api/stats/lifetime', methods=['GET'])
+def api_stats_lifetime_get():
+    _em = _auto_backup_email187()
+    if not _em:
+        return jsonify({'error': 'Pehle sign in karein',
+                        'login_required': True}), 401
+    # Seed (Part 9c): pehli dafa client apne maujooda
+    # mukammal records ka khulasa bhejta hai (files +
+    # bytes) — wohi shuruaati lifetime ban jata hai,
+    # SIRF ek dafa (seeded nishan ke baad phir kabhi
+    # nahi, warna har render par totals reset hon ge).
+    try:
+        _sf = max(0, int(request.args.get('seed_files') or 0))
+    except Exception:
+        _sf = 0
+    try:
+        _sb = max(0, min(int(request.args.get('seed_bytes') or 0),
+                         1 << 42))
+    except Exception:
+        _sb = 0
+    with _LIFETIME_LOCK191:
+        _d = _lifetime_load191()
+        _rec = _d.get(_em)
+        if not isinstance(_rec, dict):
+            _rec = {'files': _sf, 'bytes': _sb, 'seeded': True,
+                    'keys': []}
+            _d[_em] = _rec
+            _lifetime_write191(_d)
+        elif not _rec.get('seeded'):
+            if not _rec.get('files') and not _rec.get('bytes') \
+                    and (_sf or _sb):
+                _rec['files'] = _sf
+                _rec['bytes'] = _sb
+            _rec['seeded'] = True
+            _d[_em] = _rec
+            _lifetime_write191(_d)
+    return jsonify({'success': True,
+                    'files': int(_rec.get('files') or 0),
+                    'bytes': int(_rec.get('bytes') or 0)})
+
+
+@app.route('/api/stats/lifetime', methods=['POST'])
+def api_stats_lifetime_post():
+    _em = _auto_backup_email187()
+    if not _em:
+        return jsonify({'error': 'Pehle sign in karein',
+                        'login_required': True}), 401
+    _data = request.get_json(silent=True)
+    if not isinstance(_data, dict):
+        _data = {}
+    _key = str(_data.get('key') or '').strip()
+    if not _key or len(_key) > 300:
+        return jsonify({'error': 'Key durust nahi hai'}), 400
+    try:
+        _nb = int(_data.get('bytes') or 0)
+    except Exception:
+        return jsonify({'error': 'Bytes durust nahi hain'}), 400
+    _nb = max(0, min(_nb, 1 << 42))
+    _rec, _counted = _lifetime_add191(_em, _key, _nb)
+    if _rec is None:
+        return jsonify({'error': 'Ginati nahi ho saki'}), 400
+    return jsonify({'success': True, 'counted': _counted,
+                    'files': int(_rec.get('files') or 0),
+                    'bytes': int(_rec.get('bytes') or 0)})
 
 
 # Update 109: ready channel lists (Mere Shows / Channel Mode / Taza)
@@ -17251,6 +17832,7 @@ def api_ai_command():
                     'created_at': datetime.now().isoformat(),
                     'direct_items': _direct,
                     'guest_device': _ai_guest_device,
+                    'account_email': _auto_backup_email187(),
                     'episodes_status': [{'episode': None, 'status': 'pending',
                                          'title': _it['title']} for _it in _direct],
                     'completed_count': 0, 'total_count': len(_direct)}
@@ -17370,10 +17952,18 @@ def api_ai_command():
         _qexp2 = bool(re.search(
             r'\d{3,4}\s*p\b|3gp|\bmp3\b|\bm4a\b', text.lower()))
         _lbl = parsed.get('title') or parsed.get('category') or ''
+        # Update 191 (Part 3): song list par 'All episodes'
+        # wala button NAHI — ganon ki episodes nahi hotin.
+        # Sirf MP3 mangi ho (aur episodes na mangi hon) to
+        # bhi show button nahi.
+        _show191 = parsed.get('title') or ''
+        if parsed.get('category') == 'song' or \
+                (parsed.get('format') == 'mp3' and not _eps):
+            _show191 = ''
         return jsonify({
             'success': True, 'intent': 'candidates',
             'parsed': parsed, 'candidates': _cands,
-            'qexp': _qexp2, 'show': parsed.get('title') or '',
+            'qexp': _qexp2, 'show': _show191,
             'message': (f"🔎 '{_lbl}' ke ye {len(_cands)} results mile "
                         f"— jin par ✓ select karein ge, sirf wahi "
                         f"download hongi:")})
@@ -17711,6 +18301,7 @@ def api_ai_command():
                 'created_at': datetime.now().isoformat(),
                 'direct_items': _items,
                 'guest_device': _ai_guest_device,
+                'account_email': _auto_backup_email187(),
                 'episodes_status': [{'episode': None, 'status': 'pending',
                                      'title': _it['title']} for _it in _items],
                 'completed_count': 0, 'total_count': len(_items)}
@@ -17742,6 +18333,7 @@ def api_ai_command():
                     'created_at': datetime.now().isoformat(),
                     'direct_items': _direct,
                     'guest_device': _ai_guest_device,
+                    'account_email': _auto_backup_email187(),
                     'episodes_status': [{'episode': None, 'status': 'pending',
                                          'title': _direct[0]['title']}],
                     'completed_count': 0, 'total_count': 1}
@@ -17839,6 +18431,7 @@ def api_ai_command():
         'run_at_epoch': run_at, 'created_at': datetime.now().isoformat(),
         'episodes_status': [{'episode': ep, 'status': 'pending'} for ep in episodes],
         'guest_device': _ai_guest_device,
+        'account_email': _auto_backup_email187(),
         'completed_count': 0, 'total_count': len(episodes)
     }
     with ai_jobs_lock:
@@ -18261,6 +18854,7 @@ def api_ai_image():
                'created_at': datetime.now().isoformat(),
                'direct_items': [{'video_id': vid, 'title': vtitle}],
                'guest_device': _img_guest_device,
+               'account_email': _auto_backup_email187(),
                'episodes_status': [{'episode': None, 'status': 'pending', 'title': vtitle}],
                'completed_count': 0, 'total_count': 1}
         with ai_jobs_lock:
