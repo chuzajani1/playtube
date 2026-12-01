@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 104  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 105  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1869,7 +1869,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">104</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">105</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -7546,12 +7546,17 @@ function v4CandGo(el){
   if(_oldQ && _oldQ.getAttribute('data-sig') === _sig){ v4$('v4-ai-msgs').appendChild(_oldQ); window.scrollTo(0, document.body.scrollHeight); return; }
   if(_oldQ) _oldQ.remove();
   const _isSong191 = (ctx.category === 'song' || ctx.kind === 'songs');
-  const b = v4AiBubble(_isSong191 ? ('✔ ' + items.length + ' songs select ho gaye — MP3 ki kis quality mein download karun?') : ('✔ ' + items.length + ' videos select ho gayin — Kis quality mein download karun?'));
+  const b = v4AiBubble(_isSong191 ? ('✔ ' + items.length + ' songs select ho gaye — MP3 ya video ki kis quality mein download karun?') : ('✔ ' + items.length + ' videos select ho gayin — Kis quality mein download karun?'));
   b.id = 'v4-ai-quality'; b.setAttribute('data-sig', _sig);
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
-  /* Update 191 (Part 3c): SONG list par quality card mein
-     SIRF MP3 (128/192/320 kbps) — video quality nahi. */
-  const _qopts109 = _isSong191 ? [['MP3 128 kbps','mp3','128'],['MP3 192 kbps','mp3','192'],['MP3 320 kbps','mp3','320']] : (ctx.kind === 'songs' ? [['MP3','mp3'],['360p','mp4'],['720p','mp4'],['1080p','mp4']] : [['360p','mp4'],['720p','mp4'],['1080p','mp4'],['MP3','mp3']]);
+  /* Update 194: SONG list par quality card mein DONO
+     options — MP3 (128/192/320 kbps) AUR video
+     (360p/720p/1080p, aam candidate flow wale hi labels).
+     Update 191 Part 3c ki sirf-MP3 wali tangi wapas li
+     gayi — user gaano ko video mein bhi download kar
+     sakta hai; jo button tap ho, wahi format+quality
+     poori selection par v4CandStart se lagti hai. */
+  const _qopts109 = _isSong191 ? [['MP3 128 kbps','mp3','128'],['MP3 192 kbps','mp3','192'],['MP3 320 kbps','mp3','320'],['360p','mp4'],['720p','mp4'],['1080p','mp4']] : (ctx.kind === 'songs' ? [['MP3','mp3'],['360p','mp4'],['720p','mp4'],['1080p','mp4']] : [['360p','mp4'],['720p','mp4'],['1080p','mp4'],['MP3','mp3']]);
   _qopts109.forEach(function(qo){
     const ob = document.createElement('button'); ob.className = 'v4-btn2'; ob.textContent = qo[0];
     /* Update 189: is quality par KUL size button ke
