@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 103  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 104  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1869,7 +1869,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">103</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">104</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2059,6 +2059,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-row" id="v4-set-dlpath-row" style="display:none"><div class="grow">Download folder (APK)<div class="v4-muted" id="v4-set-dlpath">Downloads/Playza</div></div><button class="v4-btn2" onclick="v4PickFolder()">Folder chunein</button></div>
       <div class="v4-row"><div class="grow">Default quality</div><select id="v4-set-quality" class="v4-input" style="width:130px;margin:0" onchange="v4SaveSettings()"><option>144p</option><option>240p</option><option>360p</option><option>480p</option><option>720p</option><option>3gp</option></select></div>
       <div class="v4-row"><div class="grow">Ek sath downloads</div><select id="v4-set-conc" class="v4-input" style="width:130px;margin:0" onchange="v4SaveSettings()"><option>1</option><option>2</option><option>3</option><option>5</option></select></div>
+      <div class="v4-row"><div class="grow">Ek sath MP3 banana</div><select id="v4-set-conv" class="v4-input" style="width:130px;margin:0" onchange="v4SaveSettings()"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
       <div class="v4-row"><div class="grow">Speed limit</div><select id="v4-set-speed" class="v4-input" style="width:130px;margin:0" onchange="v4SaveSettings()"><option>Unlimited</option><option>1 MB/s</option><option>2 MB/s</option><option>5 MB/s</option></select></div>
       <div class="v4-row"><div class="grow">Sirf Wi-Fi par download</div><button class="v4-switch" id="v4-set-wifi" onclick="v4ToggleSetting('wifiOnly',this)"><i></i></button></div>
       <div class="v4-row"><div class="grow">Download in background<div class="v4-muted">Off ho to app peeche jane par nayi downloads start nahi hongi aur HD (merge) downloads ruk jayengi</div></div><button class="v4-switch" id="v4-set-bgdl" onclick="v4ToggleSetting('bgDl',this)"><i></i></button></div>
@@ -2343,7 +2344,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
 <script id="v4-js">
 /* ================= Playza v4 UI logic ================= */
 const v4State = {user:null, config:null, view:'home',
-  settings:{folder:'Playza', defQuality:'360p', maxConc:3, speed:'Unlimited', wifiOnly:false, notify:true, bgDl:true, autoMini:true},
+  settings:{folder:'Playza', defQuality:'360p', maxConc:3, convConc:2, speed:'Unlimited', wifiOnly:false, notify:true, bgDl:true, autoMini:true},
   loadedYt:0, loadedMu:0, platsDone:0};
 try{ const _s = JSON.parse(localStorage.getItem('pt_v4_settings') || 'null'); if(_s) v4State.settings = Object.assign(v4State.settings, _s); }catch(e){}
 const v4Videos = {};
@@ -5819,7 +5820,7 @@ function v4PhoneRowHtml(p){
   let t2 = '', btns = '';
   const pid = v4Esc(p.id || '');
   if(p.status === 'running'){
-    t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • 🔄 MP3 ban raha hai…' : '');
+    t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + v4ConvTxt193(p) + '</span>' : '');
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'paused'){
     t2 = '⏸ Pause hai — ' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
@@ -6202,21 +6203,14 @@ function v4DlTotalsUpd189(){
   if(t.vn) parts.push('🎬 Video: ' + t.vn + ' — ' + ap + v4FmtMB189(t.vmb));
   if(t.an) parts.push('🎵 Audio: ' + t.an + ' — ' + ap + v4FmtMB189(t.amb));
   if(parts.length) h += '<div style="font-weight:600;font-size:.8rem;opacity:.85;margin-top:3px">' + parts.join(' • ') + '</div>';
-  /* Update 191 (Part 9): lifetime line — logged-in par
-     server ke account totals; guest par sirf local
-     records se, '(is phone par)' label ke sath. Data
-     na ho to line NAHI — jhooti ginati kabhi nahi. */
-  let lt191 = null;
-  if(v4State.user){
-    if(window._v4Lifetime191) lt191 = {files: window._v4Lifetime191.files || 0, mb: (window._v4Lifetime191.bytes || 0) / 1048576, guest: false};
-    if(!window._v4Lifetime191 || Date.now() - (window._v4Lifetime191.at || 0) > 30000) v4LifetimeFetch191();
-  } else {
-    const gs191 = v4LifetimeLocalSeed191();
-    if(gs191.files) lt191 = {files: gs191.files, mb: gs191.bytes / 1048576, guest: true};
-  }
-  if(lt191 && lt191.files) h += '<div style="font-weight:600;font-size:.8rem;opacity:.85;margin-top:3px">♾ Lifetime kul' + (lt191.guest ? ' (is phone par)' : '') + ': ' + lt191.files + ' files — ' + v4FmtMB189(lt191.mb) + '</div>';
-  const wk192 = v4WeekStats192();
-  if(wk192.n) h += '<div style="font-weight:600;font-size:.8rem;opacity:.85;margin-top:3px">🗓 Is hafte: ' + wk192.n + ' files — ' + v4FmtMB189(wk192.mb) + (wk192.top ? (' • Sab se zyada: ' + v4Esc(wk192.top)) : '') + '</div>';
+  /* Update 193: lifetime EK saaf line — hamesha sirf
+     BARHTI hai: mustaqil local counter (records delete
+     hon to bhi kam NAHI hoti) aur server value mein se
+     jo bari ho wahi dikhti hai. Hafta wali line
+     user ne khatam kar di (192 Option 18 reversed). */
+  if(v4State.user && (!window._v4Lifetime191 || Date.now() - (window._v4Lifetime191.at || 0) > 30000)) v4LifetimeFetch191();
+  const lt193 = v4LifetimeValue193();
+  if(lt193.files) h += '<div style="font-weight:600;font-size:.8rem;opacity:.85;margin-top:3px">♾ Lifetime: ' + lt193.files + ' files — ' + v4FmtMB189(lt193.bytes / 1048576) + '</div>';
   if(h !== el.innerHTML) el.innerHTML = h;
   el.style.display = '';
 }
@@ -6364,6 +6358,7 @@ function v4PhoneDlRender(){
       const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = (p.doneMB || '0') + ' / ' + (p.totalMB || '?') + ' MB';
       const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
       const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
+      const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = v4ConvTxt193(p);
     });
   }
   const acEl2 = v4$('v4-dl-actcount');
@@ -6553,7 +6548,7 @@ function v4DlMiniRow(a){
   if(a.kind === 'phone'){
     const p = a.it, pct = p.percent || 0;
     let meta;
-    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '🔄 MP3 ban raha hai…' : '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>';
+    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>';
     else if(p.status === 'paused') meta = '⏸ Paused — ' + pct + '%';
     else meta = '⏳ Waiting — bari aane par start hogi';
     return '<div class="v4-dlrow" data-prow="' + v4Esc(p.id || '') + '">' + (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>') + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div><div class="v4-bar"><i data-pdbar style="width:' + pct + '%"></i></div><div class="t2">' + meta + '</div></div></div>';
@@ -6616,6 +6611,7 @@ function v4DlingRender(){
       const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = (p.doneMB || '0') + ' / ' + (p.totalMB || '?') + ' MB';
       const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
       const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
+      const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = v4ConvTxt193(p);
     });
     srv.forEach(function(a){
       const row = box.querySelector('[data-srow="' + a.id + '"]'); if(!row) return;
@@ -7841,12 +7837,58 @@ function v4LifetimeFetch191(){
     if(r && r.ok && r.data && r.data.success){ window._v4Lifetime191 = {files: r.data.files || 0, bytes: r.data.bytes || 0, at: Date.now()}; try{ v4DlTotalsUpd189(); }catch(e){} }
   }).catch(function(){ _v4Lt191Busy = false; });
 }
+/* Update 193: mustaqil LOCAL lifetime counter — sirf
+   BARHTA hai, kabhi kam nahi hota. Records delete/prune
+   hon to bhi ye waisa hi rehta hai (records se derive
+   NAHI hota); pehli dafa maujooda records se seed hota
+   hai aur unki keys counted-set mein pehle se daal di
+   jati hain taake unki dobara ginati na ho. */
+function v4LifetimeLocalGet193(seed){
+  let c = null;
+  try{ c = JSON.parse(localStorage.getItem('pt_lifetime_local193') || 'null'); }catch(e){}
+  if(c && typeof c.files === 'number') return {files: c.files || 0, bytes: c.bytes || 0};
+  if(!seed) return {files: 0, bytes: 0};
+  const sd = v4LifetimeLocalSeed191();
+  c = {files: sd.files || 0, bytes: sd.bytes || 0};
+  try{ localStorage.setItem('pt_lifetime_local193', JSON.stringify(c)); }catch(e){}
+  try{
+    let cs = JSON.parse(localStorage.getItem('pt_lifetime_counted193') || '[]');
+    (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ if(s && s.videoId && s.fileName){ const k = v4LifetimeKey191(s.videoId, v4RecKind(s), s.fileName); if(cs.indexOf(k) < 0) cs.push(k); } });
+    localStorage.setItem('pt_lifetime_counted193', JSON.stringify(cs.slice(-500)));
+  }catch(e){}
+  return c;
+}
+function v4LifetimeLocalAdd193(key, bytes){
+  try{
+    let cs = JSON.parse(localStorage.getItem('pt_lifetime_counted193') || '[]');
+    if(cs.indexOf(key) >= 0) return false;
+    cs.push(key);
+    localStorage.setItem('pt_lifetime_counted193', JSON.stringify(cs.slice(-500)));
+    const c = v4LifetimeLocalGet193(true);
+    c.files += 1; c.bytes += Math.max(0, Math.round(bytes || 0));
+    localStorage.setItem('pt_lifetime_local193', JSON.stringify(c));
+    return true;
+  }catch(e){ return false; }
+}
+/* Dikhai dene wali lifetime qeemat: local counter aur
+   server value mein se jo BARI ho (files pehle, phir
+   bytes) — koi update ya record-delete use kam nahi
+   kar sakta. */
+function v4LifetimeValue193(){
+  let best = v4LifetimeLocalGet193(true);
+  if(window._v4Lifetime191){
+    const srv = {files: window._v4Lifetime191.files || 0, bytes: window._v4Lifetime191.bytes || 0};
+    if(srv.files > best.files || (srv.files === best.files && srv.bytes > best.bytes)) best = srv;
+  }
+  return best;
+}
 function v4LifetimeReport191(videoId, kind, fileName, bytes){
   try{
     if(!videoId || !fileName) return;
     const key = v4LifetimeKey191(videoId, kind, fileName);
     let rep = []; try{ rep = JSON.parse(localStorage.getItem('pt_lifetime_reported') || '[]'); }catch(e){}
     if(rep.indexOf(key) >= 0) return;
+    v4LifetimeLocalAdd193(key, bytes);
     if(!v4State.user){
       rep.push(key);
       try{ localStorage.setItem('pt_lifetime_reported', JSON.stringify(rep.slice(-500))); }catch(e){}
@@ -8008,6 +8050,34 @@ function v4SyncDlLimit(){
     PlayTubeApp.setDlLimit('' + n);
   }catch(e){}
 }
+function v4ConvLimit(){
+  const n = parseInt((v4State.settings && v4State.settings.convConc) || 2, 10);
+  return (n >= 1 && n <= 5) ? n : 2;
+}
+/* Update 193: 'Ek sath MP3 banana' ki had JAVA ko bhi
+   bhejo (setDlLimit ki tarah) — conversion gate wahan
+   hai; native SharedPreferences mein bhi mehfooz hoti
+   hai taake app dobara khulne par bhi laagu rahe. */
+function v4SyncConvLimit(){
+  try{
+    if(!(window.PlayTubeApp && PlayTubeApp.setConvertLimit)) return;
+    const n = v4ConvLimit();
+    if(window._v4ConvLimSent === n) return;
+    window._v4ConvLimSent = n;
+    PlayTubeApp.setConvertLimit('' + n);
+  }catch(e){}
+}
+/* Update 193: conversion ka ASAL label — line mein ho
+   to waiting, percent maloom ho to asal percent, warna
+   guzra hua waqt (v4Dur). Percent kabhi invent NAHI
+   hota. */
+function v4ConvTxt193(p){
+  if(!p) return '';
+  if(p.convWait) return '⏳ MP3 line mein hai…';
+  if(typeof p.convPct === 'number' && p.convPct >= 0) return '🔄 MP3 ban raha hai • ' + p.convPct + '%';
+  if(p.convSec > 0) return '🔄 MP3 ban raha hai (' + v4Dur(p.convSec) + ')';
+  return '🔄 MP3 ban raha hai…';
+}
 function v4PhoneActiveCount(){
   let n = 0;
   const F = (window._v4Folders || {})[V4_FOLDER_KEY]; if(!F) return 0;
@@ -8028,6 +8098,7 @@ function v4SrvActiveCount(){
 }
 function v4PhoneSched(){
   v4SyncDlLimit();
+  v4SyncConvLimit();
   const F = (window._v4Folders || {})[V4_FOLDER_KEY]; if(!F) return;
   const jobs = Object.keys(F.phoneJobs || {}).map(function(jk){ return F.phoneJobs[jk]; }).sort(function(a, b){ return a.id - b.id; });
   for(let ji = 0; ji < jobs.length; ji++){
@@ -8123,6 +8194,7 @@ function v4PhoneItemPoll(job, it){
     v4PhoneItemFinish(job, it, 'failed', 'Download ruk gaya — ↻ se dobara try karein'); return;
   }
   it._pct = ent.percent; it._phase = ent.phase || '';
+  it._convPct = (typeof ent.convPct === 'number') ? ent.convPct : -1; it._convWait = !!ent.convWait; it._convSec = ent.convSec || 0;
   /* Update 191 (Part 1): convert phase — item JS scheduler
      ki ginati se bahar (Java wala download slot bhi
      convert par khali hota hai); convert shuru hote hi
@@ -9366,6 +9438,7 @@ function v4PhoneQueueRestore(){
         it._entId = ent.id; claims[ent.id] = job.key;
         it._st = (ent.status === 'waiting') ? 'starting' : 'downloading';
         it._pct = ent.percent || 0; it._phase = ent.phase || '';
+        it._convPct = (typeof ent.convPct === 'number') ? ent.convPct : -1; it._convWait = !!ent.convWait; it._convSec = ent.convSec || 0;
         it._conv = (ent.phase === 'convert');
         it._timer = setInterval(function(){ v4PhoneItemPoll(job, it); }, 1500);
       }
@@ -9423,7 +9496,7 @@ function v4AiFolderRowHtml(F, r){
   let icon, right = '', bar = '';
   const st = r.status;
   if(st === 'completed') icon = '<span class="v4-ai-ic ok">✓</span>';
-  else if(st === 'downloading'){ icon = '<span class="v4-ai-ic dl">⬇</span>'; right = '<span class="pct">' + (r.phase === 'convert' ? '🔄 MP3 ban raha hai…' : (r.pct || 0) + '%') + '</span>'; bar = '<div class="v4-ai-bar"><i style="width:' + (r.pct || 0) + '%"></i></div>'; }
+  else if(st === 'downloading'){ icon = '<span class="v4-ai-ic dl">⬇</span>'; right = '<span class="pct">' + (r.phase === 'convert' ? v4ConvTxt193(r) : (r.pct || 0) + '%') + '</span>'; bar = '<div class="v4-ai-bar"><i style="width:' + (r.pct || 0) + '%"></i></div>'; }
   else if(st === 'searching'){ icon = '<span class="v4-ai-ic dl">⬇</span>'; right = '<span class="pct">…</span>'; }
   else if(st === 'failed') icon = '<span class="v4-ai-ic bad">✗</span>';
   else if(st === 'stopped') icon = '<span class="v4-ai-ic stop">⏹</span>';
@@ -9471,7 +9544,7 @@ function v4AiFolderRender(key){
       else if(it._st === 'failed') st = 'failed';
       else if(it._st === 'starting' || it._st === 'downloading') st = 'downloading';
       else if(it._st === 'ustop' || it._hold || job.userStopped) st = 'stopped';
-      rows.push({title: it.title || '', status: st, pct: it._pct || 0, phase: it._phase || '', kind:'phone', jobKey: jk, idx: i, ord: rows.length, seq: job.id || 0, err: it._err || ''});
+      rows.push({title: it.title || '', status: st, pct: it._pct || 0, phase: it._phase || '', convPct: (typeof it._convPct === 'number' ? it._convPct : -1), convWait: !!it._convWait, convSec: it._convSec || 0, kind:'phone', jobKey: jk, idx: i, ord: rows.length, seq: job.id || 0, err: it._err || ''});
     });
   });
   Object.keys(F.serverJobs || {}).forEach(function(jid){
@@ -10234,6 +10307,7 @@ function v4FillSettings(){
   v4$('v4-set-folder').value = s.folder;
   v4$('v4-set-quality').value = s.defQuality;
   v4$('v4-set-conc').value = String(s.maxConc);
+  const cv193 = v4$('v4-set-conv'); if(cv193) cv193.value = String(s.convConc || 2);
   v4$('v4-set-speed').value = s.speed;
   v4SwitchUI('v4-set-wifi', s.wifiOnly);
   v4SwitchUI('v4-set-notify', s.notify);
@@ -10264,6 +10338,8 @@ function v4SaveSettings(silent){
   const q = v4$('v4-set-quality'); if(q) s.defQuality = q.value;
   const c = v4$('v4-set-conc'); if(c) s.maxConc = parseInt(c.value);
   v4SyncDlLimit();
+  const cc = v4$('v4-set-conv'); if(cc) s.convConc = parseInt(cc.value);
+  v4SyncConvLimit();
   const sp = v4$('v4-set-speed'); if(sp) s.speed = sp.value;
   try{ localStorage.setItem('pt_v4_settings', JSON.stringify(s)); }catch(e){}
   try{ v4FullBackupPush192(); }catch(e){}
@@ -10795,29 +10871,6 @@ function v4LibSearchRender192(q){
   try{ (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ if(s && s.videoId && !s.priv && match(s.title)){ seen[s.videoId] = 1; have.push({c: {video_id: s.videoId, title: s.title}, rec: s}); } }); }catch(e){}
   try{ ((window.v4DlData && v4DlData.list) || []).forEach(function(d){ if(d && d.videoId && !seen[d.videoId] && (d.status === 'completed' || d.status === 'done') && match(d.title)){ seen[d.videoId] = 1; have.push({c: {video_id: d.videoId, title: d.title}, rec: {server: true, title: d.title || '', quality: d.quality || d.format || '', fileName: ''}}); } }); }catch(e){}
   el.innerHTML = have.length ? v4LibSectionHtml192(have.slice(0, 6)) : '';
-}
-
-/* ---------- Option 18: hafta ka hisaab (asal records se) ---------- */
-function v4WeekStats192(){
-  const cut = Date.now() - 7 * 24 * 3600 * 1000;
-  let n = 0, mb = 0; const byId = {};
-  const add = function(vid, title, sizeMB, ts){
-    if(!ts || ts < cut) return;
-    n++; mb += sizeMB || 0;
-    const k = vid || title || '';
-    if(k){ byId[k] = byId[k] || {n: 0, title: title || ''}; byId[k].n++; }
-  };
-  try{ (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ if(s && !s.priv) add(s.videoId, s.title, Number(s.totalMB) || 0, Number(s.ts) || 0); }); }catch(e){}
-  try{ ((window.v4DlData && v4DlData.list) || []).forEach(function(d){
-    if(!d || (d.status !== 'completed' && d.status !== 'done')) return;
-    let ts = d.completed_at || d.created_at || d.ts || 0;
-    if(typeof ts === 'string') ts = Date.parse(ts) || 0;
-    if(typeof ts === 'number' && ts > 0 && ts < 1e12) ts = ts * 1000;
-    add(d.videoId, d.title, (Number(d.file_size) || 0) / 1048576, ts);
-  }); }catch(e){}
-  let top = '';
-  Object.keys(byId).forEach(function(k){ if(!top || byId[k].n > byId[top].n) top = k; });
-  return {n: n, mb: mb, top: top ? (byId[top].title || '') : ''};
 }
 
 /* ---------- Option 2: Meri Lists ---------- */
