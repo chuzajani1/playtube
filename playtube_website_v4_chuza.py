@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 105  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 106  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1869,7 +1869,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">105</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">106</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -5573,7 +5573,7 @@ function v4AiQueueList(live){
       if(it.video_id && liveVids[it.video_id]) return;
       let st = 'waiting';
       if(it._st === 'failed') st = 'failed';
-      else if(it._st === 'ustop' || it._hold || job.userStopped) st = 'held';
+      else if(it._st === 'ustop' || it._st === 'paused' || it._hold || job.userStopped) st = 'held';
       out.push({title: it.title || '', st: st, jobKey: jk, idx: i, quality: job.quality || '', err: it._err || ''});
     });
   });
@@ -5603,6 +5603,11 @@ function v4QueueToggle(el, hold){
   if(hold){ it._hold = true; }
   else {
     it._hold = false; it._wantStop = false; if(it._st === 'ustop') it._st = undefined;
+    /* Update 195: queue row par paused item ka matlab hai
+       us ki native entry gayab hai (warna row banti hi
+       nahi — live wali native row dikhti hai) — line mein
+       wapas hi asal rasta hai. */
+    if(it._st === 'paused'){ it._st = undefined; it._entId = null; }
     if(job.userStopped){ job.userStopped = false; (job.items || []).forEach(function(o){ if(o !== it && !o._st) o._hold = true; }); }
   }
   try{ v4PhoneJobRender(job); }catch(e){}
@@ -6644,15 +6649,22 @@ function v4DlCtlMode(c){
 }
 function v4DlCtlCounts(){
   let active = 0, resumable = 0;
+  const livePaused195 = {};
   (window._v4LastLive || []).forEach(function(p){
     if(p.status === 'running' || p.status === 'starting' || p.status === 'waiting') active++;
-    else if(p.status === 'paused') resumable++;
+    else if(p.status === 'paused'){ resumable++; livePaused195[p.id] = 1; }
   });
   Object.keys(window._v4PhoneJobs || {}).forEach(function(jk){
     const job = window._v4PhoneJobs[jk]; if(!job) return;
     (job.items || []).forEach(function(it){
       if(it._st === 'deleted' || it._st === 'done' || it._st === 'failed') return;
       if(it._hold || it._st === 'ustop' || job.userStopped) resumable++;
+      /* Update 195: paused item jis ki entry live list
+         mein NAHI (orphan) wo bhi Continue se chal sakta
+         hai — ginati mein shamil, warna Sab Continue
+         button hi gayab ho jata. Live wali dohari ginati
+         NAHI (upar native loop gin chuka). */
+      else if(it._st === 'paused' && !(it._entId && livePaused195[it._entId])) resumable++;
     });
   });
   (window._v4SrvActives || []).forEach(function(a){ if(a.s.status === 'paused') resumable++; else active++; });
@@ -6693,11 +6705,24 @@ function v4DlPauseAll(){
 }
 function v4DlContinueAll(){
   let n = 0;
+  /* Update 195: paused job items ka faisla un ki ASAL
+     native entry dekh kar — entry zinda + paused ho to
+     neeche wala native loop phoneDlResume kar dega; item
+     ka _st yahan saaf karna scheduler se NAYA download
+     submit karwa deta tha (convert wali mehnat zaya). */
+  const liveMap195 = {};
+  try{ JSON.parse((window.PlayTubeApp && PlayTubeApp.phoneDlState && PlayTubeApp.phoneDlState()) || '[]').forEach(function(p){ liveMap195[p.id] = p; }); }catch(e){}
   Object.keys(window._v4PhoneJobs || {}).forEach(function(jk){
     const job = window._v4PhoneJobs[jk]; if(!job) return;
     let had = false;
     (job.items || []).forEach(function(it){
       if(it._st === 'deleted' || it._st === 'done' || it._st === 'failed') return;
+      if(it._st === 'paused'){
+        const le195 = it._entId ? liveMap195[it._entId] : null;
+        if(le195 && le195.status === 'paused'){ had = true; }
+        else { it._st = undefined; it._entId = null; had = true; n++; }
+        return;
+      }
       if(it._hold || it._st === 'ustop'){ it._hold = false; it._wantStop = false; if(it._st === 'ustop') it._st = undefined; had = true; n++; }
     });
     if(job.userStopped){ job.userStopped = false; had = true; }
@@ -8012,7 +8037,7 @@ function v4PhoneJobDelItem(el){
     v4PhoneJobRender(job);
     return;
   }
-  if(it._st === 'starting' || it._st === 'downloading'){
+  if(it._st === 'starting' || it._st === 'downloading' || it._st === 'paused'){
     try{
       let live = [];
       try{ live = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
@@ -8136,7 +8161,7 @@ function v4PhoneItemStart(job, it){
   it._timer = setInterval(function(){ v4PhoneItemPoll(job, it); }, 1500);
 }
 function v4PhoneItemPoll(job, it){
-  if(it._st !== 'starting' && it._st !== 'downloading'){ if(it._timer) clearInterval(it._timer); return; }
+  if(it._st !== 'starting' && it._st !== 'downloading' && it._st !== 'paused'){ if(it._timer) clearInterval(it._timer); return; }
   let live = null;
   try{ live = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){ live = null; }
   if(!live) return;
@@ -8198,6 +8223,21 @@ function v4PhoneItemPoll(job, it){
        'stopped' kabhi khud nahi banta. */
     v4PhoneItemFinish(job, it, 'failed', 'Download ruk gaya — ↻ se dobara try karein'); return;
   }
+  if(ent.status === 'paused'){
+    /* Update 195: native pause (download ho ya CONVERT) —
+       item apni entry se bandha rehta hai, finish NAHI
+       hota, resubmit NAHI hota. Resume par entry khud
+       aage barhti hai aur poll use wapas 'downloading'
+       mein le ata hai. Paused item Downloading page par
+       bhi isi liye dikhta rehta hai (native row). */
+    it._st = 'paused';
+    it._pct = ent.percent; it._phase = ent.phase || '';
+    it._convPct = (typeof ent.convPct === 'number') ? ent.convPct : -1; it._convWait = !!ent.convWait; it._convSec = ent.convSec || 0;
+    it._conv = (ent.phase === 'convert');
+    v4PhoneJobRender(job);
+    return;
+  }
+  if(it._st === 'paused'){ it._st = (ent.status === 'waiting') ? 'starting' : 'downloading'; }
   it._pct = ent.percent; it._phase = ent.phase || '';
   it._convPct = (typeof ent.convPct === 'number') ? ent.convPct : -1; it._convWait = !!ent.convWait; it._convSec = ent.convSec || 0;
   /* Update 191 (Part 1): convert phase — item JS scheduler
@@ -8292,13 +8332,31 @@ function v4FolderSched(){
 function v4PhoneJobCancelCurrent(job){
   (job.items || []).forEach(function(it){
     if(it._st !== 'starting' && it._st !== 'downloading') return;
-    if(it._timer){ clearInterval(it._timer); it._timer = null; }
     let live = [];
     try{ live = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
-    /* Addendum 14: sirf running nahi — starting/waiting
-       entries bhi cancel, warna All Stop ke baad native
-       dlPump line wali entries khud start kar deta. */
     const ents = live.filter(function(x){ return (it._entId && x.id === it._entId) || (x.videoId === it.video_id && (x.status === 'running' || x.status === 'starting' || x.status === 'waiting')); });
+    /* Update 195: jo entry asal mein CHAL rahi hai (download
+       ho ya CONVERT phase) use cancel NAHI — native PAUSE.
+       Cancel convert ki temp file ura deta tha aur Continue
+       par item zero se dobara download hota tha (user ki
+       recording wala defect). Pause par bytes/temp/quality
+       sab mehfooz; Continue (phoneDlResume) convert wale
+       ko seedha conversion line mein, download wale ko
+       .seg bytes se aage le jata hai. Poll timer chalta
+       rehta hai taake item 'paused' halat mein bandha rahe
+       aur Downloading page se gayab na ho. */
+    const run = ents.filter(function(x){ return x.status === 'running'; })[0];
+    if(run && PlayTubeApp.phoneDlPause){
+      try{ PlayTubeApp.phoneDlPause(run.id); }catch(e){}
+      it._entId = run.id;
+      it._st = 'paused';
+      return;
+    }
+    if(it._timer){ clearInterval(it._timer); it._timer = null; }
+    /* Addendum 14: starting/waiting entries cancel hi
+       hongi, warna All Stop ke baad native dlPump line
+       wali entries khud start kar deta. Un ke paas abhi
+       bytes/temp nahi — kuch zaya nahi hota. */
     if(PlayTubeApp.phoneDlCancel){ ents.forEach(function(en){ try{ PlayTubeApp.phoneDlCancel(en.id); }catch(e){} }); }
     it._st = 'ustop';
   });
@@ -9371,6 +9429,7 @@ function v4PhoneQueueSave(){
         if(it._st === 'done') st = 'done';
         else if(it._st === 'failed') st = 'failed';
         else if(it._st === 'ustop') st = 'ustop';
+        else if(it._st === 'paused') st = 'paused';
         else if(it._st === 'starting' || it._st === 'downloading') st = it._st;
         else if(it._hold) st = 'held';
         items.push({video_id: it.video_id || '', title: it.title || '', st: st, err: it._err || '', entId: it._entId || ''});
@@ -9437,6 +9496,19 @@ function v4PhoneQueueRestore(){
       else if(si.st === 'done'){ it._st = 'done'; it._pct = 100; }
       else if(si.st === 'ustop'){ it._st = 'ustop'; }
       else if(si.st === 'held'){ it._hold = true; }
+      else if(si.st === 'paused' && ent && ent.status === 'paused' && !claims[ent.id]){
+        /* Update 195: ruki hui ASAL entry se dobara bandho —
+           Continue par wahin se resume hota hai (convert
+           wali conversion mein, download wali bytes se);
+           entry gayab ho to item neeche line mein girta
+           hai (queued), failed NAHI banta. */
+        it._entId = ent.id; claims[ent.id] = job.key;
+        it._st = 'paused';
+        it._pct = ent.percent || 0; it._phase = ent.phase || '';
+        it._convPct = (typeof ent.convPct === 'number') ? ent.convPct : -1; it._convWait = !!ent.convWait; it._convSec = ent.convSec || 0;
+        it._conv = (ent.phase === 'convert');
+        it._timer = setInterval(function(){ v4PhoneItemPoll(job, it); }, 1500);
+      }
       else if(ours && (ent.status === 'running' || ent.status === 'starting' || ent.status === 'waiting' || ent.status === 'paused')){
         /* Chalti hui asal entry se dobara bandho — poll
            usi ko aage chalata rahega. */
@@ -9548,7 +9620,7 @@ function v4AiFolderRender(key){
       if(it._st === 'done') st = 'completed';
       else if(it._st === 'failed') st = 'failed';
       else if(it._st === 'starting' || it._st === 'downloading') st = 'downloading';
-      else if(it._st === 'ustop' || it._hold || job.userStopped) st = 'stopped';
+      else if(it._st === 'ustop' || it._st === 'paused' || it._hold || job.userStopped) st = 'stopped';
       rows.push({title: it.title || '', status: st, pct: it._pct || 0, phase: it._phase || '', convPct: (typeof it._convPct === 'number' ? it._convPct : -1), convWait: !!it._convWait, convSec: it._convSec || 0, kind:'phone', jobKey: jk, idx: i, ord: rows.length, seq: job.id || 0, err: it._err || ''});
     });
   });
@@ -9603,11 +9675,24 @@ function v4PhoneItemToggle(el){
   const idx = Number(el.getAttribute('data-idx'));
   const it = job.items[idx]; if(!it || it._st === 'deleted' || it._st === 'done') return;
   if(it._st === 'starting' || it._st === 'downloading'){
-    it._wantStop = true; it._hold = true;
     try{
       let live = [];
       try{ live = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
       const ent = (it._entId && live.filter(function(x){ return x.id === it._entId; })[0]) || live.filter(function(x){ return x.videoId === it.video_id && !(it._preIds && it._preIds[x.id]); })[0];
+      /* Update 195: per-item ⏸ bhi pehle native PAUSE —
+         chalti hui entry (khas taur par CONVERT wali) ki
+         mehnat mehfooz rehti hai; ▶ par phoneDlResume
+         wahin se aage le jata hai. Entry na chal rahi ho
+         (starting/waiting) tab hi purana cancel rasta. */
+      if(ent && ent.status === 'running' && PlayTubeApp.phoneDlPause){
+        try{ PlayTubeApp.phoneDlPause(ent.id); }catch(e){}
+        it._entId = ent.id; it._wantStop = false; it._hold = false;
+        it._st = 'paused';
+        if(!it._timer) it._timer = setInterval(function(){ v4PhoneItemPoll(job, it); }, 1500);
+        v4PhoneJobRender(job); v4FolderSched();
+        return;
+      }
+      it._wantStop = true; it._hold = true;
       if(ent && PlayTubeApp.phoneDlCancel){ try{ PlayTubeApp.phoneDlCancel(ent.id); }catch(e){} }
       else if(!it._entId){
         setTimeout(function(){
@@ -9625,6 +9710,27 @@ function v4PhoneItemToggle(el){
     return;
   }
   if(it._st === 'failed') return;
+  if(it._st === 'paused'){
+    /* Update 195: paused item ka ▶ — native entry zinda
+       ho to phoneDlResume (convert wali seedha conversion
+       mein wapas, download wali .seg bytes se aage; koi
+       naya phoneDlStart NAHI, quality bhi wohi). Entry
+       gayab ho (app kill) to hi item line mein wapas —
+       temp file gayab = asal dobara download (184). */
+    let ent195 = null;
+    try{ const lv195 = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); ent195 = it._entId ? (lv195.filter(function(x){ return x.id === it._entId; })[0] || null) : null; }catch(e){}
+    if(job.userStopped){ job.userStopped = false; (job.items || []).forEach(function(o){ if(o !== it && !o._st) o._hold = true; }); }
+    it._hold = false; it._wantStop = false;
+    if(ent195 && ent195.status === 'paused' && PlayTubeApp.phoneDlResume){
+      try{ PlayTubeApp.phoneDlResume(ent195.id); }catch(e){}
+      it._st = 'downloading';
+      if(!it._timer) it._timer = setInterval(function(){ v4PhoneItemPoll(job, it); }, 1500);
+    } else {
+      it._st = undefined; it._entId = null;
+    }
+    v4PhoneJobRender(job); v4FolderSched();
+    return;
+  }
   /* start — sirf ye item; All-Stop halat mein baqi sab ruki rehti hain */
   if(job.userStopped){
     job.userStopped = false;
@@ -9667,10 +9773,26 @@ function v4AiFolderStartAll(F){
   /* Toggle ka dusra rukh: user ki roki hui downloads dobara chalti
      hain — phone items runner mein wapas, server ki stopped rows
      maujooda retry-item raste se. */
+  /* Update 195: paused items (khas taur par CONVERT wale)
+     line mein wapas NAHI — native entry zinda ho to
+     phoneDlResume wahin se; warna hi resubmit. */
+  let live195 = [];
+  try{ live195 = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
   Object.keys(F.phoneJobs || {}).forEach(function(jk){
     const job = F.phoneJobs[jk]; if(!job) return;
     job.userStopped = false;
-    (job.items || []).forEach(function(it){ it._hold = false; it._wantStop = false; if(it._st === 'ustop') it._st = undefined; });
+    (job.items || []).forEach(function(it){
+      it._hold = false; it._wantStop = false;
+      if(it._st === 'ustop') it._st = undefined;
+      else if(it._st === 'paused'){
+        const le195 = it._entId ? (live195.filter(function(x){ return x.id === it._entId; })[0] || null) : null;
+        if(le195 && le195.status === 'paused' && PlayTubeApp.phoneDlResume){
+          try{ PlayTubeApp.phoneDlResume(le195.id); }catch(e){}
+          it._st = 'downloading';
+          if(!it._timer) it._timer = setInterval(function(){ v4PhoneItemPoll(job, it); }, 1500);
+        } else { it._st = undefined; it._entId = null; }
+      }
+    });
   });
   Object.keys(F.serverJobs || {}).forEach(function(jid){
     const job = F.serverData[jid]; if(!job) return;
