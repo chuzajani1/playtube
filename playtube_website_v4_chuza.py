@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 109  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 110  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1700,6 +1700,42 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
   .v4-chip{font-size:11px;background:var(--v4card);border:1px solid var(--v4border);color:var(--v4text);border-radius:999px;padding:6px 10px;cursor:pointer}
   .v4-fchip.on{background:linear-gradient(135deg,#7c5cff,#5a3ee0);color:#fff;border-color:transparent;font-weight:700}
+  /* Update 199: Drama Empire */
+  .v4-chip.cc199.on{box-shadow:0 0 0 2px #fff inset,0 2px 8px rgba(0,0,0,.35);font-weight:700}
+  #v4-emp-chips199 .v4-chip.on{box-shadow:0 0 0 2px #fff inset,0 2px 8px rgba(0,0,0,.35);font-weight:700}
+  .v4-emp-shelfhead199{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
+  .v4-emp-shelfhead199 span{font-size:15px;font-weight:700;color:var(--v4text)}
+  .v4-emp-seeall199{background:#d4a017;color:#111;border:none;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer}
+  .v4-emp-shelfrow199{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+  .v4-emp-shelfrow199 .v4-emp-card199{min-width:104px;width:104px}
+  .v4-emp-grid199{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .v4-emp-card199{cursor:pointer}
+  .v4-emp-poster199{position:relative;border-radius:10px;overflow:hidden;background:var(--v4card);aspect-ratio:2/3}
+  .v4-emp-poster199 img{width:100%;height:100%;object-fit:cover;display:block}
+  .v4-emp-new199{position:absolute;top:6px;right:6px;background:#d4a017;color:#111;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:800}
+  .v4-emp-ctitle199{font-size:12px;font-weight:600;margin-top:5px;color:var(--v4text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v4-emp-cmeta199{font-size:10px;color:var(--v4muted,#9a94b8)}
+  .v4-emp-toprow199{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--v4border);cursor:pointer}
+  .v4-emp-toprow199 img{width:38px;height:54px;object-fit:cover;border-radius:6px}
+  .v4-emp-rank199{font-size:16px;font-weight:800;color:#d4a017;min-width:20px;text-align:center}
+  .v4-emp-toptitle199{font-size:13px;font-weight:600;color:var(--v4text);flex:1}
+  .v4-emp-dhead199{display:flex;gap:12px;margin-top:12px}
+  .v4-emp-dhead199 img{width:110px;border-radius:12px;object-fit:cover}
+  .v4-emp-dtitle199{font-size:18px;font-weight:800;color:var(--v4text)}
+  .v4-emp-story199{font-size:11px;color:var(--v4muted,#9a94b8);margin-top:6px;line-height:1.5}
+  .v4-emp-qrow199{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12px}
+  .v4-emp-qchip199.on{background:#2563eb!important;color:#fff;font-weight:700}
+  .v4-emp-allbtn199{background:#d4a017;color:#111;border:none;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;margin-left:auto}
+  .v4-emp-eprow199{display:flex;justify-content:space-between;align-items:center;padding:9px 0 2px;border-top:1px solid var(--v4border)}
+  .v4-emp-eptitle199{font-size:13px;font-weight:600;color:var(--v4text)}
+  .v4-emp-epsize199{color:var(--v4muted,#9a94b8);font-weight:400;font-size:11px}
+  .v4-emp-dlbtn199{background:var(--v4violet,#7c3aed);color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+  .v4-emp-playbtn199{background:#16a34a;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+  .v4-emp-pct199{font-size:11px;font-weight:700;color:var(--v4violet,#7c3aed)}
+  .v4-emp-epbar199{height:7px;border-radius:99px;background:var(--v4card);overflow:hidden;margin-top:6px}
+  .v4-emp-epbar199>div{height:100%;background:var(--v4violet,#7c3aed);width:0%}
+  .v4-emp-epmsg199{font-size:10px;color:var(--v4muted,#9a94b8);padding:2px 0 4px}
+
   .v4-dchip.on,.v4-mchip.on,.v4-kchip.on{background:linear-gradient(135deg,#7c5cff,#5a3ee0);color:#fff;border-color:transparent;font-weight:700}
   .v4-plbadge{position:absolute;left:8px;bottom:8px;background:rgba(124,92,255,.94);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px}
   .v4-bubble{max-width:88%;font-size:13px;border-radius:14px;padding:10px 12px;margin-bottom:10px;line-height:1.45}
@@ -1753,13 +1789,14 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-searchbtn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
       </form>
       <div class="v4-chips">
-        <button class="v4-chip v4-fchip on" data-w="home" data-t="all" onclick="v4SetFilter(this)">All</button>
-        <button class="v4-chip v4-fchip" data-w="home" data-t="videos" onclick="v4SetFilter(this)">Videos</button>
-        <button class="v4-chip v4-fchip" data-w="home" data-t="playlists" onclick="v4SetFilter(this)">Playlists</button>
-        <button class="v4-chip v4-fchip" data-w="home" data-t="shorts" onclick="v4SetFilter(this)">Shorts</button>
-        <button class="v4-chip v4-fchip" data-w="home" data-t="dramas" onclick="v4SetFilter(this)">🎭 Dramas</button>
-        <button class="v4-chip v4-fchip" data-w="home" data-t="movies" onclick="v4SetFilter(this)">🎬 Movies</button>
-        <button class="v4-chip v4-fchip" data-w="home" data-t="kids" onclick="v4SetFilter(this)">🧒 Kids</button>
+        <button class="v4-chip v4-fchip cc199 on" data-w="home" data-t="all" style="background:#7c3aed;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">All</button>
+        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="videos" style="background:#2563eb;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">Videos</button>
+        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="playlists" style="background:#16a34a;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">Playlists</button>
+        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="shorts" style="background:#db2777;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">Shorts</button>
+        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="dramas" style="background:#0d9488;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">🎭 Dramas</button>
+        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="movies" style="background:#ea580c;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">🎬 Movies</button>
+        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="kids" style="background:#eab308;color:#111;border-color:transparent" onclick="v4SetFilter(this)">🧒 Kids</button>
+        <button class="v4-chip cc199" style="background:#d4a017;color:#111;border:2px solid #8a6d00;font-weight:700" onclick="v4OpenEmpire199('all')">👑 Drama Empire</button>
       </div>
       <div class="v4-chips" id="v4-sub-home" style="display:none">
         <button class="v4-chip v4-dchip on" data-w="home" data-s="all" onclick="v4SetDramaSub(this)">All</button>
@@ -1798,6 +1835,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <!-- Update 196 (Item 6b): Home ki apni Shorts line —
            v4HomeShorts196 bharta hai (browse mode mein). -->
       <div id="v4-home-shorts196"></div>
+      <div id="v4-empire-shelf199"></div>
       <div id="v4-home-feed" class="v4-feedgrid"><p class="v4-muted">Load ho raha hai...</p></div>
     </section>
 
@@ -1891,7 +1929,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">109</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">110</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -1986,6 +2024,37 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-searchbtn" type="button" onclick="v4RenderSinger192(document.getElementById('v4-singer-q192').value)"><i class="fa-solid fa-magnifying-glass"></i></button>
       </div>
       <div id="v4-singer-body192" style="margin-top:10px"></div>
+    </section>
+
+    <section id="v4-view-empire199" class="v4-view">
+      <button class="v4-btn2" onclick="v4Show('home')">← Home</button>
+      <div class="v4-h" style="margin-top:10px">👑 Drama Empire</div>
+      <p class="v4-muted">Korean, Chinese, Turkish — Hindi Dubbed</p>
+      <div class="v4-searchrow" style="margin-top:6px">
+        <input id="v4-emp-q199" placeholder="Drama ka naam search karo..." autocomplete="off" oninput="v4EmpireSearch199(this.value)">
+        <button class="v4-searchbtn" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+      <div class="v4-chips" id="v4-emp-chips199">
+        <button class="v4-chip on" data-ec="all" style="background:#7c3aed;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Sab</button>
+        <button class="v4-chip" data-ec="korean" style="background:#2563eb;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Korean</button>
+        <button class="v4-chip" data-ec="chinese" style="background:#dc2626;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Chinese</button>
+        <button class="v4-chip" data-ec="turkish" style="background:#0d9488;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Turkish</button>
+        <button class="v4-chip" data-ec="japanese" style="background:#db2777;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Japanese</button>
+        <button class="v4-chip" data-ec="thai" style="background:#ea580c;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Thai</button>
+        <button class="v4-chip" data-ec="movies" style="background:#d4a017;color:#111;border-color:transparent" onclick="v4EmpireChip199(this)">Movies</button>
+      </div>
+      <div class="v4-h">Naye Dramas</div>
+      <div class="v4-emp-grid199" id="v4-emp-naye199"></div>
+      <div class="v4-h" style="margin-top:14px">Top 10</div>
+      <div id="v4-emp-top199"></div>
+      <div class="v4-h" style="margin-top:14px">Sab Dramas</div>
+      <div class="v4-emp-grid199" id="v4-emp-grid199"></div>
+      <button class="v4-btn2" id="v4-emp-more199" style="display:none;margin-top:12px" onclick="v4EmpireList199(false)">Aur dekho</button>
+    </section>
+
+    <section id="v4-view-drama199" class="v4-view">
+      <button class="v4-btn2" onclick="v4Show('empire199')">← Drama Empire</button>
+      <div id="v4-drama-body199"></div>
     </section>
 
     <section id="v4-view-ai" class="v4-view">
@@ -2466,6 +2535,8 @@ function v4GoBack191(){
     if(v4State.view === 'watch'){ v4Back(); return 'step'; }
     if(v4State.view === 'downloading'){ v4Show('downloads'); return 'step'; }
     if(v4State.view === 'failed'){ v4Show('downloads'); return 'step'; }
+    if(v4State.view === 'drama199'){ v4Show('empire199'); return 'step'; }
+    if(v4State.view === 'empire199'){ v4Show('home'); return 'step'; }
     if(v4State.view !== 'home'){ v4Show((v4PrevView && v4PrevView !== v4State.view) ? v4PrevView : 'home'); return 'step'; }
   }catch(e){}
   return 'home';
@@ -2502,7 +2573,7 @@ function v4Show(view){
     if(v4FrameId && v4State.view === 'watch' && view !== 'ai' && v4State.settings.autoMini !== false) v4MiniOn();
     else { v4MiniOff(); v4FrameStop(); }
   } else v4MiniOff();
-  if(view === 'home' && v4State.view === 'home'){ v4FeedSession = Math.random().toString(36).slice(2, 10); const hh = v4$('v4-home-heading'); if(hh) hh.textContent = 'Trending Videos'; v4SearchState.q = ''; v4RenderSearchBar(); v4SetSearchBoxes(''); v4LoadFeed('v4-home-feed', 'trending videos'); try{ v4HomeShorts196(); }catch(e){} }
+  if(view === 'home' && v4State.view === 'home'){ v4FeedSession = Math.random().toString(36).slice(2, 10); const hh = v4$('v4-home-heading'); if(hh) hh.textContent = 'Trending Videos'; v4SearchState.q = ''; v4RenderSearchBar(); v4SetSearchBoxes(''); v4LoadFeed('v4-home-feed', 'trending videos'); try{ v4HomeShorts196(); }catch(e){} try{ v4EmpireShelf199(); }catch(e){} }
   const rb = v4$('v4-refresh-btn'); if(rb) rb.style.display = (view === 'home' || view === 'youtube' || view === 'music') ? 'block' : 'none';
   document.querySelectorAll('.v4-view').forEach(function(s){ s.classList.remove('active'); });
   const el = v4$('v4-view-' + view); if(el) el.classList.add('active');
@@ -2536,6 +2607,266 @@ function v4Show(view){
   if(view === 'music' && !v4State.loadedMu){ v4State.loadedMu = 1; v4LoadFeed('v4-music-feed', 'trending songs'); }
   if((view === 'social' || view === 'more') && !v4State.platsDone) v4RenderPlats();
 }
+
+/* ============================================================
+   Update 199 — DRAMA EMPIRE (client)
+   Catalog server se aata hai; episode ka asal file link
+   PHONE par native resolver se banta hai (koi bahar ka
+   page user ko NAHI khulta, kisi source ka naam kahin
+   NAHI dikhta). Download Playza ki apni line (PDl) mein
+   jata hai — progress episode wali row par bhi, Downloads
+   mein bhi.
+   ============================================================ */
+const V4_EMP199_COLORS = {sab:'#7c3aed', korean:'#2563eb', chinese:'#dc2626', turkish:'#0d9488', japanese:'#db2777', thai:'#ea580c', movies:'#d4a017'};
+let v4Emp199 = {cat:'all', q:'', page:0, hasMore:false, loading:false, seen:{}, drama:null, quality:'720p', links:{}, rows:{}, poll:null};
+
+function v4EmpEsc199(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+function v4EmpMeta199(it){
+  const bits = [];
+  if(it.rating) bits.push('★ ' + it.rating);
+  if(it.typeLabel) bits.push(it.typeLabel.replace(' Drama','').replace('Movies','Movie'));
+  if(it.episodes) bits.push(it.episodes + ' Episodes');
+  if(it.lang) bits.push(it.lang);
+  if(it.note) bits.push(it.note);
+  return bits.join(' · ');
+}
+function v4EmpCard199(it){
+  const badge = it.is_new ? '<span class="v4-emp-new199">NEW</span>' : '';
+  return '<div class="v4-emp-card199" onclick="v4OpenDrama199(\\'' + it.slug + '\\')">'
+    + '<div class="v4-emp-poster199">' + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '') + badge + '</div>'
+    + '<div class="v4-emp-ctitle199">' + v4EmpEsc199(it.title) + '</div>'
+    + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</div></div>';
+}
+async function v4EmpireShelf199(){
+  const box = v4$('v4-empire-shelf199'); if(!box) return;
+  if(v4SearchState && v4SearchState.q){ box.innerHTML = ''; box.style.display = 'none'; return; }
+  try{
+    const r = await v4Fetch('/api/empire/home');
+    const d = (r && r.data) || {};
+    const items = (d.shelf || []).filter(function(x){ return x && x.slug; });
+    if(!items.length){ box.innerHTML = ''; box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = '<div class="v4-emp-shelfhead199"><span>👑 Drama Empire — Hindi Dubbed</span>'
+      + '<button class="v4-emp-seeall199" onclick="v4OpenEmpire199(\\'all\\')">Sab dekho</button></div>'
+      + '<div class="v4-emp-shelfrow199">' + items.map(v4EmpCard199).join('') + '</div>';
+  }catch(e){ box.innerHTML = ''; box.style.display = 'none'; }
+}
+function v4OpenEmpire199(cat){
+  v4Emp199.cat = cat || 'all'; v4Emp199.q = ''; v4Emp199.page = 0; v4Emp199.seen = {};
+  v4Show('empire199');
+  document.querySelectorAll('#v4-emp-chips199 .v4-chip').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-ec') === v4Emp199.cat);
+  });
+  const sb = v4$('v4-emp-q199'); if(sb) sb.value = '';
+  v4EmpireHome199();
+  v4EmpireList199(true);
+}
+async function v4EmpireHome199(){
+  const nbox = v4$('v4-emp-naye199'), tbox = v4$('v4-emp-top199');
+  try{
+    const r = await v4Fetch('/api/empire/home');
+    const d = (r && r.data) || {};
+    if(nbox) nbox.innerHTML = (d.naye || []).map(v4EmpCard199).join('') || '<p class="v4-muted">Abhi catalog load ho raha hai — thodi der mein dobara kholein.</p>';
+    if(tbox) tbox.innerHTML = (d.top10 || []).map(function(it, i){
+      return '<div class="v4-emp-toprow199" onclick="v4OpenDrama199(\\'' + it.slug + '\\')"><span class="v4-emp-rank199">' + (i + 1) + '</span>'
+        + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '')
+        + '<span class="v4-emp-toptitle199">' + v4EmpEsc199(it.title) + '</span>'
+        + '<span class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</span></div>';
+    }).join('');
+  }catch(e){}
+}
+function v4EmpireChip199(btn){
+  v4Emp199.cat = btn.getAttribute('data-ec') || 'all';
+  document.querySelectorAll('#v4-emp-chips199 .v4-chip').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  v4EmpireList199(true);
+}
+let v4EmpSearchT199 = null;
+function v4EmpireSearch199(v){
+  clearTimeout(v4EmpSearchT199);
+  v4EmpSearchT199 = setTimeout(function(){ v4Emp199.q = (v || '').trim(); v4EmpireList199(true); }, 350);
+}
+async function v4EmpireList199(reset){
+  if(v4Emp199.loading) return;
+  const grid = v4$('v4-emp-grid199'), more = v4$('v4-emp-more199');
+  if(!grid) return;
+  if(reset){ v4Emp199.page = 0; v4Emp199.seen = {}; grid.innerHTML = ''; }
+  v4Emp199.loading = true;
+  try{
+    const url = '/api/empire/list?cat=' + encodeURIComponent(v4Emp199.cat)
+      + '&q=' + encodeURIComponent(v4Emp199.q) + '&page=' + v4Emp199.page;
+    const r = await v4Fetch(url);
+    const d = (r && r.data) || {};
+    const items = (d.items || []).filter(function(it){
+      if(!it || !it.slug || v4Emp199.seen[it.slug]) return false;
+      v4Emp199.seen[it.slug] = 1; return true;
+    });
+    grid.insertAdjacentHTML('beforeend', items.map(v4EmpCard199).join(''));
+    if(reset && !items.length && !d.total) grid.innerHTML = '<p class="v4-muted">Is category mein abhi koi drama nahi mila.</p>';
+    v4Emp199.hasMore = !!d.has_more;
+    if(more) more.style.display = v4Emp199.hasMore ? '' : 'none';
+    if(v4Emp199.hasMore) v4Emp199.page++;
+  }catch(e){}
+  v4Emp199.loading = false;
+}
+function v4EmpFile199(title, n, q){
+  let base = String(title || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  base = (base + ' Episode ' + n).slice(0, 80).trim();
+  return base + '_(' + q + 'p).mp4';
+}
+async function v4OpenDrama199(slug){
+  v4Show('drama199');
+  const body = v4$('v4-drama-body199');
+  if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama khul raha hai…</p>';
+  v4EmpStopPoll199();
+  try{
+    const r = await v4Fetch('/api/empire/drama/' + encodeURIComponent(slug));
+    const d = (r && r.data) || {};
+    if(!d.success || !d.drama){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi mila — dobara try karein.</p>'; return; }
+    v4Emp199.drama = d.drama; v4Emp199.links = {}; v4Emp199.rows = {};
+    v4EmpRenderDrama199();
+    v4EmpLinksAsk199();
+    v4EmpStartPoll199();
+  }catch(e){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi khula — connection check karke dobara try karein.</p>'; }
+}
+function v4EmpRenderDrama199(){
+  const dr = v4Emp199.drama, body = v4$('v4-drama-body199');
+  if(!dr || !body) return;
+  const q = v4Emp199.quality;
+  let rows = '';
+  const total = dr.episodes || 0;
+  for(let n = 1; n <= total; n++){
+    rows += '<div class="v4-emp-eprow199" id="v4-emp-ep' + n + '">'
+      + '<span class="v4-emp-eptitle199">Episode ' + n + ' <span class="v4-emp-epsize199" id="v4-emp-size' + n + '"></span></span>'
+      + '<span class="v4-emp-epact199" id="v4-emp-act' + n + '"><button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button></span></div>'
+      + '<div class="v4-emp-epbar199" id="v4-emp-bar' + n + '" style="display:none"><div id="v4-emp-barf' + n + '"></div></div>'
+      + '<div class="v4-emp-epmsg199" id="v4-emp-msg' + n + '"></div>';
+  }
+  if(!total) rows = '<p class="v4-muted">Is drama ki episodes ki tadaad abhi maloom nahi.</p>';
+  body.innerHTML =
+    '<div class="v4-emp-dhead199">' + (dr.poster ? '<img src="' + v4EmpEsc199(dr.poster) + '" alt="">' : '')
+    + '<div><div class="v4-emp-dtitle199">' + v4EmpEsc199(dr.title) + '</div>'
+    + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(dr)) + (dr.country ? ' · ' + v4EmpEsc199(dr.country) : '') + '</div>'
+    + (dr.story ? '<div class="v4-emp-story199">' + v4EmpEsc199(dr.story) + '</div>' : '') + '</div></div>'
+    + '<div class="v4-emp-qrow199"><span>Quality:</span>'
+    + '<button class="v4-chip v4-emp-qchip199' + (q === '720p' ? ' on' : '') + '" onclick="v4EmpSetQ199(\\'720p\\')">720p</button>'
+    + '<button class="v4-chip v4-emp-qchip199' + (q === '1080p' ? ' on' : '') + '" onclick="v4EmpSetQ199(\\'1080p\\')">1080p</button>'
+    + '<button class="v4-emp-allbtn199" onclick="v4EmpDlAll199()">Sab Episodes Download</button></div>'
+    + '<div class="v4-h" style="margin-top:8px">Episodes — ' + total + '</div>' + rows;
+}
+function v4EmpSetQ199(q){
+  if(v4Emp199.quality === q) return;
+  v4Emp199.quality = q; v4Emp199.links = {};
+  v4EmpRenderDrama199();
+  v4EmpLinksAsk199();
+}
+function v4EmpLinksAsk199(){
+  const dr = v4Emp199.drama; if(!dr) return;
+  const url = v4Emp199.quality === '1080p' ? dr.r1080 : dr.r720;
+  if(!url) return;
+  if(!(window.PlayTubeApp && PlayTubeApp.empireLinks)) return;
+  try{ PlayTubeApp.empireLinks(url); }catch(e){}
+}
+window.__emp199LinksCb = function(json){
+  try{
+    const d = JSON.parse(json || '{}');
+    if(!d || !d.ok || !d.episodes) return;
+    d.episodes.forEach(function(e){
+      if(!e || !e.n) return;
+      v4Emp199.links[e.n] = e;
+      const sz = v4$('v4-emp-size' + e.n);
+      if(sz && e.size) sz.textContent = '· ' + e.size;
+    });
+  }catch(e){}
+};
+function v4EmpDl199(n){
+  const dr = v4Emp199.drama; if(!dr) return;
+  if(!(window.PlayTubeApp && PlayTubeApp.empireDownload)){
+    v4Toast('Ye download sirf Playza app mein hota hai'); return;
+  }
+  const lk = v4Emp199.links[n] || {};
+  const payload = {
+    title: dr.title, ep: n, quality: v4Emp199.quality,
+    lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
+    gf: lk.gf || '',
+    links: v4Emp199.quality === '1080p' ? (dr.r1080 || '') : (dr.r720 || ''),
+    file: v4EmpFile199(dr.title, n, v4Emp199.quality === '1080p' ? 1080 : 720)
+  };
+  if(!payload.gf && !payload.links){ v4EmpRowMsg199(n, 'Is episode ka link nahi mila'); return; }
+  try{
+    const id = PlayTubeApp.empireDownload(JSON.stringify(payload));
+    if(id){ v4Emp199.rows[n] = {id: id, file: payload.file}; v4EmpRowMsg199(n, 'Line mein hai…'); }
+    else v4EmpRowMsg199(n, 'Download start nahi ho saka');
+  }catch(e){ v4EmpRowMsg199(n, 'Download start nahi ho saka'); }
+}
+function v4EmpDlAll199(){
+  const dr = v4Emp199.drama; if(!dr || !dr.episodes) return;
+  let i = 0;
+  for(let n = 1; n <= dr.episodes; n++){
+    (function(nn, delay){ setTimeout(function(){ v4EmpDl199(nn); }, delay); })(n, i * 250);
+    i++;
+  }
+  v4Toast('Sab episodes download line mein lag gaye hain');
+}
+function v4EmpRowMsg199(n, msg){
+  const m = v4$('v4-emp-msg' + n); if(m) m.textContent = msg || '';
+}
+function v4EmpStartPoll199(){
+  v4EmpStopPoll199();
+  v4Emp199.poll = setInterval(v4EmpPollTick199, 1500);
+  v4EmpPollTick199();
+}
+function v4EmpStopPoll199(){
+  if(v4Emp199.poll){ clearInterval(v4Emp199.poll); v4Emp199.poll = null; }
+}
+function v4EmpPollTick199(){
+  if(v4State.view !== 'drama199'){ v4EmpStopPoll199(); return; }
+  if(!(window.PlayTubeApp && PlayTubeApp.phoneDlState)) return;
+  let list = [];
+  try{ list = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
+  const byId = {}, byFile = {};
+  list.forEach(function(p){ if(p.id) byId[p.id] = p; if(p.fileName) byFile[p.fileName] = p; });
+  Object.keys(v4Emp199.rows).forEach(function(n){
+    const row = v4Emp199.rows[n];
+    const p = (row.id && byId[row.id]) || byFile[row.file];
+    if(!p) return;
+    row.id = p.id;
+    const act = v4$('v4-emp-act' + n), bar = v4$('v4-emp-bar' + n), fill = v4$('v4-emp-barf' + n);
+    if(!act) return;
+    if(p.status === 'done'){
+      if(bar) bar.style.display = 'none';
+      act.innerHTML = '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>';
+      v4EmpRowMsg199(n, 'Complete · MP4 · ' + (v4Emp199.drama && v4Emp199.drama.lang ? v4Emp199.drama.lang.replace(' Dubbed','') + ' awaz' : ''));
+    } else if(p.status === 'failed'){
+      if(bar) bar.style.display = 'none';
+      act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpRetry199(' + n + ')">Dobara try</button>';
+      v4EmpRowMsg199(n, p.error || 'Download fail ho gaya');
+    } else if(p.status === 'paused'){
+      v4EmpRowMsg199(n, 'Ruka hua hai — Downloads se Continue karein');
+    } else {
+      if(bar) bar.style.display = '';
+      const pct = (p.phase === 'convert') ? (p.convPct >= 0 ? p.convPct : 0) : (p.percent || 0);
+      if(fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+      act.innerHTML = '<span class="v4-emp-pct199">' + (p.phase === 'convert' ? 'MP4 ban raha hai' : (p.phase === 'resolve' ? 'Link tayyar ho raha hai…' : 'Downloading ' + pct + '%')) + '</span>';
+      v4EmpRowMsg199(n, '');
+    }
+  });
+}
+function v4EmpRetry199(n){
+  const row = v4Emp199.rows[n];
+  if(row && row.id && window.PlayTubeApp && PlayTubeApp.phoneDlRetry){
+    try{ PlayTubeApp.phoneDlRetry(row.id); v4EmpRowMsg199(n, 'Dobara line mein hai…'); return; }catch(e){}
+  }
+  v4EmpDl199(n);
+}
+function v4EmpPlay199(n){
+  const row = v4Emp199.rows[n];
+  const dr = v4Emp199.drama;
+  if(row && window.PlayTubeApp && PlayTubeApp.playDownloaded){
+    try{ PlayTubeApp.playDownloaded(row.file, (dr ? dr.title : '') + ' Episode ' + n); return; }catch(e){}
+  }
+  v4Toast('File Playza ke Downloads mein hai');
+}
+
 function v4TopTab(t){ if(t === 'search'){ v4Show('home'); v4OpenSearch(); return; } v4Show(t); }
 
 /* ---------- feeds & cards (ONE renderer — Bug #1/#2) ---------- */
@@ -12420,7 +12751,7 @@ async function v4FullBackupRestore192(){
      spread, NEW sirf asal ≤7 din ki date par,
      blocklist laagu). Sath Home ki Shorts line. */
   v4LoadFeed('v4-home-feed', 'trending videos');
-  try{ v4HomeShorts196(); }catch(e){}
+  try{ v4HomeShorts196(); }catch(e){} try{ v4EmpireShelf199(); }catch(e){}
   const rb0 = v4$('v4-refresh-btn'); if(rb0) rb0.style.display = 'block';
   v4SyncThemeBtn();
   try{ const sr = parseInt(localStorage.getItem('pt_rating') || '0'); if(sr > 0) v4RateShow(sr); }catch(e){}
@@ -21790,6 +22121,403 @@ def _v4_admin_guard():
     if not _admin_ok():
         return jsonify({'error': 'Admin login required'}), 403
     return None
+
+
+# ============================================================
+# Update 199 — DRAMA EMPIRE (server catalog)
+# Catalog ek public drama-listing site se sync hota hai.
+# US SITE KA NAAM / US KE LINKS USER KO KABHI NAHI DIKHTE —
+# sirf andar ka transport hai (device resolver ke liye).
+# List pages Cloudflare-gated NAHI hain (server fetch OK);
+# episode links wale pages gated hain — wo sirf PHONE par
+# khulte hain, is liye episode size/link catalog mein NAHI,
+# device par tap ke waqt resolve hote hain.
+# ============================================================
+_EMP199_BASE = 'https://katdrama.org'
+_EMP199_CATS = [
+    ('korean', 'Korean Drama', '/category/korean-drama-hindi-dubbed/'),
+    ('chinese', 'Chinese Drama', '/category/chinese-drama-hindi-dubbed/'),
+    ('japanese', 'Japanese Drama', '/category/japanese-drama/'),
+    ('thai', 'Thai Drama', '/category/thai-drama-hindi-dubbed/'),
+    ('turkish', 'Turkish Drama', '/category/turkish-drama-hindi-dubbed/'),
+    ('movies', 'Movies', '/category/movies/'),
+]
+_EMP199_FILE = os.path.join(DATA_DIR, 'empire199_catalog.json')
+_emp199 = {'items': {}, 'order': [], 'top10': [], 'ts': 0,
+           'syncing': False, 'synced_full': False}
+_emp199_lock = threading.Lock()
+_EMP199_UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+              'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+
+
+def _emp199_clean_title(full):
+    """Listing title -> (saaf title, type key, type label, lang, note).
+    'Nine to Six [Korean Drama] Hindi Dubbed [Ep04 Added]' jaisi
+    string se UI ke kaam ke hisse alag karta hai."""
+    s = (full or '').strip()
+    note = ''
+    m = re.search(r'Ep\s?(\d+)\s*Added', s, re.I)
+    if m:
+        note = 'Ep%02d Added' % int(m.group(1))
+    elif re.search(r'\bComplete\b', s):
+        note = 'Complete'
+    typ, tlabel = '', ''
+    m = re.search(r'\[(Korean|Chinese|Japanese|Thai|Turkish)\s+(Drama|Movie)\]', s, re.I)
+    if m:
+        typ = m.group(1).lower()
+        tlabel = '%s %s' % (m.group(1).title(), m.group(2).title())
+        if m.group(2).lower() == 'movie':
+            typ = 'movies'
+    lang = ''
+    if re.search(r'Hindi\s*&\s*English\s+Dubbed', s, re.I):
+        lang = 'Hindi & English Dubbed'
+    elif re.search(r'English\s+Dubbed', s, re.I):
+        lang = 'English Dubbed'
+    elif re.search(r'Hindi\s+Dubbed', s, re.I):
+        lang = 'Hindi Dubbed'
+    elif re.search(r'Eng\s?Sub', s, re.I):
+        lang = 'Eng Sub'
+    t = re.sub(r'\[[^\]]*\]', ' ', s)
+    t = re.sub(r'\|\s*Complete.*$', '', t, flags=re.I)
+    t = re.sub(r'\(\s*Eng\s?Sub\s*\)', ' ', t, flags=re.I)
+    t = re.sub(r'Hindi\s*&\s*English\s+Dubbed', ' ', t, flags=re.I)
+    t = re.sub(r'(Hindi|English)\s+Dubbed', ' ', t, flags=re.I)
+    t = re.sub(r'\s+', ' ', t).strip(' -|')
+    return t, typ, tlabel, lang, note
+
+
+def _emp199_slug(url):
+    m = re.search(r'katdrama\.org/([^/]+)/?$', url or '')
+    return m.group(1) if m else ''
+
+
+def _emp199_parse_cards(htmltxt):
+    """latest-card blocks -> list items (slug, full title, poster)."""
+    out = []
+    if not htmltxt:
+        return out
+    pat = re.compile(
+        r'<a href="([^"]+)" class="latest-poster-link">\s*'
+        r'<div class="latest-poster">\s*<img[^>]+src="([^"]+)"[^>]+alt="([^"]*)"', re.S)
+    for url, poster, alt in pat.findall(htmltxt):
+        slug = _emp199_slug(url)
+        if not slug:
+            continue
+        alt = html.unescape(alt)
+        title, typ, tlabel, lang, note = _emp199_clean_title(alt)
+        out.append({'slug': slug, 'title': title or alt, 'poster': poster,
+                    'type': typ, 'typeLabel': tlabel, 'lang': lang,
+                    'note': note})
+    return out
+
+
+def _emp199_parse_trending(htmltxt):
+    out = []
+    if not htmltxt:
+        return out
+    pat = re.compile(
+        r'trending-rank">\s*(\d+)\s*</div>\s*<a href="([^"]+)"[^>]*>\s*'
+        r'<div class="trending-poster">\s*<img[^>]+src="([^"]+)"[^>]+alt="([^"]*)"[^>]*>\s*'
+        r'<div class="trending-rating">\s*([\d.]+)', re.S)
+    for rank, url, poster, alt, rating in pat.findall(htmltxt):
+        slug = _emp199_slug(url)
+        if not slug:
+            continue
+        alt = html.unescape(alt)
+        title, typ, tlabel, lang, note = _emp199_clean_title(alt)
+        out.append({'slug': slug, 'title': title or alt, 'poster': poster,
+                    'type': typ, 'typeLabel': tlabel, 'lang': lang,
+                    'note': note, 'rating': rating, 'rank': int(rank)})
+    out.sort(key=lambda x: x['rank'])
+    return out
+
+
+def _emp199_parse_hero(htmltxt):
+    out = []
+    if not htmltxt:
+        return out
+    pat = re.compile(
+        r'hero-slide" style="background-image: url\(\'([^\']+)\'\);">.*?'
+        r'hero-title">\s*([^<]+?)\s*</h2>\s*<div class="hero-meta">\s*'
+        r'<span class="hero-rating">★\s*([\d.]+)</span>\s*'
+        r'<span class="hero-year">(\d{4})</span>.*?<a href="([^"]+)"', re.S)
+    for poster, title, rating, year, url in pat.findall(htmltxt):
+        slug = _emp199_slug(url)
+        if slug:
+            out.append({'slug': slug, 'title': html.unescape(title.strip()),
+                        'poster': poster, 'rating': rating, 'year': year})
+    return out
+
+
+def _emp199_parse_detail(htmltxt):
+    """Drama page -> detail dict. Links (r720/r1080) sirf
+    andar ke transport ke liye — UI inhen kabhi nahi dikhata."""
+    d = {}
+    if not htmltxt:
+        return d
+    t = re.sub(r'<script.*?</script>', ' ', htmltxt, flags=re.S)
+    t = re.sub(r'<style.*?</style>', ' ', t, flags=re.S)
+    txt = html.unescape(re.sub(r'<[^>]+>', ' ', t))
+    txt = re.sub(r'\s+', ' ', txt)
+
+    def _f(label, pat):
+        m = re.search(label + r'\s*:?\s*' + pat, txt)
+        return m.group(1).strip() if m else ''
+    d['fullName'] = _f('Full Name', r'(.+?)\s+Rating')
+    d['rating'] = _f('Rating', r'★?\s*([\d.]+)')
+    d['year'] = _f('Released', r'(\d{4})')
+    d['country'] = _f('Country', r'(.+?)\s+Seasons')
+    ep = _f('Episodes', r'(\d+)')
+    d['episodes'] = int(ep) if ep.isdigit() else 0
+    d['language'] = _f('Language', r'(.+?)\s+Genres')
+    d['quality'] = _f('Quality', r'(.+?)\s+Storyline')
+    m = re.search(r'Storyline:\s*(.+?)\s*(?::\s*SCREENSHOTS|HOW TO DOWNLOAD|$)', txt)
+    d['story'] = m.group(1).strip()[:600] if m else ''
+    m = re.search(r'(https://image\.tmdb\.org/t/p/w342/[^"\s]+)', htmltxt)
+    d['poster'] = m.group(1) if m else ''
+    for url, lab in re.findall(r'href="([^"]+)"[^>]*>\s*([^<]*Single Episode[^<]*)<',
+                               htmltxt):
+        if '720p' in lab:
+            d['r720'] = url
+        elif '1080p' in lab:
+            d['r1080'] = url
+    return d
+
+
+def _emp199_fetch(url, timeout=20):
+    try:
+        r = requests.get(url, headers=_EMP199_UA, timeout=timeout)
+        if r.status_code == 200 and r.text:
+            return r.text
+    except Exception:
+        pass
+    return None
+
+
+def _emp199_merge(cards, seen_order):
+    now = int(time.time())
+    for c in cards:
+        slug = c['slug']
+        it = _emp199['items'].get(slug)
+        if it is None:
+            it = {'slug': slug, 'first_seen': now}
+            _emp199['items'][slug] = it
+            _emp199['order'].append(slug)
+        for k in ('title', 'poster', 'type', 'typeLabel', 'lang', 'note'):
+            if c.get(k):
+                it[k] = c[k]
+        for k in ('rating', 'year'):
+            if c.get(k) and not it.get(k):
+                it[k] = c[k]
+        if slug not in seen_order:
+            seen_order.append(slug)
+
+
+def _emp199_save():
+    try:
+        with open(_EMP199_FILE, 'w') as f:
+            json.dump({'items': _emp199['items'], 'order': _emp199['order'],
+                       'top10': _emp199['top10'], 'ts': _emp199['ts'],
+                       'synced_full': _emp199['synced_full']}, f)
+    except Exception:
+        pass
+
+
+def _emp199_load():
+    try:
+        if os.path.exists(_EMP199_FILE):
+            with open(_EMP199_FILE) as f:
+                d = json.load(f)
+            _emp199['items'] = d.get('items') or {}
+            _emp199['order'] = d.get('order') or []
+            _emp199['top10'] = d.get('top10') or []
+            _emp199['ts'] = d.get('ts') or 0
+            _emp199['synced_full'] = bool(d.get('synced_full'))
+    except Exception:
+        pass
+
+
+def _emp199_sync(full):
+    with _emp199_lock:
+        if _emp199['syncing']:
+            return
+        _emp199['syncing'] = True
+    try:
+        seen_order = []
+        home = _emp199_fetch(_EMP199_BASE + '/')
+        if home:
+            _emp199_merge(_emp199_parse_hero(home), seen_order)
+            tr = _emp199_parse_trending(home)
+            if tr:
+                _emp199['top10'] = [x['slug'] for x in tr]
+                _emp199_merge(tr, seen_order)
+            _emp199_merge(_emp199_parse_cards(home), seen_order)
+        max_pages = 60 if full else 2
+        for key, _label, path in _EMP199_CATS:
+            for pg in range(1, max_pages + 1):
+                url = _EMP199_BASE + path if pg == 1 else \
+                    _EMP199_BASE + path + 'page/%d/' % pg
+                h = _emp199_fetch(url)
+                if not h:
+                    break
+                cards = _emp199_parse_cards(h)
+                if not cards:
+                    break
+                for c in cards:
+                    if not c.get('type'):
+                        c['type'] = key
+                        c['typeLabel'] = _label
+                _emp199_merge(cards, seen_order)
+                if len(cards) < 10:
+                    break
+                time.sleep(0.4)
+        # Taza tartib: is sync mein dikhe items pehle (naye
+        # sab se aage), baaki purani tartib mehfooz.
+        rest = [s for s in _emp199['order'] if s not in set(seen_order)]
+        _emp199['order'] = seen_order + rest
+        _emp199['ts'] = int(time.time())
+        if full:
+            _emp199['synced_full'] = True
+        _emp199_save()
+    except Exception:
+        pass
+    finally:
+        _emp199['syncing'] = False
+
+
+def _emp199_detail(slug, force=False):
+    it = _emp199['items'].get(slug)
+    if it is None:
+        return None
+    now = int(time.time())
+    if force or not it.get('detail_ts') or now - it.get('detail_ts', 0) > 7 * 86400:
+        h = _emp199_fetch(_EMP199_BASE + '/' + slug + '/')
+        if h:
+            d = _emp199_parse_detail(h)
+            if d.get('fullName'):
+                it['title'] = d['fullName']
+            for k in ('rating', 'year', 'country', 'episodes', 'quality',
+                      'story', 'poster'):
+                if d.get(k):
+                    it[k] = d[k]
+            if d.get('language'):
+                it['lang'] = d['language']
+            for k in ('r720', 'r1080'):
+                if d.get(k):
+                    it[k] = d[k]
+            it['detail_ts'] = now
+            _emp199_save()
+    return it
+
+
+def _emp199_slim(it):
+    now = int(time.time())
+    return {'slug': it['slug'], 'title': it.get('title') or '',
+            'poster': it.get('poster') or '',
+            'rating': it.get('rating') or '',
+            'year': it.get('year') or '',
+            'type': it.get('type') or '',
+            'typeLabel': it.get('typeLabel') or '',
+            'lang': it.get('lang') or '',
+            'episodes': it.get('episodes') or 0,
+            'note': it.get('note') or '',
+            'is_new': 1 if now - it.get('first_seen', now) < 7 * 86400 else 0}
+
+
+def _emp199_bg():
+    _emp199_load()
+    _emp199_sync(full=not _emp199['synced_full'])
+    # Detail enrichment: Top10 + pehle 40 items (rating /
+    # episodes grid mein dikhane ke liye), aahista aahista.
+    try:
+        slugs = list(_emp199['top10']) + \
+            [s for s in _emp199['order'][:40] if s not in _emp199['top10']]
+        for s in slugs:
+            it = _emp199['items'].get(s)
+            if it and not it.get('detail_ts'):
+                _emp199_detail(s)
+                time.sleep(1.2)
+    except Exception:
+        pass
+    while True:
+        time.sleep(6 * 3600)
+        _emp199_sync(full=False)
+
+
+if not os.environ.get('PT_EMPIRE_NO_BG'):
+    try:
+        threading.Thread(target=_emp199_bg, daemon=True).start()
+    except Exception:
+        pass
+
+
+@app.route('/api/empire/home')
+def api_empire_home199():
+    items = _emp199['items']
+    naye = []
+    for s in _emp199['order']:
+        it = items.get(s)
+        if it:
+            naye.append(_emp199_slim(it))
+        if len(naye) >= 12:
+            break
+    top = []
+    for s in _emp199['top10']:
+        it = items.get(s)
+        if it:
+            top.append(_emp199_slim(it))
+    return jsonify({'success': True, 'shelf': naye[:10], 'naye': naye,
+                    'top10': top, 'total': len(items),
+                    'syncing': _emp199['syncing']})
+
+
+@app.route('/api/empire/list')
+def api_empire_list199():
+    cat = (request.args.get('cat') or 'all').lower()
+    q = (request.args.get('q') or '').strip().lower()
+    try:
+        page = max(0, int(request.args.get('page') or 0))
+    except Exception:
+        page = 0
+    per = 24
+    items = _emp199['items']
+    seq = []
+    for s in _emp199['order']:
+        it = items.get(s)
+        if not it:
+            continue
+        if cat != 'all' and it.get('type') != cat:
+            continue
+        if q and q not in (it.get('title') or '').lower():
+            continue
+        seq.append(it)
+    total = len(seq)
+    part = seq[page * per:(page + 1) * per]
+    return jsonify({'success': True,
+                    'items': [_emp199_slim(x) for x in part],
+                    'total': total,
+                    'has_more': (page + 1) * per < total})
+
+
+@app.route('/api/empire/drama/<slug>')
+def api_empire_drama199(slug):
+    if slug not in _emp199['items']:
+        # Catalog mein nahi — seedha detail try (naya drama
+        # jo abhi list sync mein nahi aya).
+        _emp199['items'][slug] = {'slug': slug, 'first_seen': int(time.time())}
+        _emp199['order'].insert(0, slug)
+    it = _emp199_detail(slug)
+    if not it:
+        return jsonify({'success': False, 'error': 'Drama nahi mila'})
+    d = _emp199_slim(it)
+    d['story'] = it.get('story') or ''
+    d['country'] = it.get('country') or ''
+    d['quality'] = it.get('quality') or ''
+    d['r720'] = it.get('r720') or ''
+    d['r1080'] = it.get('r1080') or ''
+    return jsonify({'success': True, 'drama': d})
+
+
 
 
 @app.route('/api/site-config')
