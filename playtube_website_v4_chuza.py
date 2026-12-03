@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 107  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 108  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1515,6 +1515,14 @@ HTML = '''
   /* Shorts — Reels style, Playza design (Update 65) */
 #v4-shorts{position:fixed;top:0;left:0;right:0;bottom:62px;background:#000;z-index:1200;display:none;overscroll-behavior:contain}
 #v4-shorts.open{display:block}
+.v4-shorts-topbtn197{background:rgba(0,0,0,.45);border:none;color:#fff;font-size:17px;width:36px;height:36px;border-radius:50%;cursor:pointer;flex:none;line-height:1}
+.v4-short-2x197{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;font-weight:800;font-size:15px;padding:5px 14px;border-radius:999px;display:none;z-index:6;pointer-events:none}
+.v4-shorts-sheet197{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1200;display:none;align-items:flex-end}
+.v4-shorts-sheet197.open{display:flex}
+.v4-shorts-sheet-card197{background:#1c1c22;width:100%;border-radius:16px 16px 0 0;padding:10px 0 18px}
+.v4-shorts-row197{display:block;width:100%;text-align:left;background:none;border:none;color:#fff;font-size:15px;font-weight:600;padding:12px 16px;cursor:pointer}
+.v4-shorts-row197 span{display:block;font-size:11.5px;font-weight:400;opacity:.7;margin-top:2px}
+.v4-shorts-qchip197{background:#2c2c34;color:#fff;border:1px solid #444;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
 #v4-shorts-track{height:100%;background:#000;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
 #v4-shorts-track::-webkit-scrollbar{display:none}
 #v4app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1876,7 +1884,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">107</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">108</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2335,7 +2343,23 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
 </div>
 <div id="v4-shorts">
   <div id="v4-shorts-track"></div>
-  <div class="v4-shorts-top"><span class="v4-shorts-logo" style="cursor:pointer" onclick="v4GoBack191()">▶ Playza Shorts</span></div>
+  <div class="v4-shorts-top"><span class="v4-shorts-logo" style="cursor:pointer" onclick="v4GoBack191()">▶ Playza Shorts</span><span style="flex:1"></span><button id="v4-shorts-mute197" class="v4-shorts-topbtn197" onclick="v4ShortsMuteToggle197()">🔊</button><button class="v4-shorts-topbtn197" onclick="v4ShortsMenuOpen197()">⋮</button></div>
+</div>
+<div id="v4-shorts-menu197" class="v4-shorts-sheet197" onclick="if(event.target===this) v4ShortsMenuClose197()">
+  <div class="v4-shorts-sheet-card197">
+    <button class="v4-shorts-row197" onclick="v4ShortsMenuAct197('block')">🚫 Phir na aye<span>Sirf ye short dobara na aye</span></button>
+    <button class="v4-shorts-row197" onclick="v4ShortsMenuAct197('rec')">👍 Channel Recommend karo<span>Is channel ki aur videos ayengi</span></button>
+    <button class="v4-shorts-row197" onclick="v4ShortsMenuAct197('chanblock')">📺 Channel phir na aye<span>Is channel ki videos na ayen</span></button>
+    <button class="v4-shorts-row197" onclick="v4ShortsMenuAct197('quality')">⚙ Quality — <span id="v4-shorts-q197" style="display:inline;font-size:13px;color:#a78bfa">Auto</span></button>
+    <div id="v4-shorts-qrow197" style="display:none;padding:4px 14px 10px;gap:6px;flex-wrap:wrap">
+      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('')">Auto</button>
+      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('360')">360p</button>
+      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('480')">480p</button>
+      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('720')">720p</button>
+      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('1080')">1080p</button>
+    </div>
+    <button class="v4-shorts-row197" style="color:#ff7b7b" onclick="v4ShortsMenuClose197()">✕ Band karein</button>
+  </div>
 </div>
 <div id="v4-playerwrap" class="v4-wrap">
   <div class="v4-overlay" onclick="v4ClosePlayer()"></div>
@@ -2471,7 +2495,12 @@ function v4Show(view){
   document.querySelectorAll('#v4-bottomnav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-bn') === (V4_BNMAP[view] || '')); });
   if(view === 'ai'){ const _sb109 = function(){ window.scrollTo(0, document.body.scrollHeight); }; setTimeout(_sb109, 50); setTimeout(_sb109, 400); }
   else window.scrollTo(0, 0);
-  if(view === 'downloads' || view === 'failed' || view === 'downloading'){ v4LoadDownloads(); try{ v4PhoneDlRender(); v4PhonePollStart(); }catch(e){} } else v4PhonePollStop();
+  if(view === 'downloads' || view === 'failed' || view === 'downloading'){
+    /* Update 197 (Item 7): Downloads page FORAN khule —
+       pichli asal list cache se usi lamhe paint; taaza
+       list peeche se khud aa jati hai. */
+    try{ if(!v4DlData.list.length){ const _dc197 = JSON.parse(localStorage.getItem('pt_dl_cache197') || '[]'); if(_dc197 && _dc197.length){ v4DlData.list = _dc197; window._v4DlCache = _dc197; } } if(v4DlData.list.length) v4RenderDownloads(); }catch(e){}
+    v4LoadDownloads(); try{ v4PhoneDlRender(); v4PhonePollStart(); }catch(e){} } else v4PhonePollStop();
   if(view === 'downloads'){ try{ v4RenderMyPlaylists192(); }catch(e){} }
   if(view === 'home'){ try{ v4CwRender189(); }catch(e){} }
   if(view === 'ai'){ v4RenderAiChips(); v4AiShowCheck(); v4AutoOnOpen(); }
@@ -3441,6 +3470,41 @@ function v4FeedRetry(btn){ const elId = btn.getAttribute('data-feed'); const st 
    dikhti hai, taza peeche se aati hai (YouTube wala
    tareeqa); baghair cache ke 20 second ki sakht hadd —
    'Load ho raha hai' par latakna khatam. */
+/* Update 197 (Items 5+7): Shorts shelf ki MUSTAQIL
+   mojoodgi — har feed ki aakhri asal shelf mehfooz
+   rehti hai; naya load use mitata NAHI: cards hon to
+   sab waisa hi rehta hai, na hon to pichli asal shelf
+   foran khari ho jati hai, aur asal jawab ate hi TAAZA
+   shelf us ki jagah leti hai. Filter badalna bhi shelf
+   ko gayab nahi karta (recordings: 7-10s gayab rehti
+   thi). Taaza shelf hamesha nayi list se — purani
+   khari rehti hai sirf intezar ke chand lamhon ke
+   liye, phir badal jati hai. */
+window._v4Shelf197 = window._v4Shelf197 || {};
+function v4ShelfKey197(elId){ const st = v4FeedState[elId] || {}; return elId + '|' + (st.q || '') + '|' + (st.type || 'videos') + '|' + (st.sub || ''); }
+function v4ShelfStore197(elId, html){ if(!html) return; try{ window._v4Shelf197[v4ShelfKey197(elId)] = html; }catch(e){} }
+function v4ShelfStale197(html){ return html ? html.replace('class="v4-srow"', 'data-stale197="1" class="v4-srow"') : ''; }
+async function v4ShelfFill197(elId, q, type, sub, gen){
+  const el = v4$(elId); if(!el) return;
+  const _cq = (q && !/trend/i.test(q)) ? q : (type === 'dramas' ? 'pakistani drama' : type === 'movies' ? 'movie trailer' : type === 'kids' ? 'kids cartoon' : type === 'naat' ? 'naat' : type === 'mp3' ? 'songs' : type === 'music' ? 'music' : 'trending');
+  let r = null;
+  try{ r = await v4Fetch('/api/feed?q=' + encodeURIComponent(_cq) + '&type=shorts&page=0&r=' + v4FeedSession + '&seen=' + encodeURIComponent(v4ShortsSeenParam())); }catch(e){}
+  if(v4FeedGen[elId] !== gen) return;
+  const row = (r && r.ok && r.data && r.data.items && r.data.items.length) ? r.data.items : null;
+  if(!row) return;
+  const html = v4ShortStripHTML(row);
+  v4ShelfStore197(elId, html);
+  const stale = el.querySelector('.v4-srow[data-stale197]');
+  if(stale){ const tmp = document.createElement('div'); tmp.innerHTML = html; const nw = tmp.firstChild; if(nw) stale.replaceWith(nw); }
+  else if(!el.querySelector('.v4-srow')) el.insertAdjacentHTML('afterbegin', html);
+}
+function v4ShelfEnsure197(elId){
+  const el = v4$(elId); if(!el) return;
+  const st = v4FeedState[elId]; if(!st) return;
+  if(el.querySelector('.v4-srow') && !el.querySelector('.v4-srow[data-stale197]')) return;
+  v4ShelfFill197(elId, st.q, st.type, st.sub, v4FeedGen[elId]);
+}
+
 async function v4LoadFeed(elId, q, type, sub, opts){
   const el = v4$(elId); if(!el) return;
   const key = 'pt_fc_' + elId + '|' + (q || '') + '|' + (type || 'videos') + '|' + (sub || '');
@@ -3487,13 +3551,25 @@ async function v4LoadFeed(elId, q, type, sub, opts){
     }
   }catch(e){}
   try{ if(el.querySelector('.v4-card') && el.innerHTML.length < 150000) localStorage.setItem(key, el.innerHTML); }catch(e){}
+  /* Update 197 (Items 5+7): load ke baad bhi shelf ki
+     mojoodgi yakeeni — gayab/stale ho to taaza ao. */
+  try{ v4ShelfEnsure197(elId); }catch(e){}
 }
 async function v4LoadFeedInner(elId, q, type, sub, opts){
   const el = v4$(elId); if(!el) return;
   const gen = (v4FeedGen[elId] = (v4FeedGen[elId] || 0) + 1);
   v4FeedState[elId] = {q:q, type:(type || 'videos'), sub:(sub || ''), page:0, seen:{}, loading:false, done:false, sort:(opts && opts.sort) || '', minDur:(opts && opts.minDur) || 0, gen:gen, _retry:(opts && opts._retry) || 0};
   v4FeedState[elId]._cached = !!(opts && opts._cached);
-  el.innerHTML = '<p class="v4-muted">Load ho raha hai...</p>';
+  /* Update 197 (Items 5+7): 'Load ho raha hai' ab
+     shelf ko NAHI mitata — cards pehle se hon to sab
+     waisa hi rehta hai (asal jawab ate hi badal jata
+     hai); na hon to pichli asal shelf foran khari ho
+     jati hai aur loading us ke NEECHE lagta hai. */
+  const _sh197 = window._v4Shelf197[v4ShelfKey197(elId)] || '';
+  if(el.querySelector('.v4-card')){ v4FeedState[elId]._kept197 = true; const _ld197 = el.querySelector('.v4-more'); if(_ld197) _ld197.remove(); }
+  else if(_sh197){ el.innerHTML = v4ShelfStale197(_sh197) + '<p class="v4-muted">Load ho raha hai...</p>'; }
+  else el.innerHTML = '<p class="v4-muted">Load ho raha hai...</p>';
+  v4FeedState[elId]._shelfHtml197 = _sh197;
   /* Update 130: account link ho to pehle UN KE YouTube home
      ki sync list (Home/YouTube ke All par) — na mile to neeche
      wala aam rasta khud chal jata hai. */
@@ -3511,10 +3587,10 @@ async function v4LoadFeedInner(elId, q, type, sub, opts){
     const _stR = v4FeedState[elId];
     const _guard = function(){ return v4FeedGen[elId] === gen && _stR._srvPainted !== gen; };
     const _pP = v4PhoneFeedFallback(elId, _stR, _guard);
-    const _rP = await Promise.race([_pP, new Promise(function(res){ setTimeout(function(){ res('late'); }, 6000); })]);
+    const _rP = await Promise.race([_pP, new Promise(function(res){ setTimeout(function(){ res('late'); }, 3500); })]);
     if(_rP === true) return;
     if(v4FeedGen[elId] !== gen) return;
-    if(!(opts && opts._cached)) el.innerHTML = '<p class="v4-muted">Load ho raha hai...</p>';
+    if(!(opts && opts._cached)) el.innerHTML = ((v4FeedState[elId] && v4FeedState[elId]._shelfHtml197) ? v4ShelfStale197(v4FeedState[elId]._shelfHtml197) : '') + '<p class="v4-muted">Load ho raha hai...</p>';
   }
   await v4FeedMore(elId, true);
 }
@@ -3558,7 +3634,7 @@ async function v4FeedMore(elId, first){
      (timeout ke baad aya jawab) dono yahi istemal karte
      hain. Paint hue items ki tadaad wapas milti hai. */
   const paintPage = function(r){
-    if(first && !stripHtml && r.data.shorts_row){ stripHtml = v4ShortStripHTML(r.data.shorts_row); const _rids = r.data.shorts_row.map(function(x){ return (x.id && x.id.videoId) || ''; }).filter(Boolean); v4SeenAdd(_rids); v4ShortsSeenAdd(_rids); }
+    if(first && !stripHtml && r.data.shorts_row){ stripHtml = v4ShortStripHTML(r.data.shorts_row); v4ShelfStore197(elId, stripHtml); const _rids = r.data.shorts_row.map(function(x){ return (x.id && x.id.videoId) || ''; }).filter(Boolean); v4SeenAdd(_rids); v4ShortsSeenAdd(_rids); }
     st.page++;
     if(r.data.has_more === false){
       /* Update 127: browse feed par 'Bas' NAHI — pool khatam ho
@@ -3596,7 +3672,7 @@ async function v4FeedMore(elId, first){
     pageVs2.forEach(function(v){ v4Videos[v.videoId] = v; pageHtml += v4CardHTML(v); pageCount++; v4SeenAdd([v.videoId]); });
     v4AudioCards = false;
     if(pageCount){
-      if(first && added === 0 && !el.querySelector('.v4-card')){ el.innerHTML = stripHtml + pageHtml; st._srvPainted = st.gen; }
+      if(first && added === 0 && (!el.querySelector('.v4-card') || st._kept197)){ el.innerHTML = (stripHtml || v4ShelfStale197(st._shelfHtml197) || '') + pageHtml; st._srvPainted = st.gen; st._kept197 = false; }
       else { const old = el.querySelector('.v4-more'); if(old) old.remove(); el.insertAdjacentHTML('beforeend', pageHtml); }
       added += pageCount;
     }
@@ -3635,7 +3711,7 @@ async function v4FeedMore(elId, first){
   if(first && !added){
     /* Update 147: cache wali list dikh rahi ho to use
        rehne do — error paigham list ko gayab na kare. */
-    if(st._cached && el.querySelector('.v4-card')) return;
+    if((st._cached || st._kept197) && el.querySelector('.v4-card')) return;
     /* Update 121: 'Server slow hai' wala khud-bakhud loop KHATAM.
        Pehle phone fallback (asal query ke sath), warna khamosh msg
        aur hath se dobara wala button — baar baar wahi error nahi. */
@@ -4098,14 +4174,12 @@ function v4ShortCard(it){
   const ava = (sn.channelTitle || '?').trim().charAt(0).toUpperCase();
   return '<section class="v4-short" data-vid="' + id + '">' +
     '<img class="bg" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="">' +
-    '<div class="v4-short-prog"></div><div class="v4-short-spin"><i></i></div>' +
+    '<div class="v4-short-prog"></div><div class="v4-short-spin"><i></i></div><div class="v4-short-2x197">2x »</div>' +
     '<div class="v4-short-rail">' +
       '<button class="v4-sbtn" data-act="like"><span class="ic">❤</span><span>' + v4FmtCount(it.view_count) + '</span></button>' +
-      '<button class="v4-sbtn" data-act="mute"><span class="ic">' + (v4ShortsMuted ? '🔇' : '🔊') + '</span><span>Sound</span></button>' +
       '<button class="v4-sbtn" data-act="share"><span class="ic">⤴</span><span>Share</span></button>' +
       '<button class="v4-sbtn" data-act="comments"><span class="ic">💬</span><span>Comments</span></button>' +
       '<button class="v4-sbtn" data-act="dl"><span class="ic">⬇</span><span>Save</span></button>' +
-      '<button class="v4-sbtn" data-act="block192"><span class="ic">🚫</span><span>Phir na aye</span></button>' +
     '</div>' +
     '<div class="v4-short-meta"><div class="v4-short-chan"><span class="v4-short-ava">' + v4Esc(ava) + '</span>' + v4Esc(sn.channelTitle || '') + '</div>' +
     '<div class="v4-short-title">' + v4Esc(sn.title || '') + '</div></div></section>';
@@ -4114,6 +4188,107 @@ function v4ShortCard(it){
    ho kar agli chalti hai — Shorts par YouTube wala
    player kabhi nahi aata. Musalsal 5 skip par ruk kar
    saaf paigham. */
+/* Update 197 (Item 6): Shorts player — YouTube wala
+   andaaz. Rail sirf Like/Comments/Save/Share; Sound
+   upar bar ka chhota speaker; upar ⋮ se bottom sheet:
+   Phir na aye / Channel Recommend karo / Channel phir
+   na aye / Quality. Long-press = 2x. */
+function v4ShortsMuteToggle197(){
+  v4ShortsMuted = !v4ShortsMuted;
+  try{ localStorage.setItem('pt_short_muted', v4ShortsMuted ? '1' : '0'); }catch(e){}
+  document.querySelectorAll('#v4-shorts-track video').forEach(function(v){ v.muted = v4ShortsMuted; });
+  try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetMuted) PlayTubeApp.pagePlaySetMuted(v4ShortsMuted); }catch(e){}
+  const b = v4$('v4-shorts-mute197'); if(b) b.textContent = v4ShortsMuted ? '🔇' : '🔊';
+}
+function v4ShortsQLabel197(){ let q = ''; try{ q = localStorage.getItem('pt_shorts_q197') || ''; }catch(e){} return q ? (q + 'p') : 'Auto'; }
+function v4ShortsSetQ197(q){
+  try{ if(q) localStorage.setItem('pt_shorts_q197', q); else localStorage.removeItem('pt_shorts_q197'); }catch(e){}
+  const el = v4$('v4-shorts-q197'); if(el) el.textContent = v4ShortsQLabel197();
+  v4Toast('⚙ Shorts quality: ' + v4ShortsQLabel197());
+  v4ShortsMenuClose197();
+}
+function v4ShortsMenuOpen197(){
+  const m = v4$('v4-shorts-menu197'); if(!m) return;
+  const q = v4$('v4-shorts-q197'); if(q) q.textContent = v4ShortsQLabel197();
+  m.classList.add('open');
+}
+function v4ShortsMenuClose197(){ const m = v4$('v4-shorts-menu197'); if(m) m.classList.remove('open'); const r = v4$('v4-shorts-qrow197'); if(r) r.style.display = 'none'; }
+function v4ShortsMenuAct197(act){
+  if(act === 'quality'){ const r = v4$('v4-shorts-qrow197'); if(r) r.style.display = (r.style.display === 'flex') ? 'none' : 'flex'; return; }
+  const vid = window._v4ShortsActiveVid185 || '';
+  const it = vid ? v4ShortsItems[vid] : null;
+  const chan = (it && it.snippet && it.snippet.channelTitle) || '';
+  const chanId = (it && it.snippet && it.snippet.channelId) || '';
+  v4ShortsMenuClose197();
+  if(!vid) return;
+  const tr = v4$('v4-shorts-track');
+  const sec = tr ? tr.querySelector('.v4-short[data-vid="' + vid + '"]') : null;
+  if(act === 'block'){
+    /* Sirf ye short — 192 wala asal block rasta. */
+    v4ShortBlock192(null, vid);
+    if(sec) sec.remove();
+  } else if(act === 'rec'){
+    /* Positive boost: channel recommendations mein
+       upar — interest store + boost list dono mein. */
+    if(chan){
+      v4InterestAdd(chan, 10);
+      let bl = []; try{ bl = JSON.parse(localStorage.getItem('pt_chan_boost197') || '[]'); }catch(e){}
+      if(bl.indexOf(chan) < 0){ bl.unshift(chan); bl = bl.slice(0, 20); try{ localStorage.setItem('pt_chan_boost197', JSON.stringify(bl)); }catch(e){} }
+      v4Toast('👍 "' + chan + '" recommend ho gaya — is channel ki aur videos ayengi');
+    } else v4Toast('Channel ka naam nahi mila');
+  } else if(act === 'chanblock'){
+    if(chan){ v4BlockChannel192(chan, chanId); if(sec) sec.remove(); }
+    else v4Toast('Channel ka naam nahi mila');
+  }
+}
+/* Update 197 (Item 6): LONG-PRESS = 2x — daba kar
+   rakho to 2x ("2x »" nishan upar), choro to wapas
+   1x; dabaye hue neeche kheenchne se 2x LOCK ho jata
+   hai; lock halat mein dobara daba + neeche kheench
+   = exit. Scroll se takrao nahi: press pakkne se
+   pehle 14px se zyada harkat = press mansookh. */
+function v4ShortsLpInit197(){
+  const tr = v4$('v4-shorts-track'); if(!tr || tr._lp197) return; tr._lp197 = 1;
+  let lp = null;
+  const rate = function(sec, on){
+    if(!sec) return;
+    const v = sec.querySelector('video');
+    if(v){ try{ v.playbackRate = on ? 2 : 1; }catch(e){} }
+    if(sec.dataset.epage === '1'){ try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetRate) PlayTubeApp.pagePlaySetRate(on ? 2 : 1); }catch(e){} }
+    const ind = sec.querySelector('.v4-short-2x197'); if(ind) ind.style.display = on ? 'block' : 'none';
+  };
+  tr.addEventListener('pointerdown', function(e){
+    if(e.target.closest && e.target.closest('.v4-sbtn')) return;
+    const sec = e.target.closest ? e.target.closest('.v4-short') : null;
+    if(!sec) return;
+    const vid = sec.getAttribute('data-vid');
+    lp = {sec: sec, vid: vid, y: e.clientY, on: false, locked: window._v4ShortsLock2x197 === vid, unlock: false};
+    lp.timer = setTimeout(function(){ if(lp){ lp.on = true; rate(lp.sec, true); } }, 380);
+  });
+  tr.addEventListener('pointermove', function(e){
+    if(!lp) return;
+    const dy = e.clientY - lp.y;
+    if(!lp.on){ if(Math.abs(dy) > 14){ clearTimeout(lp.timer); lp = null; } return; }
+    if(dy > 70){
+      if(lp.locked) lp.unlock = true;
+      else { lp.locked = true; window._v4ShortsLock2x197 = lp.vid; const ind = lp.sec.querySelector('.v4-short-2x197'); if(ind) ind.textContent = '2x » 🔒'; }
+    }
+  });
+  const end = function(){
+    if(!lp) return;
+    clearTimeout(lp.timer);
+    if(lp.on){
+      window._v4LpSuppress197 = Date.now();
+      if(lp.unlock){ window._v4ShortsLock2x197 = ''; rate(lp.sec, false); const ind = lp.sec.querySelector('.v4-short-2x197'); if(ind) ind.textContent = '2x »'; }
+      else if(!lp.locked) rate(lp.sec, false);
+    }
+    lp = null;
+  };
+  tr.addEventListener('pointerup', end);
+  tr.addEventListener('pointercancel', end);
+  tr.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+}
+
 function v4ShortSkip(sec, v, spin, soft){
   if(!sec || sec.dataset.skipped) return;
   sec.dataset.skipped = '1';
@@ -4637,8 +4812,12 @@ function v4PhoneStreamGet(vid){
 }
 function v4ShortPreloadNext(sec){
   try{
-    const nxt = sec.nextElementSibling;
-    if(nxt && nxt.getAttribute('data-vid')) v4PhoneStreamGet(nxt.getAttribute('data-vid'));
+    /* Update 197 (Item 7): agli 3 shorts ke stream pate
+       pehle se garam — video element pehle se NAHI
+       lagta (activation ka usool waisa hi), taake
+       swipe par spinner ka sawal hi na ho. */
+    let n = sec;
+    for(let i = 0; i < 3; i++){ n = n && n.nextElementSibling; if(!n) break; const nv = n.getAttribute('data-vid'); if(nv) v4PhoneStreamGet(nv); }
   }catch(e){}
 }
 /* Update 176: sync lead-in ki seen-parakh — sirf wo
@@ -4729,12 +4908,16 @@ function v4OpenShorts(query){
         else v4ShortDeactivate(en.target);
       });
     }, {root: v4$('v4-shorts-track'), threshold: [0, 0.6]});
+    try{ v4ShortsLpInit197(); }catch(e){}
     v4$('v4-shorts-track').addEventListener('scroll', function(){
       const t = v4$('v4-shorts-track');
       if(t.scrollTop + t.clientHeight > t.scrollHeight - 2500) v4ShortsLoad();
     });
     v4$('v4-shorts-track').addEventListener('click', function(e){
       const sec = e.target.closest('.v4-short'); if(!sec) return;
+      /* Update 197 (Item 6): long-press (2x) ke foran
+         baad wali click play/pause toggle NA kare. */
+      if(window._v4LpSuppress197 && Date.now() - window._v4LpSuppress197 < 450) return;
       const vid = sec.getAttribute('data-vid'); const it = v4ShortsItems[vid];
       const btn = e.target.closest('.v4-sbtn');
       if(btn){
@@ -5383,6 +5566,9 @@ function v4ShortRaceWarm185(sec){
     const nv = nxt.getAttribute('data-vid'); if(!nv) return;
     v4PhoneStreamGet(nv);
     v4PageStreamRace185(nv);
+    /* Update 197 (Item 7): +2/+3 ke pate bhi garam. */
+    let n2 = nxt;
+    for(let i = 0; i < 2; i++){ n2 = n2 && n2.nextElementSibling; if(!n2) break; const v2 = n2.getAttribute('data-vid'); if(v2) v4PhoneStreamGet(v2); }
   }catch(e){}
 }
 /* Update 185 (Part 3): ASAL dekhi hui short se
@@ -6421,6 +6607,7 @@ async function v4LoadDownloads(){
     const res = await Promise.all([v4Fetch('/api/download-progress'), v4Fetch('/api/downloads-list')]);
     if(res[0].ok) v4DlData.progress = res[0].data || {};
     if(res[1].ok && res[1].data) v4DlData.list = res[1].data.downloads || []; window._v4DlCache = v4DlData.list;
+    try{ localStorage.setItem('pt_dl_cache197', JSON.stringify(v4DlData.list.slice(0, 200))); }catch(e){}
     v4RenderDownloads(); v4UpdateBadge();
   }catch(e){}
 }
@@ -7213,7 +7400,11 @@ async function v4AiSend(e, _sendText, _dispText){
   v4AiCmdRecord(text);
   window._v4LastAiCmd = text; try{ localStorage.setItem('pt_ai_last192', text); }catch(e){} window._v4AttachCtx = null;
   v4AiBubble(_dispText || text, true, true);
-  const r = await v4Post('/api/ai/command', {command:text, phone_mode: v4PhoneAiOk(), have_ids: v4HaveIds192()});
+  /* Update 197 (Item 4): mic se aya text 'voice' flag
+     ke sath — server use hamesha LIST deta hai, kabhi
+     'naam batayein' wala dead-end nahi. */
+  const _v197 = window._v4VoiceNext197 ? 1 : 0; window._v4VoiceNext197 = false;
+  const r = await v4Post('/api/ai/command', {command:text, phone_mode: v4PhoneAiOk(), have_ids: v4HaveIds192(), voice: _v197});
   const d = r.data || {};
   if(!r.ok){ if(d.login_required){ v4Pending = {type:'ai', text:text}; v4OpenAuth('signin', false, d.guest_limit ? 'limit' : ''); return; } v4AiBubble(d.error || 'Command nahi chali — dobara try karein'); return; }
   if(d.intent === 'search'){
@@ -7244,6 +7435,9 @@ async function v4AiSend(e, _sendText, _dispText){
     const ctx = v4RenderCandidates(b, d.candidates || [], {quality:(d.parsed && d.parsed.quality) || '360p', format:(d.parsed && d.parsed.format) || 'mp4', qexp: !!d.qexp, show: d.show || '', category: (d.parsed && d.parsed.category) || '', kind: d.kind || '', src: d.src || ''});
     window._v4CandCtx = ctx;
     v4AiCandTrack(b, ctx);
+    /* Update 197 (Item 4): PLAY manga tha — pehli video
+       wahin play (download NAHI, auto-start NAHI). */
+    if(d.play && d.candidates && d.candidates.length){ try{ v4CandPlay(ctx, d.candidates[0].video_id); }catch(e){} }
     setTimeout(function(){ window.scrollTo(0, document.body.scrollHeight); }, 60);
     return;
   }
@@ -7577,6 +7771,12 @@ function v4RenderCandidates(b, candidates, opts){
   if(ctx.show){
     const epb = document.createElement('button'); epb.className = 'v4-bigbtn'; epb.textContent = '📂 All episodes — ' + ctx.show; epb.style.marginTop = '8px';
     epb.setAttribute('data-show', ctx.show);
+    /* Update 197 (Item 2): is list ke videos ka asal
+       (sab se zyada wala) channel — All Episodes ki
+       pehchan ka ek nishan. */
+    const _dc197 = {}; (ctx.items || []).forEach(function(_c){ const _ch = (_c.channel || '').trim(); if(_ch) _dc197[_ch] = (_dc197[_ch] || 0) + 1; });
+    let _dch197 = ''; Object.keys(_dc197).forEach(function(k){ if(!_dch197 || _dc197[k] > _dc197[_dch197]) _dch197 = k; });
+    epb.setAttribute('data-chan', _dch197);
     epb.onclick = function(){ v4AiEpisodes(this); };
     b.appendChild(epb);
   }
@@ -7758,13 +7958,60 @@ async function v4AiDoPick(vid, title, quality, format){
 async function v4AiEpisodes(el){
   const show = el.getAttribute('data-show'); el.disabled = true;
   const b = v4AiBubble('📂 "' + show + '" ki episodes dhoondh raha hoon...');
-  const r = await v4Post('/api/ai/episodes', {show:show});
+  /* Update 197 (Item 2): naam ke sath group=1 — server
+     episodes ko CHANNEL ki pehchan se alag groups mein
+     deta hai. Ek se zyada drama mile to pehle FOLDER
+     page (har folder = ek drama, channel ke naam ke
+     sath); ek hi ho to seedha Style A list. Episodes
+     kabhi mix nahi hotin. */
+  const r = await v4Post('/api/ai/episodes', {show:show, group:1});
   const d = r.data || {};
   if(!r.ok || !d.episodes || !d.episodes.length){ b.textContent = '😔 "' + show + '" ki episodes nahi mil sakein — naam check karke dobara try karein.'; return; }
-  window._v4EpItems = d.episodes;
-  b._epItems = d.episodes; b._epShow = show; b._baqi = false; b._epSel = {};
-  b.textContent = '📂 "' + show + '" — ' + d.episodes.length + ' episodes mil gayi. Jo chahiye select karein, sirf wohi download hongi:';
+  if(d.groups && d.groups.length > 1){ v4EpFolders197(b, show, d.groups, d.next_day); return; }
+  const _g197 = (d.groups && d.groups.length === 1) ? d.groups[0] : null;
+  v4EpRenderList197(b, show, _g197 ? (_g197.episodes || []) : d.episodes, _g197 ? (_g197.channel || '') : (el.getAttribute('data-chan') || ''), d.next_day);
+}
+/* Update 197 (Item 2): episode ki pic par tap — usi
+   bubble ke player mein play (download se pehle
+   check; embed sirf long video ke liye hai). */
+function v4EpPlay197(b, vid){
+  if(!b || !b._epPlayer || !vid) return;
+  v4CandPlay({playerBox: b._epPlayer}, vid);
+  try{ b._epPlayer.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+}
+/* Update 197 (Item 2): ek naam, kai dramas — FOLDER
+   page. Har folder: bari pic + show — channel +
+   ginati / purani-nayi tareekh, taake user apna drama
+   pehchan sake. Tap = sirf USI drama ki Style A list. */
+function v4EpFolders197(b, show, groups, nextDay){
+  b._epShow = show; b._epGroups = groups;
+  b.textContent = '📂 "' + show + '" — is naam ke ' + groups.length + ' alag dramas mile. Apna wala chunein — har folder sirf USI drama ki episodes dikhaye ga:';
+  groups.forEach(function(g){
+    const eps = g.episodes || []; if(!eps.length) return;
+    const f = document.createElement('div'); f.className = 'v4-ep'; f.style.cssText = 'display:block;cursor:pointer;padding:8px';
+    const im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + eps[0].video_id + '/mqdefault.jpg'; im.alt = '▶'; im.style.cssText = 'width:100%;height:130px;object-fit:cover;border-radius:10px;display:block';
+    f.appendChild(im);
+    const t1 = document.createElement('div'); t1.style.cssText = 'font-size:14px;font-weight:700;margin-top:6px'; t1.textContent = '📂 ' + show + (g.channel ? ' — ' + g.channel : ''); f.appendChild(t1);
+    const _bits197 = [eps.length + ' episodes'];
+    if(eps[0] && eps[0].age) _bits197.push('sab se purani: ' + eps[0].age);
+    if(eps.length > 1 && eps[eps.length - 1] && eps[eps.length - 1].age) _bits197.push('nayi: ' + eps[eps.length - 1].age);
+    const t2 = document.createElement('div'); t2.style.cssText = 'font-size:11.5px;opacity:.75;margin-top:2px'; t2.textContent = _bits197.join(' • '); f.appendChild(t2);
+    f.onclick = function(){ v4EpRenderList197(b, show, eps, g.channel || '', nextDay); };
+    b.appendChild(f);
+  });
+}
+/* Update 197 (Item 2): Style A episode list — heading
+   mein show ke sath CHANNEL ka naam; har episode bari
+   pic + saaf title + date • views • duration line. */
+function v4EpRenderList197(b, show, episodes, channel, nextDay){
+  const d = {episodes: episodes, next_day: nextDay};
+  window._v4EpItems = episodes;
+  b._epItems = episodes; b._epShow = show; b._epChannel = channel || ''; b._baqi = false; b._epSel = {};
+  b.textContent = '📂 "' + show + '"' + (channel ? ' — ' + channel : '') + ' — ' + episodes.length + ' episodes mil gayi. Jo chahiye select karein, sirf wohi download hongi:';
   if(d.next_day && d.next_day.label){ const _nd192 = document.createElement('div'); _nd192.className = 'v4-muted'; _nd192.style.cssText = 'margin-top:4px'; _nd192.textContent = '📅 ' + d.next_day.label; b.appendChild(_nd192); }
+  /* Update 197 (Item 2): Style A ka in-place player —
+     pic par tap = episode yaheen play. */
+  const _pl197 = document.createElement('div'); b.appendChild(_pl197); b._epPlayer = _pl197;
   const all = document.createElement('button'); all.className = 'v4-btn2'; all.textContent = '⬇ Sab episodes download karein'; all.style.margin = '8px 0';
   all.onclick = function(){ v4AiPickAll(this); };
   b.appendChild(document.createElement('br')); b.appendChild(all);
@@ -7806,15 +8053,25 @@ function v4RenderEpRows(b){
   (b._epItems || []).forEach(function(ep){
     if(b._baqi && got[ep.episode]) return;
     shown++;
-    const row = document.createElement('div'); row.className = 'v4-ep'; row.style.cssText = 'align-items:center;gap:8px;cursor:pointer';
-    /* Update 187 (Part A): checkbox — row par tap =
-       SELECT (koi chat bubble NAHI banta); right wala
-       ⬇ = sirf wohi episode, purana single-download
-       rawaiya bilkul waisa ka waisa. */
-    const chk = document.createElement('span'); chk.className = 'v4-candchk'; chk.textContent = b._epSel[ep.video_id] ? '☑' : '☐'; chk.style.cssText = 'font-size:19px;flex:none;width:22px;text-align:center'; row.appendChild(chk);
+    const row = document.createElement('div'); row.className = 'v4-ep'; row.style.cssText = 'display:block;cursor:pointer;padding:8px';
     if(b._epSel[ep.video_id]) row.style.background = 'rgba(124,92,255,.20)';
-    const nm = document.createElement('span'); nm.style.flex = '1'; nm.style.fontSize = '13px'; nm.textContent = 'Episode ' + ep.episode + ' — ' + (ep.title || ''); row.appendChild(nm);
-    const dl = document.createElement('span'); dl.textContent = '⬇'; row.appendChild(dl);
+    /* Update 197 (Item 2 — Style A FINAL): bari pic
+       (tap = wahin play), checkbox + SAAF asal title,
+       neeche date • views • duration ki line. Row tap
+       = select toggle, ⬇ = single-pick (purana usool
+       waisa hi). */
+    const im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + ep.video_id + '/mqdefault.jpg'; im.alt = '▶'; im.style.cssText = 'width:100%;height:140px;object-fit:cover;border-radius:10px;display:block';
+    im.onclick = function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); v4EpPlay197(b, ep.video_id); };
+    row.appendChild(im);
+    const bd = document.createElement('div'); bd.style.cssText = 'display:flex;align-items:flex-start;gap:8px;margin-top:7px';
+    const chk = document.createElement('span'); chk.className = 'v4-candchk'; chk.textContent = b._epSel[ep.video_id] ? '☑' : '☐'; chk.style.cssText = 'font-size:19px;flex:none;width:22px;text-align:center'; bd.appendChild(chk);
+    const tx = document.createElement('div'); tx.style.cssText = 'flex:1;min-width:0';
+    const nm = document.createElement('div'); nm.style.cssText = 'font-size:13px;font-weight:600;line-height:1.3'; nm.textContent = ep.title || ('Episode ' + ep.episode); tx.appendChild(nm);
+    const _meta197 = [ep.age || '', ep.view_count ? v4FmtCount(ep.view_count) + ' views' : '', ep.duration ? v4Dur(ep.duration) : ''].filter(Boolean).join(' • ');
+    if(_meta197){ const mt = document.createElement('div'); mt.style.cssText = 'font-size:11px;opacity:.75;margin-top:2px'; mt.textContent = _meta197; tx.appendChild(mt); }
+    bd.appendChild(tx);
+    const dl = document.createElement('span'); dl.textContent = '⬇'; dl.style.cssText = 'flex:none;font-size:17px;padding:2px 4px'; bd.appendChild(dl);
+    row.appendChild(bd);
     row.setAttribute('data-vid', ep.video_id); row.setAttribute('data-title', ep.title || '');
     dl.onclick = function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); const c2 = window._v4CandCtx || {}; window._v4AttachCtx = {show: b._epShow || ''}; v4AiBubble('✔ Episode ' + ep.episode, true, true); v4AiDoPick(ep.video_id, ep.title || '', c2.qexp ? (c2.quality || '360p') : '360p', 'mp4'); };
     row.onclick = function(){ v4EpToggleSel187(b, ep, row); };
@@ -9258,7 +9515,7 @@ function v4AiMic(){
   rec.onresult = function(ev){
     const t = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
     inp.placeholder = old;
-    if(t){ inp.value = t; v4AiSend(null); }
+    if(t){ inp.value = t; window._v4VoiceNext197 = true; v4AiSend(null); }
   };
   rec.onerror = function(ev){
     if(ev && ev.error === 'not-allowed'){ inp.placeholder = old; v4Toast('Mic ki ijazat dein — phir bol kar command chalega'); return; }
@@ -16635,6 +16892,19 @@ def ai_parse_command(text):
             and 'download' not in raw.lower():
         parsed['intent'] = 'search'
 
+    # Update 197 (Item 4): PLAY ka maqsad — play /
+    # chalao / sunao ho aur 'download' ka lafz NA ho to
+    # intent 'play' hai (download KABHI nahi — user ne
+    # naat PLAY karne ko kaha tha, AI ne 360p download
+    # start kar di thi). Play alfaaz title se bhi saaf.
+    if parsed['intent'] == 'download' and \
+            not re.search(r'\b(download|utaro|utar do|utar dein)\b', t):
+        if re.search(r'\b(play|chalao|chala do|chala dein|sunao|'
+                     r'suna do|suna dein)\b', t):
+            parsed['intent'] = 'play'
+            t = re.sub(r'\b(play|chalao|chala do|chala dein|sunao|'
+                       r'suna do|suna dein)\b', ' ', t)
+
     # ---- category / type (Update 40): movie manga to movie hi mile,
     # gana manga to gana — type title se alag pehchano ----
     if 'tiktok' in t or 'reel' in t or 'shorts' in t:
@@ -16653,7 +16923,12 @@ def ai_parse_command(text):
         parsed['category'] = 'song'
 
     # ---- title cleanup (punctuation first, so "kar do," matches "kar do") ----
-    title = re.sub(r'[^a-z0-9 ]', ' ', t)
+    # Update 197 (Item 4): Urdu (Arabic script) ke harf
+    # bhi title mein rehte hain — pehle [^a-z0-9 ] unhein
+    # mita deta tha, is liye mic se boli hui naat ka naam
+    # hamesha khali reh jata tha aur AI 'naam batayein'
+    # par atak jata tha.
+    title = re.sub(r'[^a-z0-9\u0600-\u06FF ]', ' ', t)
     title = ' ' + re.sub(r'\s+', ' ', title).strip() + ' '
     for phrase in _AI_FILLER:
         title = title.replace(' ' + phrase + ' ', ' ')
@@ -16663,7 +16938,7 @@ def ai_parse_command(text):
     else:
         # No name given (e.g. "ye drama download kar do") - fall back to a
         # cleaned version of the raw command instead of the raw text itself.
-        fb = re.sub(r'[^a-z0-9 ]', ' ', raw.lower())
+        fb = re.sub(r'[^a-z0-9\u0600-\u06FF ]', ' ', raw.lower())
         fb = re.sub(r'\b(episode|episodes|download|kar|karo|do|kr|me|mein|\d+p|\d+)\b', ' ', fb)
         parsed['title'] = re.sub(r'\s+', ' ', fb).strip().title() or 'Video'
     # v9: generic lafz (new/latest/top...) aur akeli language (hindi/urdu)
@@ -17922,7 +18197,76 @@ def _ai_playlist_id_of(v):
     return s if re.fullmatch(r'[A-Za-z0-9_-]{6,}', s) else ''
 
 
-def _ai_episode_list(show, channel=None, playlist=None):
+def _ai_clean_ep_title197(title):
+    """Update 197 (Item 2): AI episode title ki safai —
+    asal YouTube title se dohra hissa / andar basi
+    tareekh / channel suffix hata kar saaf asal naam.
+    Misal: 'Episode 1 — Aangan Episode 01 — 11th
+    November 2017 | ARY Digital Drama' -> 'Aangan
+    Episode 01'. Title khali ho jaye to asal hi rehta
+    hai (jhooti safai kabhi nahi)."""
+    t = (title or '').strip()
+    if not t:
+        return t
+    if '|' in t:
+        t = t.split('|')[0].strip()
+    t = re.sub(r'\b\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|'
+               r'March|April|May|June|July|August|September|'
+               r'October|November|December)\s+\d{4}\b', ' ', t,
+               flags=re.I)
+    t = re.sub(r'\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b', ' ', t)
+    parts = [p.strip(' -\u2013\u2014\u2022\u00b7')
+             for p in re.split(r'\s+[-\u2013\u2014]\s+', t)]
+    parts = [p for p in parts if p]
+    if len(parts) > 1:
+        def _epn(x):
+            m = re.search(r'(?:episode|ep|part|qist)\s*#?\s*(\d{1,3})',
+                          x.lower())
+            return int(m.group(1)) if m else None
+        keep = []
+        for i, p in enumerate(parts):
+            pl = p.lower()
+            if re.fullmatch(r'(?:episode|ep|part|qist)\s*#?\s*\d{1,3}',
+                            pl) and any(
+                    _epn(x) is not None
+                    for j, x in enumerate(parts) if j != i):
+                continue
+            if any(pl == k.lower() or (len(pl) >= 4 and pl in k.lower())
+                   for k in keep):
+                continue
+            keep.append(p)
+        if keep:
+            parts = keep
+    out = ' \u2014 '.join(parts) if parts else t
+    out = re.sub(r'\s+', ' ', out).strip(' -\u2013\u2014\u2022\u00b7')
+    return out or (title or '').strip()
+
+
+def _ai_title_chan_hint197(t):
+    """Update 197 (Item 2): title ke andar chhupa channel
+    naam ('... | ARY Digital Drama' / 'HUM TV' waghera) —
+    group pehchan ke liye, jab asal channel field khali
+    ho (playlist entries mein aksar hota hai). Jawab
+    (norm_key, display) — na mile to ('', '')."""
+    s = (t or '')
+    cand = ''
+    if '|' in s:
+        cand = s.rsplit('|', 1)[1].strip()
+    if not cand:
+        m = re.search(r'\b([A-Za-z][A-Za-z ]{1,30}?(?:TV|Digital|'
+                      r'Entertainment|Network|HD))\b', s)
+        if m:
+            cand = m.group(1).strip()
+    if not cand:
+        return '', ''
+    disp = re.sub(r'\b(drama|dramas|official|serial|full|'
+                  r'episode|episodes)\b', '', cand, flags=re.I)
+    disp = re.sub(r'\s+', ' ', disp).strip(' -')
+    key = _ai_norm_channel(disp)
+    return (key, disp) if key else ('', '')
+
+
+def _ai_episode_list(show, channel=None, playlist=None, group=False):
     """Update 160: MUKAMMAL + SAAF episode list.
     Pehle sirf search thi: naye episodes + PROMO ajate
     thay, purani episodes (2-31) gayab, aur promo asal
@@ -17945,11 +18289,18 @@ def _ai_episode_list(show, channel=None, playlist=None):
     # mehfooz rehti hai).
     _pid = _ai_playlist_id_of(playlist)
     _chan = (channel or '').strip()
+    # Update 197 (Item 2): group mode sirf bila-lock
+    # wale aam call par — lock (channel/playlist) ho to
+    # purana seedha rasta.
+    if group and (_chan or _pid):
+        group = False
     _ck = f"eplist_{(show or '').lower()}"
     if _pid:
         _ck += f"|p:{_pid}"
     elif _chan:
         _ck += f"|c:{_ai_norm_channel(_chan)}"
+    if group:
+        _ck += "|g197"
     if _ck in search_cache:
         _cd, _ts = search_cache[_ck]
         if time.time() - _ts < CACHE_DURATION:
@@ -17969,7 +18320,7 @@ def _ai_episode_list(show, channel=None, playlist=None):
         return int(m.group(1)) if m else None
 
     def _scan(pairs):
-        for vid, t, dur, chan in pairs:
+        for vid, t, dur, chan, vw, ts in pairs:
             if not vid or not t:
                 continue
             tl = t.lower()
@@ -17992,10 +18343,31 @@ def _ai_episode_list(show, channel=None, playlist=None):
             n = _num(tl)
             if n is None or n < 1 or n > 500:
                 continue
-            if n not in found or (dur or 0) > (found[n].get('duration') or 0):
-                found[n] = {'episode': n, 'video_id': vid,
-                            'title': t, 'duration': dur,
-                            'channel': chan or ''}
+            # Update 197 (Item 2): group mode mein har
+            # episode apne CHANNEL ki pehchan ke sath
+            # alag rakha jata hai — ek naam ke do dramas
+            # (HUM wala Aangan / ARY 2017 wala Aangan)
+            # ek dusre ki episodes NAHI khate. Bila-group
+            # purana rasta (ek number, lambi duration
+            # jeet ti hai) waisa hi.
+            if group:
+                _gk = _ai_norm_channel(chan)
+                if not _gk:
+                    _hk, _hd = _ai_title_chan_hint197(t)
+                    if _hk:
+                        _gk = _hk
+                        if not chan:
+                            chan = _hd
+                _k = (_gk, n)
+            else:
+                _k = n
+            if _k not in found or (dur or 0) > (found[_k].get('duration') or 0):
+                found[_k] = {'episode': n, 'video_id': vid,
+                             'title': t, 'duration': dur,
+                             'channel': chan or '',
+                             'view_count': vw,
+                             'timestamp': ts or 0,
+                             'age': _ai_age_str(ts or 0)}
 
     # Update 173: PLAYLIST LOCK — user ki di hui
     # playlist mil jaye to SIRF wahi source hai (search
@@ -18015,7 +18387,8 @@ def _ai_episode_list(show, channel=None, playlist=None):
     _chan_eff = '' if _pl_ok else _chan
     if _pl_ok:
         _scan([(c.get('video_id'), c.get('title'),
-                c.get('duration'), c.get('channel'))
+                c.get('duration'), c.get('channel'),
+                c.get('view_count'), c.get('timestamp'))
                for c in _pl_cands])
     if not _pl_ok:
         # 1) Playlist backbone (zyada se zyada 2 playlists)
@@ -18036,7 +18409,8 @@ def _ai_episode_list(show, channel=None, playlist=None):
                 continue
             _cands, _pt = _res
             _scan([(c.get('video_id'), c.get('title'),
-                    c.get('duration'), c.get('channel'))
+                    c.get('duration'), c.get('channel'),
+                    c.get('view_count'), c.get('timestamp'))
                    for c in _cands])
 
         # 2) Search se baqi khaali jaghein — pehli query
@@ -18058,7 +18432,8 @@ def _ai_episode_list(show, channel=None, playlist=None):
             except Exception:
                 info = None
             _scan([(e.get('id'), e.get('title'), e.get('duration'),
-                    e.get('channel') or e.get('uploader'))
+                    e.get('channel') or e.get('uploader'),
+                    e.get('view_count'), e.get('timestamp'))
                    for e in ((info or {}).get('entries') or []) if e])
 
         # 3) Update 169: DATE-SORTED probe — aaj wali episode
@@ -18075,12 +18450,52 @@ def _ai_episode_list(show, channel=None, playlist=None):
             _scan([(((it.get('id') or {}).get('videoId')),
                     ((it.get('snippet') or {}).get('title')),
                     it.get('duration'),
-                    ((it.get('snippet') or {}).get('channelTitle')))
+                    ((it.get('snippet') or {}).get('channelTitle')),
+                    it.get('view_count'),
+                    (it.get('age_ts') or it.get('timestamp')))
                    for it in (_fresh or [])])
         except Exception:
             pass
 
+    if group:
+        # Update 197 (Item 2): channel ke hisab se
+        # groups — har group apni saaf episodes ke sath.
+        _gm = {}
+        for (_ckn, _n), _ep in found.items():
+            _g = _gm.setdefault(_ckn, {'channel': '', 'episodes': [],
+                                       '_chans': {}})
+            _g['episodes'].append(_ep)
+            _rc = (_ep.get('channel') or '').strip()
+            if _rc:
+                _g['_chans'][_rc] = _g['_chans'].get(_rc, 0) + 1
+        _groups = []
+        for _g in _gm.values():
+            if _g['_chans']:
+                _g['channel'] = max(_g['_chans'],
+                                    key=lambda k: _g['_chans'][k])
+            _g['episodes'].sort(key=lambda e: e['episode'])
+            for _ep in _g['episodes']:
+                _ep['title'] = _ai_clean_ep_title197(_ep.get('title'))
+            del _g['_chans']
+            _groups.append(_g)
+        _groups.sort(key=lambda g: (-len(g['episodes']),
+                                    -(max([e['episode'] for e in
+                                            g['episodes']] or [0]))))
+        _flat = [e for g in _groups for e in g['episodes']]
+        try:
+            _ai_fill_ages(_flat, show)
+        except Exception:
+            pass
+        if _groups:
+            search_cache[_ck] = (_groups, time.time())
+        return _groups
     out = [found[n] for n in sorted(found)][:2000]
+    for _ep in out:
+        _ep['title'] = _ai_clean_ep_title197(_ep.get('title'))
+    try:
+        _ai_fill_ages(out, show)
+    except Exception:
+        pass
     if out:
         search_cache[_ck] = (out, time.time())
     return out
@@ -18239,6 +18654,18 @@ def api_ai_episodes():
     # ki banti hai. Na aye to purana bila-lock rasta.
     _chan = (data.get('channel') or '').strip()[:120]
     _plist = (data.get('playlist') or '').strip()[:300]
+    # Update 197 (Item 2): aam All-Episodes call par
+    # group=1 — server episodes ko channel ki pehchan
+    # se groups mein deta hai; JS ek se zyada group par
+    # pehle folder page dikhata hai, ek par seedha list.
+    if data.get('group') and not _chan and not _plist:
+        _groups197 = _ai_episode_list(show, group=True)
+        _first197 = _groups197[0]['episodes'] if _groups197 else []
+        return jsonify({'success': True, 'show': show,
+                        'groups': _groups197,
+                        'grouped': len(_groups197) > 1,
+                        'episodes': _first197,
+                        'next_day': _next_episode_day192(_first197)})
     _eps192 = _ai_episode_list(
         show, channel=_chan or None, playlist=_plist or None)
     return jsonify({'success': True, 'show': show,
@@ -18634,7 +19061,7 @@ def _ocr_list_lines192(text):
         _s = re.sub(r'\s+', ' ',
                     _ln).strip(' |\u2022\u00b7-\u2013\u2014')
         _s = re.sub(r'^\d{1,3}[.)\-]\s*', '', _s).strip()
-        if len(_s) < 4 or not re.search(r'[A-Za-z]', _s):
+        if len(_s) < 4 or not re.search(r'[A-Za-z\u0600-\u06FF]', _s):
             continue
         _low = _s.lower()
         if any(_j in _low for _j in _junk):
@@ -18647,6 +19074,25 @@ def _ocr_list_lines192(text):
         if len(_out) >= 20:
             break
     return _out
+
+
+def _ai_match_score197(line, title):
+    """Update 197 (Item 3): photo wale naam aur video
+    title ke darmiyan ASAL match ka score (0-1) —
+    naam ke alfaaz (Latin + Urdu) title mein kitne
+    mile. Photo-list ab is ke baghair koi video
+    'match' nahi kehlati."""
+    def _tk(x):
+        x = re.sub(r'[^\w ]', ' ', (x or '').lower(),
+                   flags=re.UNICODE).replace('_', ' ')
+        return [w for w in x.split() if len(w) >= 3]
+    _L = _tk(line)
+    if not _L:
+        return 0.0
+    _T = set(_tk(title))
+    if not _T:
+        return 0.0
+    return sum(1 for w in _L if w in _T) / len(_L)
 
 
 @app.route('/api/ai/image-list', methods=['POST'])
@@ -18706,7 +19152,16 @@ def api_ai_image_list192():
         _notfound = []
         _used = set()
         for _ln in _lines:
+            # Update 197 (Item 3): pehla result andha
+            # match NAHI — top results mein se sab se
+            # behtareen ASAL match (score >= 0.5) hi
+            # list mein jata hai; warna naam saaf
+            # not_found mein. (Pehle garbled line par
+            # bhi koi na koi random video 'match' ban
+            # jati thi — John Lennox / Volkswagen wali
+            # jhooti list isiliye bani thi.)
             _hit = None
+            _best197 = 0.0
             try:
                 _items = search_youtube_web(_ln, 5) or []
             except Exception:
@@ -18717,16 +19172,19 @@ def api_ai_image_list192():
                 if not _vid or _vid in _used:
                     continue
                 _sn = _it.get('snippet') or {}
-                _hit = {'video_id': _vid,
-                        'title': _sn.get('title') or _it.get('title') or _ln,
-                        'channel': _sn.get('channelTitle') or _it.get('channel') or '',
-                        'duration': _it.get('duration') or '',
-                        'view_count': _it.get('view_count') or '',
-                        'age': _it.get('age_text') or _it.get('age') or '',
-                        'timestamp': _it.get('age_ts') or 0}
-                _used.add(_vid)
-                break
+                _ttl197 = _sn.get('title') or _it.get('title') or ''
+                _sc197 = _ai_match_score197(_ln, _ttl197)
+                if _sc197 >= 0.5 and _sc197 > _best197:
+                    _best197 = _sc197
+                    _hit = {'video_id': _vid,
+                            'title': _ttl197 or _ln,
+                            'channel': _sn.get('channelTitle') or _it.get('channel') or '',
+                            'duration': _it.get('duration') or '',
+                            'view_count': _it.get('view_count') or '',
+                            'age': _it.get('age_text') or _it.get('age') or '',
+                            'timestamp': _it.get('age_ts') or 0}
             if _hit:
+                _used.add(_hit['video_id'])
                 _cands.append(_hit)
             else:
                 _notfound.append(_ln)
@@ -18751,6 +19209,21 @@ def api_ai_image_list192():
         for _c in _cands:
             if _c['video_id'] in _have192:
                 _c['have'] = True
+        if not _cands:
+            # Update 197 (Item 3): ek bhi asal match
+            # nahi — jhooti 'list ban gayi' ki bajaye
+            # saaf sach. Parhe hue lekin na-mile naam
+            # bhi bata diye jate hain.
+            _m197 = ('Photo se koi video nahi mili — naam saaf '
+                     'nahi parha ja saka ya un ki asal videos '
+                     'nahi milein. Saaf photo bhejein ya naam '
+                     'likh kar dein.')
+            if _notfound:
+                _m197 += (' Parhe hue naam jin ki video nahi '
+                          'mili: ' + ' \u2022 '.join(_notfound[:6]))
+            return jsonify({'success': False,
+                            'not_found': _notfound,
+                            'message': _m197})
         return jsonify({'success': True, 'intent': 'candidates',
                         'kind': 'photolist',
                         'candidates': _cands,
@@ -19602,6 +20075,36 @@ def api_ai_command():
                         f"— jin par ✓ select karein ge, sirf wahi "
                         f"download hongi:")})
 
+    # Update 197 (Item 4): PLAY intent + VOICE commands
+    # — hamesha LIST: na auto-start, na 'naam batayein'
+    # wala dead-end. Voice ki transcription adhoori /
+    # Urdu-garbled ho sakti hai; title khali ya 'Video'
+    # ho to boli hui asal text hi search banti hai.
+    # Play par jawab ke sath play flag — JS pehli video
+    # wahin play kar deta hai, download sirf tab jab
+    # user list se khud chune.
+    _voice197 = bool(data.get('voice'))
+    if (parsed['intent'] == 'play' or _voice197) and not _urlm:
+        if not parsed.get('title') or parsed.get('title') == 'Video':
+            _rt197 = (text or '').strip()
+            if _rt197:
+                parsed['title'] = _rt197[:120]
+        _cr197 = _cand_response()
+        if _cr197 is not None:
+            if parsed['intent'] == 'play':
+                _d197 = _cr197.get_json()
+                _d197['play'] = True
+                _d197['message'] = (
+                    "\u25b6 '" + (parsed.get('title') or '') +
+                    "' \u2014 pehli video play ho rahi hai; "
+                    "koi aur chahiye to list se tap karein:")
+                return jsonify(_d197)
+            return _cr197
+        return jsonify({'success': False, 'parsed': parsed,
+                        'message': ('\U0001f614 Is naam par kuch '
+                                    'nahi mila \u2014 dobara bol '
+                                    'kar ya likh kar try karein.')})
+
     if parsed['intent'] == 'download' and not _urlm \
             and not parsed.get('schedule_at') \
             and not parsed.get('schedule_in_seconds') \
@@ -19674,7 +20177,7 @@ def api_ai_command():
                       'film', 'song', 'songs', 'gana', 'gaane', 'naat',
                       'cartoon', 'video', 'videos', 'bayan'}
             _has = bool([w for w in re.findall(
-                r'[a-z0-9]+', (p.get('title') or '').lower())
+                r'[a-z0-9\u0600-\u06FF]+', (p.get('title') or '').lower())
                 if w not in _catw2])
             if not _has and not p.get('episodes'):
                 if _cat in ('shorts', 'drama', 'cartoon', 'movie', 'naat',
@@ -19729,7 +20232,7 @@ def api_ai_command():
             _ans = ai_parse_command(text)
             _new_cmd = bool(_ans.get('title')) \
                 and _ans['title'] != 'Video' \
-                and bool(re.search(r'[a-zA-Z]', _ans['title'])) \
+                and bool(re.search(r'[a-zA-Z\u0600-\u06FF]', _ans['title'])) \
                 and (bool(_ans.get('episodes')) or bool(_ans.get('count'))) \
                 and _pend.get('step') != 'name' \
                 and (_ans['title'].lower()
@@ -19749,7 +20252,7 @@ def api_ai_command():
                        'latest_count': _pend.get('latest_count'),
                        'lang': _pend.get('lang')}
                 if _ans.get('title') and _ans['title'] != 'Video' \
-                        and re.search(r'[a-zA-Z]', _ans['title']):
+                        and re.search(r'[a-zA-Z\u0600-\u06FF]', _ans['title']):
                     _mg['title'] = _ans['title']
                 if _ans.get('episodes'):
                     _mg['episodes'] = _ans['episodes']
