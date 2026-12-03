@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 113  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 114  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">113</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">114</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2747,6 +2747,21 @@ function v4EmpFile199(title, n, q){
      .mkv. MP4 sirf Downloads ke Convert option se bane ga. */
   return base + '_(' + q + 'p).mkv';
 }
+/* Update 203: links page ke size text ("394.73 MB",
+   "1.09 GB") ko bytes mein — native fetcher is se
+   nakli (chhota) jawab pehchanta hai. Samajh na aye
+   to 0 (namaloom — gates sirf asal jawab par chalte
+   hain). */
+function v4EmpSizeBytes203(txt){
+  if(!txt) return 0;
+  const m = String(txt).match(/([\d.]+)\s*(GB|MB|KB|B)/i);
+  if(!m) return 0;
+  const v = parseFloat(m[1]);
+  if(!(v > 0)) return 0;
+  const u = m[2].toUpperCase();
+  const mul = u === 'GB' ? 1073741824 : (u === 'MB' ? 1048576 : (u === 'KB' ? 1024 : 1));
+  return Math.round(v * mul);
+}
 async function v4OpenDrama199(slug){
   v4Show('drama199');
   const body = v4$('v4-drama-body199');
@@ -2855,6 +2870,7 @@ function v4EmpDl199(n){
     gf: lk.gf || '',
     links: v4Emp199.quality === '1080p' ? (dr.r1080 || '') : (dr.r720 || ''),
     linksAlt: v4Emp199.quality === '1080p' ? (dr.r720 || '') : (dr.r1080 || ''),
+    sizeBytes: v4EmpSizeBytes203(lk.size),
     file: v4EmpFile199(dr.title, n, v4Emp199.quality === '1080p' ? 1080 : 720)
   };
   if(!payload.gf && !payload.links){ v4EmpRowMsg199(n, 'Is episode ka link nahi mila'); return; }
