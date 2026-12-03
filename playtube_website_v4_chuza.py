@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 110  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 111  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1700,41 +1700,50 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
   .v4-chip{font-size:11px;background:var(--v4card);border:1px solid var(--v4border);color:var(--v4text);border-radius:999px;padding:6px 10px;cursor:pointer}
   .v4-fchip.on{background:linear-gradient(135deg,#7c5cff,#5a3ee0);color:#fff;border-color:transparent;font-weight:700}
-  /* Update 199: Drama Empire */
+  /* Update 199: Drama Empire — Update 200 (FIX 2): horizontal
+     overflow band. Har flex/grid item par min-width:0, grid
+     minmax(0,1fr), lambi na-tootne wali strings par break,
+     Empire views par overflow-x:clip. Sirf Empire ki classes
+     badli hain — koi doosra page nahi chhua gaya. */
   .v4-chip.cc199.on{box-shadow:0 0 0 2px #fff inset,0 2px 8px rgba(0,0,0,.35);font-weight:700}
   #v4-emp-chips199 .v4-chip.on{box-shadow:0 0 0 2px #fff inset,0 2px 8px rgba(0,0,0,.35);font-weight:700}
-  .v4-emp-shelfhead199{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
-  .v4-emp-shelfhead199 span{font-size:15px;font-weight:700;color:var(--v4text)}
-  .v4-emp-seeall199{background:#d4a017;color:#111;border:none;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer}
-  .v4-emp-shelfrow199{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+  #v4-view-empire199,#v4-view-drama199{overflow-x:clip;max-width:100%}
+  #v4-empire-shelf199{max-width:100%;overflow:hidden}
+  .v4-emp-shelfhead199{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;min-width:0}
+  .v4-emp-shelfhead199 span{font-size:15px;font-weight:700;color:var(--v4text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v4-emp-seeall199{background:#d4a017;color:#111;border:none;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;flex:none}
+  .v4-emp-shelfrow199{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;max-width:100%;min-width:0}
   .v4-emp-shelfrow199 .v4-emp-card199{min-width:104px;width:104px}
-  .v4-emp-grid199{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .v4-emp-card199{cursor:pointer}
+  .v4-emp-grid199{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:100%}
+  .v4-emp-card199{cursor:pointer;min-width:0;overflow:hidden}
   .v4-emp-poster199{position:relative;border-radius:10px;overflow:hidden;background:var(--v4card);aspect-ratio:2/3}
-  .v4-emp-poster199 img{width:100%;height:100%;object-fit:cover;display:block}
+  .v4-emp-poster199 img{width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
   .v4-emp-new199{position:absolute;top:6px;right:6px;background:#d4a017;color:#111;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:800}
   .v4-emp-ctitle199{font-size:12px;font-weight:600;margin-top:5px;color:var(--v4text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .v4-emp-cmeta199{font-size:10px;color:var(--v4muted,#9a94b8)}
-  .v4-emp-toprow199{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--v4border);cursor:pointer}
-  .v4-emp-toprow199 img{width:38px;height:54px;object-fit:cover;border-radius:6px}
-  .v4-emp-rank199{font-size:16px;font-weight:800;color:#d4a017;min-width:20px;text-align:center}
-  .v4-emp-toptitle199{font-size:13px;font-weight:600;color:var(--v4text);flex:1}
-  .v4-emp-dhead199{display:flex;gap:12px;margin-top:12px}
-  .v4-emp-dhead199 img{width:110px;border-radius:12px;object-fit:cover}
-  .v4-emp-dtitle199{font-size:18px;font-weight:800;color:var(--v4text)}
-  .v4-emp-story199{font-size:11px;color:var(--v4muted,#9a94b8);margin-top:6px;line-height:1.5}
+  .v4-emp-cmeta199{font-size:10px;color:var(--v4muted,#9a94b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v4-emp-toprow199{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--v4border);cursor:pointer;min-width:0;max-width:100%}
+  .v4-emp-toprow199 img{width:38px;height:54px;object-fit:cover;border-radius:6px;flex:none}
+  .v4-emp-rank199{font-size:16px;font-weight:800;color:#d4a017;min-width:20px;text-align:center;flex:none}
+  .v4-emp-toptitle199{font-size:13px;font-weight:600;color:var(--v4text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v4-emp-toprow199 .v4-emp-cmeta199{flex:none;max-width:38%}
+  .v4-emp-dhead199{display:flex;gap:12px;margin-top:12px;min-width:0;max-width:100%}
+  .v4-emp-dhead199 img{width:110px;border-radius:12px;object-fit:cover;flex:none;align-self:flex-start}
+  .v4-emp-dhead199>div{flex:1;min-width:0}
+  .v4-emp-dtitle199{font-size:18px;font-weight:800;color:var(--v4text);overflow-wrap:anywhere}
+  .v4-emp-story199{font-size:11px;color:var(--v4muted,#9a94b8);margin-top:6px;line-height:1.5;overflow-wrap:anywhere;word-break:break-word}
   .v4-emp-qrow199{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12px}
   .v4-emp-qchip199.on{background:#2563eb!important;color:#fff;font-weight:700}
   .v4-emp-allbtn199{background:#d4a017;color:#111;border:none;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;margin-left:auto}
-  .v4-emp-eprow199{display:flex;justify-content:space-between;align-items:center;padding:9px 0 2px;border-top:1px solid var(--v4border)}
-  .v4-emp-eptitle199{font-size:13px;font-weight:600;color:var(--v4text)}
+  .v4-emp-eprow199{display:flex;justify-content:space-between;align-items:center;padding:9px 0 2px;border-top:1px solid var(--v4border);min-width:0;max-width:100%}
+  .v4-emp-eptitle199{font-size:13px;font-weight:600;color:var(--v4text);min-width:0;overflow-wrap:anywhere}
   .v4-emp-epsize199{color:var(--v4muted,#9a94b8);font-weight:400;font-size:11px}
+  .v4-emp-epact199{flex:none}
   .v4-emp-dlbtn199{background:var(--v4violet,#7c3aed);color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
   .v4-emp-playbtn199{background:#16a34a;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
   .v4-emp-pct199{font-size:11px;font-weight:700;color:var(--v4violet,#7c3aed)}
   .v4-emp-epbar199{height:7px;border-radius:99px;background:var(--v4card);overflow:hidden;margin-top:6px}
   .v4-emp-epbar199>div{height:100%;background:var(--v4violet,#7c3aed);width:0%}
-  .v4-emp-epmsg199{font-size:10px;color:var(--v4muted,#9a94b8);padding:2px 0 4px}
+  .v4-emp-epmsg199{font-size:10px;color:var(--v4muted,#9a94b8);padding:2px 0 4px;overflow-wrap:anywhere}
 
   .v4-dchip.on,.v4-mchip.on,.v4-kchip.on{background:linear-gradient(135deg,#7c5cff,#5a3ee0);color:#fff;border-color:transparent;font-weight:700}
   .v4-plbadge{position:absolute;left:8px;bottom:8px;background:rgba(124,92,255,.94);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px}
@@ -1929,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">110</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">111</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2043,11 +2052,11 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-chip" data-ec="thai" style="background:#ea580c;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Thai</button>
         <button class="v4-chip" data-ec="movies" style="background:#d4a017;color:#111;border-color:transparent" onclick="v4EmpireChip199(this)">Movies</button>
       </div>
-      <div class="v4-h">Naye Dramas</div>
+      <div class="v4-h" id="v4-emp-nayeh199">Naye Dramas</div>
       <div class="v4-emp-grid199" id="v4-emp-naye199"></div>
-      <div class="v4-h" style="margin-top:14px">Top 10</div>
+      <div class="v4-h" id="v4-emp-toph199" style="margin-top:14px">Top 10</div>
       <div id="v4-emp-top199"></div>
-      <div class="v4-h" style="margin-top:14px">Sab Dramas</div>
+      <div class="v4-h" id="v4-emp-gridh199" style="margin-top:14px">Sab Dramas</div>
       <div class="v4-emp-grid199" id="v4-emp-grid199"></div>
       <button class="v4-btn2" id="v4-emp-more199" style="display:none;margin-top:12px" onclick="v4EmpireList199(false)">Aur dekho</button>
     </section>
@@ -2658,6 +2667,7 @@ function v4OpenEmpire199(cat){
     b.classList.toggle('on', b.getAttribute('data-ec') === v4Emp199.cat);
   });
   const sb = v4$('v4-emp-q199'); if(sb) sb.value = '';
+  v4EmpApplyCat200();
   v4EmpireHome199();
   v4EmpireList199(true);
 }
@@ -2678,7 +2688,29 @@ async function v4EmpireHome199(){
 function v4EmpireChip199(btn){
   v4Emp199.cat = btn.getAttribute('data-ec') || 'all';
   document.querySelectorAll('#v4-emp-chips199 .v4-chip').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  v4EmpApplyCat200();
   v4EmpireList199(true);
+}
+/* Update 200 (FIX 3): chip = asal filter. Sab par poora
+   page (Naye + Top 10 + Sab Dramas); kisi category par
+   sirf usi category ki filtered list dikhti hai — Naye /
+   Top 10 (jo hamesha mixed hote hain) chhup jate hain,
+   taake upar wali list chip ke sath badalti hui saaf
+   nazar aye. Pehle chip sirf neeche wali list badalta
+   tha aur upar wali Naye list waisi ki waisi rehti thi —
+   user ko lagta tha filter chalta hi nahi. */
+const V4_EMP200_CATNAMES = {korean:'Korean Dramas', chinese:'Chinese Dramas', turkish:'Turkish Dramas', japanese:'Japanese Dramas', thai:'Thai Dramas', movies:'Movies'};
+function v4EmpApplyCat200(){
+  const cat = v4Emp199.cat || 'all';
+  const filt = cat !== 'all';
+  const nh = v4$('v4-emp-nayeh199'), ng = v4$('v4-emp-naye199'),
+        th = v4$('v4-emp-toph199'), tg = v4$('v4-emp-top199'),
+        gh = v4$('v4-emp-gridh199');
+  if(nh) nh.style.display = filt ? 'none' : '';
+  if(ng) ng.style.display = filt ? 'none' : '';
+  if(th) th.style.display = filt ? 'none' : '';
+  if(tg) tg.style.display = filt ? 'none' : '';
+  if(gh) gh.textContent = filt ? (V4_EMP200_CATNAMES[cat] || 'Dramas') : 'Sab Dramas';
 }
 let v4EmpSearchT199 = null;
 function v4EmpireSearch199(v){
@@ -2701,7 +2733,7 @@ async function v4EmpireList199(reset){
       v4Emp199.seen[it.slug] = 1; return true;
     });
     grid.insertAdjacentHTML('beforeend', items.map(v4EmpCard199).join(''));
-    if(reset && !items.length && !d.total) grid.innerHTML = '<p class="v4-muted">Is category mein abhi koi drama nahi mila.</p>';
+    if(reset && !items.length && !d.total) grid.innerHTML = '<p class="v4-muted">Abhi is category mein koi drama nahi hai.</p>';
     v4Emp199.hasMore = !!d.has_more;
     if(more) more.style.display = v4Emp199.hasMore ? '' : 'none';
     if(v4Emp199.hasMore) v4Emp199.page++;
@@ -2789,6 +2821,7 @@ function v4EmpDl199(n){
     lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
     gf: lk.gf || '',
     links: v4Emp199.quality === '1080p' ? (dr.r1080 || '') : (dr.r720 || ''),
+    linksAlt: v4Emp199.quality === '1080p' ? (dr.r720 || '') : (dr.r1080 || ''),
     file: v4EmpFile199(dr.title, n, v4Emp199.quality === '1080p' ? 1080 : 720)
   };
   if(!payload.gf && !payload.links){ v4EmpRowMsg199(n, 'Is episode ka link nahi mila'); return; }
@@ -2846,7 +2879,7 @@ function v4EmpPollTick199(){
       if(bar) bar.style.display = '';
       const pct = (p.phase === 'convert') ? (p.convPct >= 0 ? p.convPct : 0) : (p.percent || 0);
       if(fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
-      act.innerHTML = '<span class="v4-emp-pct199">' + (p.phase === 'convert' ? 'MP4 ban raha hai' : (p.phase === 'resolve' ? 'Link tayyar ho raha hai…' : 'Downloading ' + pct + '%')) + '</span>';
+      act.innerHTML = '<span class="v4-emp-pct199">' + (p.phase === 'convert' ? 'MP4 ban raha hai' : (p.phase === 'resolve' ? (p.rstage || 'Link tayyar ho raha hai…') : 'Downloading ' + pct + '%')) + '</span>';
       v4EmpRowMsg199(n, '');
     }
   });
@@ -22303,9 +22336,24 @@ def _emp199_merge(cards, seen_order):
             it = {'slug': slug, 'first_seen': now}
             _emp199['items'][slug] = it
             _emp199['order'].append(slug)
-        for k in ('title', 'poster', 'type', 'typeLabel', 'lang', 'note'):
+        for k in ('title', 'poster', 'lang', 'note'):
             if c.get(k):
                 it[k] = c[k]
+        # Update 200 (FIX 3): type sirf do surton mein
+        # likha jata hai — (a) category page se aya
+        # authoritative card (har dafa, purana guess
+        # hata kar), ya (b) item abhi tak untyped ho.
+        # Home ke listing-title wale guess kisi tay
+        # shuda type ko dobara NAHI badalte.
+        if c.get('_auth'):
+            if c.get('type'):
+                it['type'] = c['type']
+                if c.get('typeLabel'):
+                    it['typeLabel'] = c['typeLabel']
+        elif c.get('type') and not it.get('type'):
+            it['type'] = c['type']
+            if c.get('typeLabel'):
+                it['typeLabel'] = c['typeLabel']
         for k in ('rating', 'year'):
             if c.get(k) and not it.get(k):
                 it[k] = c[k]
@@ -22364,9 +22412,16 @@ def _emp199_sync(full):
                 if not cards:
                     break
                 for c in cards:
-                    if not c.get('type'):
+                    # Update 200 (FIX 3): category page
+                    # apni category ki pakki pehchan hai —
+                    # title-bracket ke guess par nahi, page
+                    # par bharosa. Sirf 'movies' is se
+                    # bahar hai: film jis page par bhi ho,
+                    # film hi rehti hai (Movies chip).
+                    if c.get('type') != 'movies':
                         c['type'] = key
                         c['typeLabel'] = _label
+                    c['_auth'] = 1
                 _emp199_merge(cards, seen_order)
                 if len(cards) < 10:
                     break
@@ -22402,6 +22457,20 @@ def _emp199_detail(slug, force=False):
                     it[k] = d[k]
             if d.get('language'):
                 it['lang'] = d['language']
+            # Update 200 (FIX 3): type abhi tak khali ho
+            # to drama page ke Country se bhar do (hero /
+            # home se aye untyped dramas ke liye) — chip
+            # filter inhen bhi apni category mein paye.
+            if not it.get('type') and d.get('country'):
+                _cl = d['country'].lower()
+                _lbl = dict((k2, l2) for k2, l2, _p2 in _EMP199_CATS)
+                for _w, _k in (('korea', 'korean'), ('china', 'chinese'),
+                               ('japan', 'japanese'), ('thai', 'thai'),
+                               ('turk', 'turkish')):
+                    if _w in _cl:
+                        it['type'] = _k
+                        it['typeLabel'] = _lbl.get(_k, '')
+                        break
             for k in ('r720', 'r1080'):
                 if d.get(k):
                     it[k] = d[k]
