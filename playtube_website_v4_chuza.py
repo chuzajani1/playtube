@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 111  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 112  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">111</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">112</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2784,6 +2784,7 @@ function v4EmpRenderDrama199(){
     + '<button class="v4-chip v4-emp-qchip199' + (q === '1080p' ? ' on' : '') + '" onclick="v4EmpSetQ199(\\'1080p\\')">1080p</button>'
     + '<button class="v4-emp-allbtn199" onclick="v4EmpDlAll199()">Sab Episodes Download</button></div>'
     + '<div class="v4-h" style="margin-top:8px">Episodes — ' + total + '</div>' + rows;
+  v4EmpPreResolve201();
 }
 function v4EmpSetQ199(q){
   if(v4Emp199.quality === q) return;
@@ -2797,6 +2798,36 @@ function v4EmpLinksAsk199(){
   if(!url) return;
   if(!(window.PlayTubeApp && PlayTubeApp.empireLinks)) return;
   try{ PlayTubeApp.empireLinks(url); }catch(e){}
+}
+/* Update 201 — INSTANT START: drama page khulte hi
+   (aur quality badalne par bhi) saari episodes ke
+   links peeche se pre-resolve — native taraf sab se
+   kam priority wali line mein; page band ho to
+   cancel. Resolver off-screen hai, page ko koi
+   faraq nahi padta. */
+let v4EmpPre201 = {token:''};
+function v4EmpPreResolve201(){
+  const dr = v4Emp199.drama; if(!dr) return;
+  if(!(window.PlayTubeApp && PlayTubeApp.empirePreResolve)) return;
+  const links = v4Emp199.quality === '1080p' ? (dr.r1080 || '') : (dr.r720 || '');
+  if(!links) return;
+  const total = dr.episodes || 0; if(!total) return;
+  v4EmpPreCancel201();
+  const token = String(dr.slug || dr.title || 'drama') + '|' + v4Emp199.quality + '|' + Math.random().toString(36).slice(2, 8);
+  v4EmpPre201.token = token;
+  const eps = [];
+  for(let n = 1; n <= total; n++) eps.push(n);
+  const payload = {token: token, links: links,
+    linksAlt: v4Emp199.quality === '1080p' ? (dr.r720 || '') : (dr.r1080 || ''),
+    eps: eps};
+  try{ PlayTubeApp.empirePreResolve(JSON.stringify(payload)); }catch(e){}
+}
+function v4EmpPreCancel201(){
+  if(!v4EmpPre201.token) return;
+  const t = v4EmpPre201.token; v4EmpPre201.token = '';
+  if(window.PlayTubeApp && PlayTubeApp.empirePreResolveCancel){
+    try{ PlayTubeApp.empirePreResolveCancel(t); }catch(e){}
+  }
 }
 window.__emp199LinksCb = function(json){
   try{
@@ -2852,7 +2883,7 @@ function v4EmpStopPoll199(){
   if(v4Emp199.poll){ clearInterval(v4Emp199.poll); v4Emp199.poll = null; }
 }
 function v4EmpPollTick199(){
-  if(v4State.view !== 'drama199'){ v4EmpStopPoll199(); return; }
+  if(v4State.view !== 'drama199'){ v4EmpStopPoll199(); v4EmpPreCancel201(); return; }
   if(!(window.PlayTubeApp && PlayTubeApp.phoneDlState)) return;
   let list = [];
   try{ list = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
