@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 112  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 113  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">112</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">113</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2743,7 +2743,9 @@ async function v4EmpireList199(reset){
 function v4EmpFile199(title, n, q){
   let base = String(title || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
   base = (base + ' Episode ' + n).slice(0, 80).trim();
-  return base + '_(' + q + 'p).mp4';
+  /* Update 202: download ASAL file hai — naam bhi imaandar
+     .mkv. MP4 sirf Downloads ke Convert option se bane ga. */
+  return base + '_(' + q + 'p).mkv';
 }
 async function v4OpenDrama199(slug){
   v4Show('drama199');
@@ -2899,7 +2901,10 @@ function v4EmpPollTick199(){
     if(p.status === 'done'){
       if(bar) bar.style.display = 'none';
       act.innerHTML = '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>';
-      v4EmpRowMsg199(n, 'Complete · MP4 · ' + (v4Emp199.drama && v4Emp199.drama.lang ? v4Emp199.drama.lang.replace(' Dubbed','') + ' awaz' : ''));
+      /* Update 202: asal format hi likho — download .mkv
+         hai, Convert ke baad .mp4 ho jaye to wahi dikhe. */
+      const _ext202 = String((p.fileName || row.file || '')).split('.').pop().toUpperCase();
+      v4EmpRowMsg199(n, 'Complete · ' + (_ext202 || 'MKV'));
     } else if(p.status === 'failed'){
       if(bar) bar.style.display = 'none';
       act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpRetry199(' + n + ')">Dobara try</button>';
@@ -6690,7 +6695,7 @@ function v4PhoneRowHtml(p){
   let t2 = '', btns = '';
   const pid = v4Esc(p.id || '');
   if(p.status === 'running'){
-    t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + v4ConvTxt193(p) + '</span>' : '');
+    t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + (p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '');
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'paused'){
     t2 = '⏸ Pause hai — ' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
@@ -6835,6 +6840,10 @@ function v4LocalPlayResult(ok){ if(!ok) v4Toast('Video ki file phone mein nahi m
 function v4PhoneStoredRow(s){
   const th = s.videoId ? v4Img(s.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>';
   const meta = [s.quality || '', s.totalMB ? s.totalMB + ' MB' : '', (window._v4Converting && window._v4Converting[s.fileName]) ? '🔄 MP3 ban raha hai…' : '✓ Phone ke Playza folder mein hai'].filter(Boolean).join(' • ');
+  /* Update 202: Empire convert fail hua ho to wajah row
+     par, aur us ke neeche cdiag ki chhoti GREY line
+     (sirf Empire convert wale records par hoti hai). */
+  const errHtml = s.empErr ? ('<div style="color:var(--v4danger);font-size:12.5px;margin-top:2px">' + v4Esc(s.empErr) + '</div>' + (s.empDiag ? '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(s.empDiag) + '</div>' : '')) : '';
   const attrs = ' data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" onclick="v4PlayStored(this)"';
   /* Update 185 (Part 4): selection mode mein phone
      wali completed row bhi checkbox + toggle
@@ -6842,9 +6851,9 @@ function v4PhoneStoredRow(s){
   if(v4DlSel.on){
     const _pk185 = 'ph:' + encodeURIComponent(s.title || '') + '|' + encodeURIComponent(s.quality || '');
     const _ps185 = !!v4DlSel.set[_pk185];
-    return '<div class="v4-dlrow' + (_ps185 ? ' sel' : '') + '" data-lp185="dlph" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '" onclick="v4DlToggleSelPh(this)" style="cursor:pointer"><span class="v4-check' + (_ps185 ? ' on' : '') + '">✓</span><span style="position:relative;display:block;flex:none">' + th + '</span><div class="tt"><div class="t1">' + v4Esc(s.title || '') + '</div><div class="t2">' + v4Esc(meta) + '</div></div></div>';
+    return '<div class="v4-dlrow' + (_ps185 ? ' sel' : '') + '" data-lp185="dlph" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '" onclick="v4DlToggleSelPh(this)" style="cursor:pointer"><span class="v4-check' + (_ps185 ? ' on' : '') + '">✓</span><span style="position:relative;display:block;flex:none">' + th + '</span><div class="tt"><div class="t1">' + v4Esc(s.title || '') + '</div><div class="t2">' + v4Esc(meta) + '</div>' + errHtml + '</div></div>';
   }
-  return '<div class="v4-dlrow" data-lp185="dlph" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '"><span' + attrs + ' style="position:relative;display:block;cursor:pointer;flex:none">' + th + '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)">▶</span></span><div class="tt"><div class="t1"' + attrs + ' style="cursor:pointer">' + v4Esc(s.title || '') + '</div><div class="t2">' + v4Esc(meta) + '</div></div><button class="v4-roundbtn" title="Menu — rename, MP3, private, share" data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '" onclick="v4PhoneMenu(this)">⋮</button></div>';
+  return '<div class="v4-dlrow" data-lp185="dlph" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '"><span' + attrs + ' style="position:relative;display:block;cursor:pointer;flex:none">' + th + '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)">▶</span></span><div class="tt"><div class="t1"' + attrs + ' style="cursor:pointer">' + v4Esc(s.title || '') + '</div><div class="t2">' + v4Esc(meta) + '</div>' + errHtml + '</div><button class="v4-roundbtn" title="Menu — rename, MP3, private, share" data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" data-q="' + v4Esc(s.quality || '') + '" onclick="v4PhoneMenu(this)">⋮</button></div>';
 }
 function v4PhoneAct(btn){
   const id = btn.getAttribute('data-pid'), act = btn.getAttribute('data-act');
@@ -6929,6 +6938,9 @@ function v4PmListHtml(rec){
   let h = '<button class="v4-menurow" onclick="v4PmPlay()">▶ Play karein</button>';
   if(hasB && PlayTubeApp.renameDownloaded) h += '<button class="v4-menurow" onclick="v4PmRename()">✎ Naam badlein</button>';
   if(!isAudio && hasB && PlayTubeApp.convertDownloadedToMp3) h += '<button class="v4-menurow" onclick="v4PmConvert()">🎵 MP3 me badlein</button>';
+  /* Update 202: Empire ki asal .mkv ka alag MP4 Convert —
+     download se bilkul alag, sirf user ke tap par. */
+  if(rec.emp && /\.mkv$/i.test(rec.fileName || '') && hasB && PlayTubeApp.phoneEmpireConvert) h += '<button class="v4-menurow" onclick="v4PmEmpConvert202()">🎞 MP4 Convert</button>';
   h += '<button class="v4-menurow" onclick="v4PmPrivate()">' + (rec.priv ? '🔓 Private se nikalo' : '🔒 Private Folder me rakho') + '</button>';
   if(hasB && PlayTubeApp.shareDownloaded) h += '<button class="v4-menurow" onclick="v4PmShare()">↗ Share karein</button>';
   h += '<button class="v4-menurow" onclick="v4PmDetails()">ℹ Details</button>';
@@ -7011,6 +7023,54 @@ function v4PmConvert(){
   v4Toast('🔄 MP3 ban raha hai…');
   try{ PlayTubeApp.convertDownloadedToMp3(rec.fileName, rec.title || '', rec.videoId || ''); }
   catch(e){ if(window._v4Converting) delete window._v4Converting[rec.fileName]; window._v4ConvertingSrc = null; window._v4phSig = ''; v4PhoneDlRender(); v4Toast('Convert start nahi ho saka'); }
+}
+/* Update 202: Empire .mkv ka MP4 Convert (⋮ menu se) —
+   pehchan pehle live native id se, na mile to fileName
+   se (native usi se record bana lega). Progress Downloads
+   ki active row par asal convPct se dikhta hai; natija
+   v4EmpConvertResult202 mein ata hai. */
+function v4PmEmpConvert202(){
+  const rec = v4MenuRec; if(!rec) return;
+  if(!(window.PlayTubeApp && PlayTubeApp.phoneEmpireConvert)){ v4Toast('Convert sirf Playza app mein hota hai'); return; }
+  v4CloseDlMenu();
+  let id = rec.id || '';
+  try{
+    const live = JSON.parse(PlayTubeApp.phoneDlState() || '[]');
+    for(let i = 0; i < live.length; i++){ if(live[i].fileName === rec.fileName && live[i].emp){ id = live[i].id; break; } }
+  }catch(e){}
+  if(!id) id = rec.fileName || '';
+  if(!id){ v4Toast('Is download ka record nahi mila'); return; }
+  window._v4phSig = '';
+  v4PhoneDlRender();
+  v4Toast('🔄 MP4 convert shuru — progress Downloads mein dekhein');
+  try{ PlayTubeApp.phoneEmpireConvert(id); }
+  catch(e){ v4Toast('Convert start nahi ho saka'); }
+}
+/* Java taraf se convert ka natija: kamyabi par record ka
+   fileName .mp4 ho jata hai aur emp/err saaf; fail par
+   .mkv waisa ka waisa, wajah + chhoti grey diag line
+   record par mehfooz (row par error ke neeche dikhti
+   hai — screenshot se asal stage samajh aye ga). */
+function v4EmpConvertResult202(jsonStr){
+  let r = null; try{ r = JSON.parse(jsonStr || '{}'); }catch(e){}
+  if(!r || !r.oldFileName) return;
+  let arr = []; try{ arr = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
+  for(let i = 0; i < arr.length; i++){
+    if(arr[i].fileName === r.oldFileName){
+      if(r.ok){
+        arr[i].fileName = r.fileName || arr[i].fileName;
+        delete arr[i].emp; delete arr[i].empErr; delete arr[i].empDiag;
+      } else if(!r.cancelled){
+        arr[i].empErr = r.error || 'MP4 convert nahi ho saka — dobara try karein';
+        arr[i].empDiag = r.cdiag || '';
+      }
+      break;
+    }
+  }
+  try{ localStorage.setItem('pt_phone_dl', JSON.stringify(arr.slice(0, 300))); }catch(e){}
+  window._v4phSig = '';
+  v4PhoneDlRender();
+  if(v4State.view === 'private') v4RenderPrivate();
 }
 /* Java convert khatam hone par ye callback chalta hai — naya MP3
    record pt_phone_dl me jata hai (guest count NAHI lagta, ye
@@ -7190,7 +7250,12 @@ function v4PhoneDlRender(){
          folder se gayab ho to record dobara NAHI banta. */
       if(p.fileName && (window._v4Gone191 || {})[p.fileName]) return;
       const k = (p.title || '') + '|' + (p.quality || '');
-      if(!stored.some(function(s){ return ((s.title || '') + '|' + (s.quality || '')) === k; })){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now()}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; if(!p.already) v4GuestPhoneDone(p.videoId || ''); }
+      /* Update 202: Empire pehchan (emp) + native id bhi
+         record mein — Downloads ke MP4 Convert option ke
+         liye. Purana record ho to usi par likh do. */
+      const _ex202 = stored.filter(function(s){ return ((s.title || '') + '|' + (s.quality || '')) === k; })[0];
+      if(_ex202 && p.emp && !_ex202.emp){ _ex202.emp = 1; _ex202.id = p.id || ''; changed = true; }
+      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; if(!p.already) v4GuestPhoneDone(p.videoId || ''); }
     }
   });
   if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 50))); }catch(e){} }
@@ -7235,7 +7300,7 @@ function v4PhoneDlRender(){
       const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = (p.doneMB || '0') + ' / ' + (p.totalMB || '?') + ' MB';
       const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
       const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
-      const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = v4ConvTxt193(p);
+      const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p);
     });
   }
   const acEl2 = v4$('v4-dl-actcount');
@@ -7518,7 +7583,7 @@ function v4DlingRender(){
       const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = (p.doneMB || '0') + ' / ' + (p.totalMB || '?') + ' MB';
       const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
       const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
-      const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = v4ConvTxt193(p);
+      const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p);
     });
     srv.forEach(function(a){
       const row = box.querySelector('[data-srow="' + a.id + '"]'); if(!row) return;
@@ -9116,6 +9181,14 @@ function v4SyncConvLimit(){
    to waiting, percent maloom ho to asal percent, warna
    guzra hua waqt (v4Dur). Percent kabhi invent NAHI
    hota. */
+/* Update 202: Empire ke MP4 convert ki progress line —
+   v4ConvTxt193 (MP3) ka Empire aina, asal convPct par. */
+function v4EmpConvTxt202(p){
+  if(!p) return '';
+  if(typeof p.convPct === 'number' && p.convPct >= 0) return '🔄 MP4 ban raha hai • ' + p.convPct + '%';
+  if(p.convSec > 0) return '🔄 MP4 ban raha hai (' + v4Dur(p.convSec) + ')';
+  return '🔄 MP4 ban raha hai…';
+}
 function v4ConvTxt193(p){
   if(!p) return '';
   if(p.convWait) return '⏳ MP3 line mein hai…';
