@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 108  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 109  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1600,6 +1600,13 @@ HTML = '''
 .v4-ai-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--v4violet),var(--v4teal))}
 .v4-short-spin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:3}
 .v4-short-spin i{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:var(--v4teal);animation:v4spin .8s linear infinite}
+/* Update 198 (Item 1): PAUSE par beech screen mein
+   Reels jaisay 2 ghairay — upar chhota speaker, neeche
+   bara play; koi label nahi. Play ke doran gayab. */
+.v4-short-pause198{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:4}
+.v4-short-pause198.on{display:flex}
+.v4-pp-mute198{width:44px;height:44px;border-radius:50%;background:rgba(15,15,25,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer}
+.v4-pp-play198{width:68px;height:68px;border-radius:50%;background:rgba(15,15,25,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:27px;padding-left:5px;cursor:pointer}
 /* Update 183 (Part E): page-player ke doran app ki parat shaffaf — neeche wali WebView ki sirf video dikhti hai, Playza ki apni cheezein (title/rail) upar rehti hain */
 /* Update 186: composite ab PURA chain hai — html/body ke sath
    #v4app bhi shaffaf, aur us ke andar ka asal page (main/head/
@@ -1884,7 +1891,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">108</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">109</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -1907,7 +1914,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-h" id="v4-watch-title" style="margin-top:12px"></div>
       <p class="v4-muted" id="v4-watch-channel" style="cursor:pointer" title="Channel / singer ka page kholein" onclick="v4SingerFromWatch192()"></p>
       <label class="v4-muted" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px"><input type="checkbox" id="v4-autoplay192" onchange="v4AutoplaySet192(this.checked)"> ▶ Agli video khud chale (autoplay)</label>
-      <div style="display:flex;gap:8px;align-items:stretch;margin-top:10px"><button class="v4-bigbtn" style="flex:1;margin:0" onclick="v4WatchDownload()">⬇ Download</button><button class="v4-iconbtn" id="v4-watch-fav" style="border-radius:999px;padding:0 16px;font-size:16px" onclick="v4WatchFav()">♡</button><button class="v4-iconbtn" style="border-radius:999px;padding:0 16px;font-size:16px" onclick="v4WatchShare()">↗</button><button class="v4-iconbtn" id="v4-watch-cmtbtn" style="border-radius:999px;padding:0 16px;font-size:16px" title="Comments" onclick="v4WatchCommentsToggle()">💬</button></div>
+      <div style="display:flex;gap:8px;align-items:stretch;margin-top:10px"><button class="v4-bigbtn" style="flex:1;margin:0" onclick="v4WatchDownload()">⬇ Download</button><button class="v4-iconbtn" id="v4-watch-fav" style="border-radius:999px;padding:0 16px;font-size:16px" onclick="v4WatchFav()">♡</button><button class="v4-iconbtn" style="border-radius:999px;padding:0 16px;font-size:16px" onclick="v4WatchShare()">↗</button><button class="v4-iconbtn" id="v4-watch-cmtbtn" style="border-radius:999px;padding:0 16px;font-size:16px" title="Comments" onclick="v4WatchCommentsToggle()">💬</button><button class="v4-iconbtn" style="border-radius:999px;padding:0 16px;font-size:16px" title="Menu" onclick="v4CardMenuOpen198(event, v4Current && v4Current.videoId)">⋮</button></div>
       <div id="v4-watch-msg" class="v4-muted" style="display:none;margin-top:10px"></div>
       <div id="v4-watch-comments" style="display:none;margin-top:14px">
         <div class="v4-h" id="v4-cmt-watch-head">💬 Comments</div>
@@ -2343,7 +2350,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
 </div>
 <div id="v4-shorts">
   <div id="v4-shorts-track"></div>
-  <div class="v4-shorts-top"><span class="v4-shorts-logo" style="cursor:pointer" onclick="v4GoBack191()">▶ Playza Shorts</span><span style="flex:1"></span><button id="v4-shorts-mute197" class="v4-shorts-topbtn197" onclick="v4ShortsMuteToggle197()">🔊</button><button class="v4-shorts-topbtn197" onclick="v4ShortsMenuOpen197()">⋮</button></div>
+  <div class="v4-shorts-top"><span class="v4-shorts-logo" style="cursor:pointer" onclick="v4GoBack191()">▶ Playza Shorts</span><span style="flex:1"></span><button class="v4-shorts-topbtn197" onclick="v4ShortsMenuOpen197()">⋮</button></div>
 </div>
 <div id="v4-shorts-menu197" class="v4-shorts-sheet197" onclick="if(event.target===this) v4ShortsMenuClose197()">
   <div class="v4-shorts-sheet-card197">
@@ -2359,6 +2366,15 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('1080')">1080p</button>
     </div>
     <button class="v4-shorts-row197" style="color:#ff7b7b" onclick="v4ShortsMenuClose197()">✕ Band karein</button>
+  </div>
+</div>
+<div id="v4-card-menu198" class="v4-shorts-sheet197" onclick="if(event.target===this) v4CardMenuClose198()">
+  <div class="v4-shorts-sheet-card197">
+    <button class="v4-shorts-row197" onclick="v4CardMenuAct198('rec')">👍 Video Recommend karo<span>Is jaisi videos zyada ayengi — mix barqarar rahe ga</span></button>
+    <button class="v4-shorts-row197" onclick="v4CardMenuAct198('dontrec')">🚫 Video Don't Recommend<span>Ye video aur is type ki videos na ayen</span></button>
+    <button class="v4-shorts-row197" onclick="v4CardMenuAct198('chanrec')">⭐ Channel Recommend karo<span>Is channel ki aur videos ayengi</span></button>
+    <button class="v4-shorts-row197" onclick="v4CardMenuAct198('chanblock')">📺 Channel phir na aye<span>Is channel ki videos na ayen</span></button>
+    <button class="v4-shorts-row197" style="color:#ff7b7b" onclick="v4CardMenuClose198()">✕ Band karein</button>
   </div>
 </div>
 <div id="v4-playerwrap" class="v4-wrap">
@@ -2588,7 +2604,8 @@ function v4CardHTML(v){
   const badge = v4AudioCards ? '<span class=\"v4-dur\" style=\"left:6px;right:auto\">🎵 MP3</span>' : (v.live ? '<span class=\"v4-dur\" style=\"left:6px;right:auto;background:#dc2626;color:#fff\">🔴 LIVE</span>' : '');
   return '<div class=\"v4-vcard\"><div class=\"v4-thumb\" data-id=\"' + v.videoId + '\" onclick=\"' + tap + '(this.dataset.id)\">' + v4Img(v.videoId) + badge + (v.duration ? '<span class=\"v4-dur\">' + v4Dur(v.duration) + '</span>' : '') + '</div>' +
     '<div class=\"v4-vrow\"><div class=\"v4-vtexts\" data-id=\"' + v.videoId + '\" onclick=\"' + tap + '(this.dataset.id)\"><div class=\"v4-vtitle\">' + v4Esc(v.title) + v4NewBadge192(v) + '</div>' + (meta ? '<div class=\"v4-vmeta\">' + meta + '</div>' : '') + '</div>' +
-    '<button class=\"v4-dlbtn\" title=\"Download\" data-id=\"' + v.videoId + '\" onclick=\"' + (v4AudioCards ? 'v4SheetAudio' : 'v4DlClick') + '(event, this.dataset.id)\">' + (v4AudioCards ? '🎵' : '↓') + '</button></div></div>';
+    '<button class=\"v4-dlbtn\" title=\"Download\" data-id=\"' + v.videoId + '\" onclick=\"' + (v4AudioCards ? 'v4SheetAudio' : 'v4DlClick') + '(event, this.dataset.id)\">' + (v4AudioCards ? '🎵' : '↓') + '</button>' +
+    '<button class=\"v4-dlbtn\" title=\"Menu\" data-id=\"' + v.videoId + '\" onclick=\"v4CardMenuOpen198(event, this.dataset.id)\">⋮</button></div></div>';
 }
 const v4StripRaw = {};
 let v4ShortsSeedItems = null, v4ShortsSeedStart = '';
@@ -2676,12 +2693,82 @@ function v4IsBlocked(v){
   return false;
 }
 function v4FilterBlocked(list){ return (list || []).filter(function(v){ return !v4IsBlocked(v); }); }
+/* Update 198 (Item 3): strip ki MIX — topic ke
+   hisab se round-robin, ek channel zyada se zyada
+   2. Ek hi query ki raw list seedhi lagane se
+   poori line ek hi type/channel ki ban jati thi. */
+function v4StripSpread198(list){
+  if(!list || list.length < 3) return list || [];
+  const seen = {}, buckets = {}, order = [];
+  list.forEach(function(v){
+    if(!v.videoId || seen[v.videoId]) return; seen[v.videoId] = 1;
+    const tp = v4TopicOf(v);
+    if(!buckets[tp]){ buckets[tp] = []; order.push(tp); }
+    buckets[tp].push(v);
+  });
+  const out = [], tail = [], chc = {};
+  let more = true, idx = 0;
+  while(more){
+    more = false;
+    for(let b = 0; b < order.length; b++){
+      const bk = buckets[order[b]];
+      if(idx < bk.length){
+        more = true;
+        const v = bk[idx];
+        const ch = (v.channel || '').toLowerCase();
+        if(!ch || (chc[ch] || 0) < 2){ if(ch) chc[ch] = (chc[ch] || 0) + 1; out.push(v); }
+        else tail.push(v);
+      }
+    }
+    idx++;
+  }
+  return out.concat(tail);
+}
 function v4ShortStripHTML(items){
   items = v4FilterBlocked(items);
   if(!items || !items.length) return '';
+  const _norms = [];
+  items.forEach(function(it){ const v = v4Norm(it); if(!v.videoId) return; v4Videos[v.videoId] = v; v4StripRaw[v.videoId] = it; _norms.push(v); });
+  const _ord = v4StripSpread198(_norms);
   let h = '<div class="v4-srow"><div class="v4-srow-h">⚡ Shorts</div><div class="v4-srow-track">';
-  items.forEach(function(it){ const v = v4Norm(it); if(!v.videoId) return; v4Videos[v.videoId] = v; v4StripRaw[v.videoId] = it; h += '<div class="v4-scard" data-id="' + v.videoId + '" onclick="v4OpenShortFromStrip(this)"><div class="im"><img loading="lazy" src="https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg" alt="">' + (v.duration ? '<span class="du">' + v4Dur(v.duration) + '</span>' : '') + '</div><div class="ti">' + v4Esc(v.title) + '</div><div class="vw">' + v4Views(v.views) + '</div></div>'; });
+  _ord.forEach(function(v){ h += '<div class="v4-scard" data-id="' + v.videoId + '" onclick="v4OpenShortFromStrip(this)"><div class="im"><img loading="lazy" src="https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg" alt="">' + (v.duration ? '<span class="du">' + v4Dur(v.duration) + '</span>' : '') + '</div><div class="ti">' + v4Esc(v.title) + '</div><div class="vw">' + v4Views(v.views) + '</div></div>'; });
   return h + '</div></div>';
+}
+/* Update 198 (Item 3): SHELF ka pakka ghar — items
+   localStorage (pt_shelf198) mein har feed ke liye
+   mehfooz, taake app dobara khulne par bhi shelf
+   START se khari mile. 197 wala store sirf memory
+   mein tha aur us ki key q/type/sub par thi — har
+   chip/search par khali, aur kai render raste
+   (watchdog, fail-retry, phone paint) shelf ko
+   mita kar wapas nahi late thay. Ab har bare paint
+   ke aakhir mein GUARDIAN parakh: shelf gayab ho
+   to mehfooz items se foran wapas. */
+window._v4ShelfItems198 = window._v4ShelfItems198 || {};
+function v4ShelfSave198(elId, items){
+  if(!elId || !items || !items.length) return;
+  const slim = [];
+  items.forEach(function(it){ const v = (it && it.videoId && it.title !== undefined && !it.snippet) ? it : v4Norm(it || {}); if(v.videoId) slim.push({id:{videoId: v.videoId}, snippet:{title: v.title || '', channelTitle: v.channel || '', channelId: v.channelId || ''}, duration: v.duration || '', view_count: (v.views != null ? v.views : ''), age_text: v.age || '', age_ts: v.age_ts || 0}); });
+  if(slim.length < 3) return;
+  window._v4ShelfItems198[elId] = slim.slice(0, 10);
+  try{ const all = JSON.parse(localStorage.getItem('pt_shelf198') || '{}'); all[elId] = slim.slice(0, 10); localStorage.setItem('pt_shelf198', JSON.stringify(all)); }catch(e){}
+}
+function v4ShelfItems198(elId){
+  if(window._v4ShelfItems198[elId]) return window._v4ShelfItems198[elId];
+  try{ const all = JSON.parse(localStorage.getItem('pt_shelf198') || '{}'); if(all[elId] && all[elId].length){ window._v4ShelfItems198[elId] = all[elId]; return all[elId]; } }catch(e){}
+  return null;
+}
+function v4ShelfGuard198(elId){
+  try{
+    const el = v4$(elId); if(!el) return;
+    if(el.querySelector('.v4-srow')) return;
+    const items = v4ShelfItems198(elId); if(!items || items.length < 3) return;
+    const html = v4ShortStripHTML(items); if(!html) return;
+    const cards = el.querySelectorAll('.v4-vcard');
+    if(cards.length >= 5) cards[3].insertAdjacentHTML('afterend', html);
+    else el.insertAdjacentHTML('afterbegin', html);
+    const sr = el.querySelector('.v4-srow'); if(sr) sr.setAttribute('data-shelf198', '1');
+  }catch(e){}
 }
 function v4RenderCards(elId, items){
   const el = v4$(elId);
@@ -3122,6 +3209,7 @@ async function v4SyncFeedTry(elId, st, gen){
     });
     if(!n) return false;
     el.innerHTML = html;
+    try{ v4ShelfGuard198(elId); }catch(e){}
     st.phonePg = null; st.done = false; st._sync = 1;
     el.insertAdjacentHTML('beforeend', v4FeedSentinelHTML(elId));
     const sn = el.querySelector('.v4-more'); if(sn && v4FeedObs) v4FeedObs.observe(sn);
@@ -3162,13 +3250,19 @@ async function v4StripPhone(elId, st){
     const items = await v4PhoneBridge('phoneSearch', sq);
     if(!items || !items.length) return;
     const el = v4$(elId); if(!el || v4FeedState[elId] !== st) return;
-    if(el.querySelector('.v4-srow')) return;
+    /* Update 198 (Item 3): guardian wali (purani
+       mehfooz) shelf asal taaza strip ki jagah
+       chhorti hai; asal strip pehle se ho to ruk. */
+    const _oldRow198 = el.querySelector('.v4-srow[data-shelf198]');
+    if(_oldRow198) _oldRow198.remove();
+    else if(el.querySelector('.v4-srow')) return;
     const seen191 = {}; v4ShortsSeenGet().forEach(function(x){ seen191[x] = 1; }); v4SeenGet().forEach(function(x){ if(x && x.id) seen191[x.id] = 1; });
     const raw = [];
     items.forEach(function(it){ if(it.duration > 0 && it.duration <= 70 && raw.length < 10 && !seen191[it.id]) raw.push({id:{videoId: it.id}, snippet:{title: it.title || '', channelTitle: it.channel || ''}, duration: it.duration, view_count: (it.views != null && it.views >= 0) ? it.views : ''}); });
     if(raw.length < 3) return;
     const strip = v4ShortStripHTML(raw);
     if(!strip) return;
+    v4ShelfSave198(elId, raw);
     const cards = el.querySelectorAll('.v4-vcard');
     if(cards.length >= 5) cards[3].insertAdjacentHTML('afterend', strip);
     else el.insertAdjacentHTML('afterbegin', strip);
@@ -3226,7 +3320,10 @@ function v4InterestAdd(phrase, w){
 }
 function v4InterestTop(n){
   const it = v4Interest();
-  return Object.keys(it).sort(function(a, b){ return it[b] - it[a]; }).slice(0, n || 5);
+  /* Update 198 (Item 4): Don't Recommend wale topics
+     positive interest bankar server ko NAHI jate. */
+  const _ng198 = v4NegGet198();
+  return Object.keys(it).filter(function(k){ return !_ng198[k]; }).sort(function(a, b){ return it[b] - it[a]; }).slice(0, n || 5);
 }
 const v4FeedObs = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
   entries.forEach(function(en){ if(en.isIntersecting) v4FeedMore(en.target.getAttribute('data-feed')); });
@@ -3377,6 +3474,8 @@ async function v4PhoneFeedFallback(elId, st, guardFn){
     ordered = v4ApplyFilters(ordered, st);
     ordered = v4ApplySearchOpts(ordered, st);
     if(st.sort !== 'date') ordered = v4Diverse(ordered);
+    /* Update 198 (Item 4): phone paint par bhi negint demote. */
+    if(!st.q || /trend/i.test(st.q)) ordered = v4NegDemote198(ordered);
     if(!st.q || /trend/i.test(st.q)) ordered = v4RotateFirst(elId, ordered);
     /* Update 180 (Part K): phone paint par bhi poori
        pt_seen wali discipline (recent-150 window se
@@ -3392,6 +3491,10 @@ async function v4PhoneFeedFallback(elId, st, guardFn){
     });
     if(!n) return false;
     el.innerHTML = html;
+    /* Update 198 (Item 3): phone paint ne purani
+       shelf mitayi — mehfooz wali foran wapas,
+       taaza strip peeche se badal degi. */
+    try{ v4ShelfGuard198(elId); }catch(e){}
     v4StripPhone(elId, st);
     /* Update 124: phone wali feed bhi UNLIMITED — done NAHI;
        scroll par v4FeedMore phone ki agli page layega, phone
@@ -3454,6 +3557,7 @@ async function v4PhoneFeedMore(elId, st){
       });
       batch = v4ApplySearchOpts(v4ApplyFilters(batch, st), st);
       if(st.sort !== 'date') batch = v4Diverse(batch);
+      if(!st.q || /trend/i.test(st.q)) batch = v4NegDemote198(batch);
       let html = '', n = 0;
       batch.forEach(function(v){ v4FeedShown[v.videoId] = 1; v4Videos[v.videoId] = v; html += v4CardHTML(v); n++; v4SeenAdd([v.videoId]); });
       if(!n) continue;
@@ -3494,6 +3598,7 @@ async function v4ShelfFill197(elId, q, type, sub, gen){
   if(!row) return;
   const html = v4ShortStripHTML(row);
   v4ShelfStore197(elId, html);
+  v4ShelfSave198(elId, row);
   const stale = el.querySelector('.v4-srow[data-stale197]');
   if(stale){ const tmp = document.createElement('div'); tmp.innerHTML = html; const nw = tmp.firstChild; if(nw) stale.replaceWith(nw); }
   else if(!el.querySelector('.v4-srow')) el.insertAdjacentHTML('afterbegin', html);
@@ -3527,12 +3632,12 @@ async function v4LoadFeed(elId, q, type, sub, opts){
        ke paas sirf error bachta tha. Pehle sabr wala note,
        asal error 50s par; late jawab phir bhi lag sakta hai. */
     setTimeout(function(){
-      if(v4FeedGen[elId] === g0 && el.isConnected && el.textContent.indexOf('Load ho raha hai') >= 0){
+      if(v4FeedGen[elId] === g0 && el.isConnected && !el.querySelector('.v4-srow') && el.textContent.indexOf('Load ho raha hai') >= 0){
         el.innerHTML = '<p class="v4-muted">⏳ Abhi load ho raha hai — thoda aur intezar karein...</p>';
       }
     }, 20000);
     setTimeout(function(){
-      if(v4FeedGen[elId] === g0 && el.isConnected && !el.querySelector('.v4-card') && (el.textContent.indexOf('Load ho raha hai') >= 0 || el.textContent.indexOf('intezar karein') >= 0)){
+      if(v4FeedGen[elId] === g0 && el.isConnected && !el.querySelector('.v4-card') && !el.querySelector('.v4-srow') && (el.textContent.indexOf('Load ho raha hai') >= 0 || el.textContent.indexOf('intezar karein') >= 0)){
         el.innerHTML = '<p class="v4-muted">Videos load nahi ho sakin — dobara try karein.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>';
       }
     }, 50000);
@@ -3554,6 +3659,9 @@ async function v4LoadFeed(elId, q, type, sub, opts){
   /* Update 197 (Items 5+7): load ke baad bhi shelf ki
      mojoodgi yakeeni — gayab/stale ho to taaza ao. */
   try{ v4ShelfEnsure197(elId); }catch(e){}
+  /* Update 198 (Item 3): guardian — shelf phir bhi
+     gayab ho to mehfooz items se wapas khari. */
+  try{ v4ShelfGuard198(elId); }catch(e){}
 }
 async function v4LoadFeedInner(elId, q, type, sub, opts){
   const el = v4$(elId); if(!el) return;
@@ -3570,6 +3678,9 @@ async function v4LoadFeedInner(elId, q, type, sub, opts){
   else if(_sh197){ el.innerHTML = v4ShelfStale197(_sh197) + '<p class="v4-muted">Load ho raha hai...</p>'; }
   else el.innerHTML = '<p class="v4-muted">Load ho raha hai...</p>';
   v4FeedState[elId]._shelfHtml197 = _sh197;
+  /* Update 198 (Item 3): cache/key miss par bhi
+     shelf — mehfooz items (har feed ki apni) se. */
+  try{ v4ShelfGuard198(elId); }catch(e){}
   /* Update 130: account link ho to pehle UN KE YouTube home
      ki sync list (Home/YouTube ke All par) — na mile to neeche
      wala aam rasta khud chal jata hai. */
@@ -3634,7 +3745,7 @@ async function v4FeedMore(elId, first){
      (timeout ke baad aya jawab) dono yahi istemal karte
      hain. Paint hue items ki tadaad wapas milti hai. */
   const paintPage = function(r){
-    if(first && !stripHtml && r.data.shorts_row){ stripHtml = v4ShortStripHTML(r.data.shorts_row); v4ShelfStore197(elId, stripHtml); const _rids = r.data.shorts_row.map(function(x){ return (x.id && x.id.videoId) || ''; }).filter(Boolean); v4SeenAdd(_rids); v4ShortsSeenAdd(_rids); }
+    if(first && !stripHtml && r.data.shorts_row){ stripHtml = v4ShortStripHTML(r.data.shorts_row); v4ShelfStore197(elId, stripHtml); v4ShelfSave198(elId, r.data.shorts_row); const _rids = r.data.shorts_row.map(function(x){ return (x.id && x.id.videoId) || ''; }).filter(Boolean); v4SeenAdd(_rids); v4ShortsSeenAdd(_rids); }
     st.page++;
     if(r.data.has_more === false){
       /* Update 127: browse feed par 'Bas' NAHI — pool khatam ho
@@ -3658,7 +3769,7 @@ async function v4FeedMore(elId, first){
       }
     });
     let pageVs2 = (st.type === 'playlists') ? pageVs : v4ApplyFilters(pageVs, st);
-    if(st.type !== 'playlists'){ pageVs2 = v4ApplySearchOpts(pageVs2, st); if(st.sort !== 'date') pageVs2 = v4Diverse(pageVs2); }
+    if(st.type !== 'playlists'){ pageVs2 = v4ApplySearchOpts(pageVs2, st); if(st.sort !== 'date') pageVs2 = v4Diverse(pageVs2); /* Update 198 (Item 4): Don't Recommend wale topics browse paint mein aakhir mein. */ if(!st.q || /trend/i.test(st.q)) pageVs2 = v4NegDemote198(pageVs2); }
     if(first && st.type !== 'playlists' && st.sort !== 'date' && (!st.q || /trend/i.test(st.q))) pageVs2 = v4RotateFirst(elId, pageVs2);
     /* Update 180 (Part K): browse ke pehle paint par
        seen discipline — dekhi hui sar par NAHI (videos
@@ -3708,6 +3819,9 @@ async function v4FeedMore(elId, first){
   const oldS = el.querySelector('.v4-more'); if(oldS) oldS.remove();
   st.loading = false;
   if(added > 0){ st.empty = 0; st._cycled = 0; st._moreRetry = 0; } else { st.empty = (st.empty || 0) + 1; if(st.empty >= 2) st.done = true; }
+  /* Update 198 (Item 3): is paint ne shelf mitaya
+     ho to guardian wapas khari karta hai. */
+  try{ v4ShelfGuard198(elId); }catch(e){}
   if(first && !added){
     /* Update 147: cache wali list dikh rahi ho to use
        rehne do — error paigham list ko gayab na kare. */
@@ -3725,6 +3839,7 @@ async function v4FeedMore(elId, first){
        ek dafa, aur sirf asal failure par. */
     if(failed && !st._retry){
       el.innerHTML = '<p class="v4-muted">Load ho raha hai...</p>';
+      try{ v4ShelfGuard198(elId); }catch(e){}
       const _aq = st.q, _at = st.type, _as = st.sub, _aso = st.sort, _amd = st.minDur;
       setTimeout(function(){ v4LoadFeed(elId, _aq, _at, _as, {sort: _aso, minDur: _amd, _retry: 1}); }, 3000);
       return;
@@ -4175,6 +4290,7 @@ function v4ShortCard(it){
   return '<section class="v4-short" data-vid="' + id + '">' +
     '<img class="bg" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="">' +
     '<div class="v4-short-prog"></div><div class="v4-short-spin"><i></i></div><div class="v4-short-2x197">2x »</div>' +
+    '<div class="v4-short-pause198"><span class="v4-pp-mute198">🔊</span><span class="v4-pp-play198">▶</span></div>' +
     '<div class="v4-short-rail">' +
       '<button class="v4-sbtn" data-act="like"><span class="ic">❤</span><span>' + v4FmtCount(it.view_count) + '</span></button>' +
       '<button class="v4-sbtn" data-act="share"><span class="ic">⤴</span><span>Share</span></button>' +
@@ -4193,12 +4309,37 @@ function v4ShortCard(it){
    upar bar ka chhota speaker; upar ⋮ se bottom sheet:
    Phir na aye / Channel Recommend karo / Channel phir
    na aye / Quality. Long-press = 2x. */
-function v4ShortsMuteToggle197(){
-  v4ShortsMuted = !v4ShortsMuted;
+/* Update 198 (Item 1): AWAZ ka EK hi sach — v4Shorts
+   Muted. Har jagah (nayi video ki ibtida, saare
+   elements, page-player bridge, pause-overlay ka
+   icon) ISI se likhi jati hai; koi apni marzi se
+   element ko mute karke state se alag nahi ho
+   sakta. 197 ki khami: page-player native default
+   muted=true par khara rehta tha aur <video> wala
+   rasta play() reject hone par element ko khamoshi
+   se mute kar deta tha — icon 🔊, asal mein band. */
+function v4ShortsSetMuted198(m){
+  v4ShortsMuted = !!m;
   try{ localStorage.setItem('pt_short_muted', v4ShortsMuted ? '1' : '0'); }catch(e){}
   document.querySelectorAll('#v4-shorts-track video').forEach(function(v){ v.muted = v4ShortsMuted; });
   try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetMuted) PlayTubeApp.pagePlaySetMuted(v4ShortsMuted); }catch(e){}
-  const b = v4$('v4-shorts-mute197'); if(b) b.textContent = v4ShortsMuted ? '🔇' : '🔊';
+  document.querySelectorAll('.v4-pp-mute198').forEach(function(s){ s.textContent = v4ShortsMuted ? '🔇' : '🔊'; });
+}
+function v4ShortsMuteToggle197(){ v4ShortsSetMuted198(!v4ShortsMuted); }
+/* Pause overlay (Reels jaisa): video ruke to beech
+   mein speaker + play ke ghairay; chale to gayab.
+   Icon hamesha USI section ki asal halat se — kabhi
+   jhoota 🔊 nahi. */
+function v4ShortsPauseSync198(sec){
+  if(!sec) return;
+  const ov = sec.querySelector('.v4-short-pause198'); if(!ov) return;
+  const v = sec.querySelector('video');
+  let show = false;
+  if(sec.dataset.epage === '1') show = sec.dataset.ppPaused198 === '1';
+  else if(v) show = v.paused && !v.ended;
+  ov.classList.toggle('on', !!show);
+  const mi = ov.querySelector('.v4-pp-mute198');
+  if(mi){ const mm = v ? !!v.muted : v4ShortsMuted; mi.textContent = mm ? '🔇' : '🔊'; }
 }
 function v4ShortsQLabel197(){ let q = ''; try{ q = localStorage.getItem('pt_shorts_q197') || ''; }catch(e){} return q ? (q + 'p') : 'Auto'; }
 function v4ShortsSetQ197(q){
@@ -4229,11 +4370,11 @@ function v4ShortsMenuAct197(act){
     if(sec) sec.remove();
   } else if(act === 'rec'){
     /* Positive boost: channel recommendations mein
-       upar — interest store + boost list dono mein. */
+       upar — interest store + boost list dono mein.
+       Update 198: wohi shared helper jo long-video
+       menu bhi istemal karta hai. */
     if(chan){
-      v4InterestAdd(chan, 10);
-      let bl = []; try{ bl = JSON.parse(localStorage.getItem('pt_chan_boost197') || '[]'); }catch(e){}
-      if(bl.indexOf(chan) < 0){ bl.unshift(chan); bl = bl.slice(0, 20); try{ localStorage.setItem('pt_chan_boost197', JSON.stringify(bl)); }catch(e){} }
+      v4ChanRecommend198(chan);
       v4Toast('👍 "' + chan + '" recommend ho gaya — is channel ki aur videos ayengi');
     } else v4Toast('Channel ka naam nahi mila');
   } else if(act === 'chanblock'){
@@ -4344,14 +4485,45 @@ function v4ShortActivate(sec){
   /* Update 183 (Part E): page-player wali short par
      tap = play/pause ka toggle (bridge se) — dobara
      cascade nahi chalti. */
-  if(sec.dataset.epage === '1'){ try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayToggle) PlayTubeApp.pagePlayToggle(); }catch(e){} return; }
+  if(sec.dataset.epage === '1'){ try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayToggle) PlayTubeApp.pagePlayToggle(); }catch(e){} /* Update 198 (Item 1): pause overlay ki halat bhi isi tap se ulta — icon asal halat se sync rehta hai. */ sec.dataset.ppPaused198 = (sec.dataset.ppPaused198 === '1') ? '' : '1'; v4ShortsPauseSync198(sec); return; }
   const spin = sec.querySelector('.v4-short-spin'); if(spin){ if(spin.dataset.fail){ spin.innerHTML = ''; delete spin.dataset.fail; } if(spin.dataset.repl){ spin.innerHTML = '<i></i>'; delete spin.dataset.repl; } spin.style.display = 'flex'; }
   /* Update 183 (Part E): ye video is session mein
      pehle page-player par ja chuki hai — URL walay
      marhale dobara nahi, seedha page-player. */
   if(v4EPage183[vid] && window.PlayTubeApp && PlayTubeApp.pagePlayShow){ v4ShortPagePlay183(sec, vid, spin); return; }
+  /* Update 198 (Item 2): pre-buffer pool mein is
+     short ka element data samet tayyar hai to
+     cascade ka poora intezar khatam — wahi element
+     lagta hai, awaz sync state se, spinner sirf
+     jab data asal mein hi na ho (readyState < 2). */
+  const _pb198 = v4ShortPrebufTake198(vid);
+  if(_pb198){
+    const v = _pb198;
+    v.dataset.prebuf198 = '1';
+    v.muted = v4ShortsMuted;
+    delete sec.dataset.automuted198;
+    if(spin && v.readyState < 2) spin.style.display = 'flex';
+    let _pbStall = null;
+    const _pbFall = function(){
+      if(!sec.contains(v)) return;
+      try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){}
+      v.remove();
+      if(!sec.dataset.pbFell198){ sec.dataset.pbFell198 = '1'; v4ShortActivate(sec); }
+    };
+    v.addEventListener('playing', function(){ if(_pbStall) clearTimeout(_pbStall); delete sec.dataset.pbFell198; delete sec.dataset.fails; v4ShortWatchInterest185(vid); const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; v4ShortsPauseSync198(sec); });
+    v.addEventListener('pause', function(){ v4ShortsPauseSync198(sec); });
+    v.addEventListener('play', function(){ v4ShortsPauseSync198(sec); });
+    v.addEventListener('error', _pbFall);
+    v.addEventListener('waiting', function(){ if(_pbStall) clearTimeout(_pbStall); _pbStall = setTimeout(_pbFall, 8000); });
+    const _progB = sec.querySelector('.v4-short-prog');
+    v.addEventListener('timeupdate', function(){ if(_pbStall) clearTimeout(_pbStall); if(v.duration && _progB) _progB.style.width = (v.currentTime / v.duration * 100) + '%'; });
+    sec.insertBefore(v, sec.children[1] || null);
+    const _ppB = v.play(); if(_ppB && _ppB.catch) _ppB.catch(function(){});
+    v4ShortPreloadNext(sec);
+    return;
+  }
   const v = document.createElement('video');
-  v.setAttribute('playsinline', ''); v.loop = true; v.muted = v4ShortsMuted;
+  v.setAttribute('playsinline', ''); v.loop = true; v.muted = v4ShortsMuted; v.preload = 'auto';
   v.poster = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
   /* Update 121: APK mein short PHONE ki direct stream se chalti hai
      (server wala intezar-page sirf fallback); agli short ki stream
@@ -4387,7 +4559,7 @@ function v4ShortActivate(sec){
       _won185 = true;
       v4ShortsDiag(vid, 'win', kind);
       if(_pgRace) _pgRace.stop();
-      if(!(v.getAttribute('src') && v.readyState >= 2)){ v.src = url; const pc = v.play(); if(pc && pc.catch) pc.catch(function(){ v.muted = true; const pc2 = v.play(); if(pc2 && pc2.catch) pc2.catch(function(){}); }); }
+      if(!(v.getAttribute('src') && v.readyState >= 2)){ v.src = url; const pc = v.play(); if(pc && pc.catch) pc.catch(function(){ /* Update 198 (Item 1): pehle play() reject aksar AbortError (src badalne ki daud) hota hai — pehle EK dobara koshish; phir bhi na chale to SIRF is element ki khamosh rescue, aur section par nishan taake pause-overlay ka icon asal halat hi dikhaye. Global state (v4ShortsMuted) ko hath nahi — 197 mein yahi khamosh mute icon se alag ho jata tha. */ setTimeout(function(){ if(!sec.contains(v)) return; const pc1 = v.play(); if(pc1 && pc1.catch) pc1.catch(function(){ if(!sec.contains(v)) return; v.muted = true; sec.dataset.automuted198 = '1'; const pc2 = v.play(); if(pc2 && pc2.catch) pc2.catch(function(){}); }); }, 250); }); }
     };
     const _fullFail185 = function(){
       if(_won185 || !sec.contains(v)) return;
@@ -4479,7 +4651,10 @@ function v4ShortActivate(sec){
   const _armStall = function(){ if(_stallT) clearTimeout(_stallT); _stallT = setTimeout(function(){ if(sec.contains(v) && !v4PpInFlight186(vid)) v4ShortSkip(sec, v, spin); }, 8000); };
   v.addEventListener('waiting', _armStall);
   v.addEventListener('stalled', _armStall);
-  v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; v4ShortWatchInterest185(vid); const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; if((v.getAttribute('src') || '').indexOf('127.0.0.1') >= 0) v4ShortsDiag(vid, 'proxy', 'ok'); });
+  v.addEventListener('playing', function(){ clearTimeout(wdT); if(_stallT) clearTimeout(_stallT); delete sec.dataset.fails; v4ShortWatchInterest185(vid); const tr = v4$('v4-shorts-track'); if(tr) tr.dataset.skips = '0'; if(spin) spin.style.display = 'none'; const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = 'none'; if((v.getAttribute('src') || '').indexOf('127.0.0.1') >= 0) v4ShortsDiag(vid, 'proxy', 'ok'); v4ShortsPauseSync198(sec); });
+  /* Update 198 (Item 1): pause/play par overlay sync. */
+  v.addEventListener('pause', function(){ v4ShortsPauseSync198(sec); });
+  v.addEventListener('play', function(){ v4ShortsPauseSync198(sec); });
   v.addEventListener('error', function(){
     if(!sec.contains(v)) return;
     const _esrc = v.getAttribute('src') || '';
@@ -4536,7 +4711,12 @@ function v4ShortDeactivate(sec){
   delete sec.dataset.cascading;
   if(sec.dataset.ppWait186) delete sec.dataset.ppWait186;
   const v = sec.querySelector('video');
-  if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); }
+  /* Update 198 (Item 2): pre-buffer wala element
+     KHATAM nahi hota — pool mein wapas park ho
+     jata hai (buffer mehfooz), peeche swipe par
+     foran wapas chalta hai. */
+  if(v && v.dataset.prebuf198){ try{ v.pause(); }catch(e){} v4ShortPrebufPark198(sec.getAttribute('data-vid'), v); }
+  else if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); }
   const ifr = sec.querySelector('iframe'); if(ifr) ifr.remove(); if(sec.dataset.fbk) delete sec.dataset.fbk; if(sec.dataset.skipped) delete sec.dataset.skipped;
   const bg = sec.querySelector('img.bg'); if(bg) bg.style.display = '';
   const prog = sec.querySelector('.v4-short-prog'); if(prog) prog.style.width = '0';
@@ -4795,7 +4975,7 @@ const v4StreamCache = {};
 const v4StreamWait = {};
 const v4StreamFail = {};
 function v4PhoneStreamResult(vid, url){
-  if(url){ v4StreamCache[vid] = url; window._v4StreamWarm = 1; }
+  if(url){ v4StreamCache[vid] = url; window._v4StreamWarm = 1; try{ v4ShortPrebufKick198(vid); }catch(e){} }
   else if(vid) v4StreamFail[vid] = Date.now();
   const w = v4StreamWait[vid]; delete v4StreamWait[vid];
   if(w) w(url || null);
@@ -4818,6 +4998,63 @@ function v4ShortPreloadNext(sec){
        swipe par spinner ka sawal hi na ho. */
     let n = sec;
     for(let i = 0; i < 3; i++){ n = n && n.nextElementSibling; if(!n) break; const nv = n.getAttribute('data-vid'); if(nv) v4PhoneStreamGet(nv); }
+    /* Update 198 (Item 2): agli 2 ka ASAL data bhi
+       pehle se — sirf pata garam karna kaafi nahi
+       nikla (device par 11-13s spinner). */
+    let m = sec;
+    for(let i = 0; i < 2; i++){ m = m && m.nextElementSibling; if(!m) break; const mv = m.getAttribute('data-vid'); if(mv) v4ShortPrebuf198(mv); }
+  }catch(e){}
+}
+/* Update 198 (Item 2): PRE-BUFFER POOL — agli shorts
+   ke asal <video> elements ek chhupay dabbe mein
+   stream ka data PEHLE se bhartay hain. Swipe par
+   wahi element (buffer samet) section mein chala
+   jata hai — play foran, spinner ki nobat hi nahi.
+   Pool zyada se zyada 3; purana element (sab se
+   peeche wala) khali ho jata hai. */
+window._v4Prebuf198 = window._v4Prebuf198 || {};
+function v4PrebufBox198(){
+  let b = document.getElementById('v4-prebuf198');
+  if(!b){ b = document.createElement('div'); b.id = 'v4-prebuf198'; b.style.cssText = 'position:fixed;left:-9999px;top:0;width:4px;height:4px;overflow:hidden;opacity:0;pointer-events:none'; document.body.appendChild(b); }
+  return b;
+}
+function v4ShortPrebuf198(vid){
+  try{
+    if(!vid || window._v4Prebuf198[vid]) return;
+    const url = v4StreamCache[vid]; if(!url) return;
+    const keys = Object.keys(window._v4Prebuf198);
+    if(keys.length >= 3){ const ov = window._v4Prebuf198[keys[0]]; delete window._v4Prebuf198[keys[0]]; try{ ov.pause(); ov.removeAttribute('src'); ov.load(); ov.remove(); }catch(e){} }
+    const v = document.createElement('video');
+    v.setAttribute('playsinline', ''); v.loop = true; v.muted = true; v.preload = 'auto';
+    v.src = url;
+    window._v4Prebuf198[vid] = v;
+    v4PrebufBox198().appendChild(v);
+  }catch(e){}
+}
+function v4ShortPrebufKick198(vid){
+  /* URL abhi cache mein aya hai — ye vid agar
+     active short ke agle 2 mein hai to us ka data
+     bharna abhi se shuru kar do. */
+  try{
+    const act = window._v4ShortsActiveVid185; if(!act || act === vid) return;
+    const tr = v4$('v4-shorts-track'); if(!tr) return;
+    const sec = tr.querySelector('.v4-short[data-vid="' + act + '"]'); if(!sec) return;
+    let n = sec;
+    for(let i = 0; i < 2; i++){ n = n && n.nextElementSibling; if(!n) return; if(n.getAttribute('data-vid') === vid){ v4ShortPrebuf198(vid); return; } }
+  }catch(e){}
+}
+function v4ShortPrebufTake198(vid){
+  const v = window._v4Prebuf198[vid] || null;
+  if(v) delete window._v4Prebuf198[vid];
+  return v;
+}
+function v4ShortPrebufPark198(vid, v){
+  try{
+    if(!vid || !v) return;
+    if(window._v4Prebuf198[vid]){ try{ v.removeAttribute('src'); v.load(); }catch(e){} v.remove(); return; }
+    v.muted = true;
+    window._v4Prebuf198[vid] = v;
+    v4PrebufBox198().appendChild(v);
   }catch(e){}
 }
 /* Update 176: sync lead-in ki seen-parakh — sirf wo
@@ -4919,11 +5156,24 @@ function v4OpenShorts(query){
          baad wali click play/pause toggle NA kare. */
       if(window._v4LpSuppress197 && Date.now() - window._v4LpSuppress197 < 450) return;
       const vid = sec.getAttribute('data-vid'); const it = v4ShortsItems[vid];
+      /* Update 198 (Item 1): pause overlay ke ghairay —
+         speaker = mute toggle (sync function se),
+         play = dobara chalao. Ye tap aam play/pause
+         toggle mein NAHI ghusti. */
+      if(e.target.closest && e.target.closest('.v4-short-pause198')){
+        if(e.target.closest('.v4-pp-mute198')){ v4ShortsMuteToggle197(); v4ShortsPauseSync198(sec); }
+        else {
+          if(sec.dataset.epage === '1'){ try{ if(window.PlayTubeApp && PlayTubeApp.pagePlayToggle) PlayTubeApp.pagePlayToggle(); }catch(e){} sec.dataset.ppPaused198 = ''; }
+          else { const v2 = sec.querySelector('video'); if(v2){ const p2 = v2.play(); if(p2 && p2.catch) p2.catch(function(){}); } }
+          v4ShortsPauseSync198(sec);
+        }
+        return;
+      }
       const btn = e.target.closest('.v4-sbtn');
       if(btn){
         const act = btn.getAttribute('data-act');
         if(act === 'like'){ btn.classList.toggle('liked'); }
-        else if(act === 'mute'){ v4ShortsMuted = !v4ShortsMuted; localStorage.setItem('pt_short_muted', v4ShortsMuted ? '1' : '0'); document.querySelectorAll('#v4-shorts-track video').forEach(function(v){ v.muted = v4ShortsMuted; }); try{ if(window.PlayTubeApp && PlayTubeApp.pagePlaySetMuted) PlayTubeApp.pagePlaySetMuted(v4ShortsMuted); }catch(e){} document.querySelectorAll('.v4-sbtn[data-act="mute"] .ic').forEach(function(s){ s.textContent = v4ShortsMuted ? '🔇' : '🔊'; }); }
+        else if(act === 'mute'){ v4ShortsMuteToggle197(); }
         else if(act === 'dl'){ v4CloseShorts(); v4OpenSheet(vid); }
     else if(act === 'block192'){ v4ShortBlock192(btn, vid); }
         else if(act === 'comments'){ v4ShortsCommentsOpen(sec, vid); }
@@ -10553,9 +10803,16 @@ async function v4HomeShorts196(){
       const items = r.data.items.filter(function(it){ return it && it.id && it.id.videoId && !v4IsBlocked(it); }).slice(0, 10);
       if(items.length >= 3){
         box.innerHTML = v4ShortStripHTML(items);
+        v4ShelfSave198('v4-home-feed', items);
         const ids = items.map(function(x){ return x.id.videoId; });
         v4SeenAdd(ids); v4ShortsSeenAdd(ids);
-      } else box.innerHTML = '';
+      } else {
+        /* Update 198 (Item 3): kam milein to shelf
+           MITAYI nahi jati — mehfooz wali rehti hai. */
+        const _sv198 = v4ShelfItems198('v4-home-feed');
+        if(_sv198 && _sv198.length >= 3 && !box.querySelector('.v4-srow')) box.innerHTML = v4ShortStripHTML(_sv198);
+        else if(!_sv198) box.innerHTML = '';
+      }
     }
   }catch(e){}
   _v4HomeShortsBusy196 = false;
@@ -11613,6 +11870,89 @@ function v4ShortBlock192(btn, vid){
   const sec = btn && btn.closest ? btn.closest('section') : null;
   v4Toast('🚫 Ye short ab kabhi nahi ayegi');
   if(sec) sec.remove();
+}
+
+/* ---------- Update 198 (Item 4): LONG videos par bhi
+   ⋮ menu — card par aur watch page par. Usool (user
+   ki wazahat): Recommend = sirf BOOST (is type ki
+   videos ZYADA ayengi, mix barqarar — feed kabhi ek
+   type par lock NAHI hoti); band karna sirf Don't
+   Recommend / Channel phir na aye ka kaam hai.
+   Asar asal plumbing se: v4InterestAdd (server feed
+   int= mein jata hai), pt_chan_boost197, pt_blocked
+   (ids + channels, har paint se pehle filter), aur
+   pt_negint198 (na-pasand topics — browse paints
+   mein aakhir mein demote + interest se bahar). */
+function v4ChanRecommend198(chan){
+  if(!chan) return false;
+  v4InterestAdd(chan, 10);
+  let bl = []; try{ bl = JSON.parse(localStorage.getItem('pt_chan_boost197') || '[]'); }catch(e){}
+  if(bl.indexOf(chan) < 0){ bl.unshift(chan); bl = bl.slice(0, 20); try{ localStorage.setItem('pt_chan_boost197', JSON.stringify(bl)); }catch(e){} }
+  return true;
+}
+function v4TitleKeys198(title){
+  return (title || '').replace(/[^a-zA-Z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 2; }).slice(0, 3).join(' ').toLowerCase();
+}
+function v4NegGet198(){ try{ return JSON.parse(localStorage.getItem('pt_negint198') || '{}') || {}; }catch(e){ return {}; } }
+function v4NegAdd198(phrase){
+  if(!phrase) return;
+  const ng = v4NegGet198();
+  ng[phrase] = (ng[phrase] || 0) + 1;
+  const keys = Object.keys(ng);
+  if(keys.length > 40){ keys.sort(function(a, b){ return ng[a] - ng[b]; }); keys.slice(0, keys.length - 40).forEach(function(k){ delete ng[k]; }); }
+  try{ localStorage.setItem('pt_negint198', JSON.stringify(ng)); }catch(e){}
+}
+function v4NegDemote198(list){
+  if(!list || list.length < 3) return list || [];
+  const ng = v4NegGet198(); const phrases = Object.keys(ng);
+  if(!phrases.length) return list;
+  /* Phrase = alfaaz ka set (tartib lazim nahi) —
+     title mein SAARAY alfaaz milein to hit. Seedha
+     substring is liye nahi: 'aangan episode drama'
+     wali phrase 'Aangan Episode 16 Drama' mein
+     beech ke number ki wajah se kabhi na milti. */
+  const hit = function(v){ const tt = {}; (v.title || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).forEach(function(w){ if(w) tt[w] = 1; }); for(let i = 0; i < phrases.length; i++){ const ws = (phrases[i] || '').split(/\s+/).filter(Boolean); if(ws.length && ws.every(function(w){ return tt[w]; })) return true; } return false; };
+  const keep = [], dem = [];
+  list.forEach(function(v){ (hit(v) ? dem : keep).push(v); });
+  return dem.length ? keep.concat(dem) : list;
+}
+function v4CardMenuOpen198(ev, vid){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  if(!vid){ v4Toast('Video ki pehchan nahi mili'); return; }
+  window._v4MenuVid198 = vid;
+  const m = v4$('v4-card-menu198'); if(m) m.classList.add('open');
+}
+function v4CardMenuClose198(){ const m = v4$('v4-card-menu198'); if(m) m.classList.remove('open'); }
+function v4CardMenuAct198(act){
+  const vid = window._v4MenuVid198 || '';
+  const v = (vid && v4Videos[vid]) || (window.v4Current && v4Current.videoId === vid ? v4Current : null);
+  v4CardMenuClose198();
+  if(!vid || !v){ if(vid && !v) v4Toast('Video ki maloomat nahi mili'); return; }
+  const chan = v.channel || '';
+  if(act === 'rec'){
+    const kw = v4TitleKeys198(v.title);
+    if(kw) v4InterestAdd(kw, 10);
+    if(chan) v4ChanRecommend198(chan);
+    v4Toast('👍 Recommend ho gaya — is jaisi videos zyada ayengi, mix barqarar rahe ga');
+  } else if(act === 'dontrec'){
+    let raw = {};
+    try{ raw = JSON.parse(localStorage.getItem('pt_blocked') || '{}') || {}; }catch(e){ raw = {}; }
+    raw.ids = raw.ids || [];
+    if(raw.ids.indexOf(vid) < 0) raw.ids.push(vid);
+    try{ localStorage.setItem('pt_blocked', JSON.stringify(raw)); }catch(e){}
+    const kw = v4TitleKeys198(v.title);
+    if(kw) v4NegAdd198(kw);
+    document.querySelectorAll('.v4-vcard').forEach(function(c){ const t = c.querySelector('[data-id="' + vid + '"]'); if(t) c.remove(); });
+    v4Toast("🚫 Ye video aur is type ki videos ab nahi ayengi");
+  } else if(act === 'chanrec'){
+    if(chan){ v4ChanRecommend198(chan); v4Toast('⭐ "' + chan + '" recommend ho gaya — is channel ki aur videos ayengi'); }
+    else v4Toast('Channel ka naam nahi mila');
+  } else if(act === 'chanblock'){
+    if(chan){
+      v4BlockChannel192(chan, v.channelId || '');
+      document.querySelectorAll('.v4-vcard').forEach(function(c){ const t = c.querySelector('[data-id]'); const cv = t ? v4Videos[t.getAttribute('data-id')] : null; if(cv && (cv.channel || '') === chan) c.remove(); });
+    } else v4Toast('Channel ka naam nahi mila');
+  }
 }
 
 /* ---------- Option 4: saare shows ke naye episodes ---------- */
@@ -13231,8 +13571,57 @@ def api_feed():
                 _off = (sum(ord(c) for c in
                              (request.args.get('r', '') or 'x'))
                         % len(pool)) if len(pool) > 1 else 0
-                _srq = (q if len(pool) <= 1 else pool[_off]) + ' shorts'
-                _srow = _shorts_feed_items(_srq, 10)
+                if len(pool) > 1:
+                    # Update 198 (Item 3): shelf ab EK
+                    # topic ki NAHI — har load par 3
+                    # ghumte hue topics (random offset)
+                    # + dilchaspi ka pehla topic,
+                    # round-robin mix, har channel
+                    # zyada se zyada 2. Pehle session-
+                    # seed se chuna EK topic aur 30-min
+                    # search cache mil kar har dafa
+                    # WAHI shelf dete thay — 'sb
+                    # shorts same / 1 type ki' wali
+                    # shikayat ki asal jar yahi thi.
+                    _off = (_off + random.randrange(len(pool))) % len(pool)
+                    _tops = []
+                    for _k in range(len(pool)):
+                        _t = pool[(_off + _k) % len(pool)]
+                        if _t not in _tops:
+                            _tops.append(_t)
+                        if len(_tops) >= 3:
+                            break
+                    if interests and interests[0] not in _tops:
+                        _tops.insert(0, interests[0])
+                    _lists = []
+                    for _t in _tops[:3]:
+                        try:
+                            _lists.append(
+                                _shorts_feed_items(_t + ' shorts', 8))
+                        except Exception:
+                            _lists.append([])
+                    _srow = []
+                    _chc = {}
+                    _idx = 0
+                    _more = True
+                    while _more and len(_srow) < 10:
+                        _more = False
+                        for _L in _lists:
+                            if _idx < len(_L):
+                                _more = True
+                                _cand = _L[_idx]
+                                _ch = ((_cand.get('snippet') or {})
+                                       .get('channelTitle') or '')
+                                if _chc.get(_ch, 0) < 2:
+                                    _chc[_ch] = _chc.get(_ch, 0) + 1
+                                    _srow.append(_cand)
+                                if len(_srow) >= 10:
+                                    break
+                        _idx += 1
+                    _srq = _tops[0] + ' shorts'
+                else:
+                    _srq = q + ' shorts'
+                    _srow = _shorts_feed_items(_srq, 10)
                 if len(_srow) < 4 and len(pool) <= 1:
                     _have0 = set()
                     for _x in _srow:
@@ -19095,6 +19484,170 @@ def _ai_match_score197(line, title):
     return sum(1 for w in _L if w in _T) / len(_L)
 
 
+# Update 198 (Item 5): PHOTO GATE — device saboot
+# (2026-12-03): wohi naat TV-poster photo do dafa do
+# ALAG random videos 'match' bana gayi (JES Veterans
+# Day / Korean SSG) aur 'Lenovo' (TV bezel ka logo)
+# naam ban gaya. Asal khami do thi: (1) _ocr_list_
+# lines192 har letter-wali line ko naam maan leti
+# thi — brand/bezel alfaaz aur symbol-tukre bhi;
+# (2) _ai_match_score197 ka fraction usool: 1-token
+# wali gand line ('wow', 'day') kisi bhi title mein
+# wohi lafz milne par score 1.0 — yani har chal par
+# koi na koi top result 'match' ban jata tha. Ab:
+# gate pehle (garbage -> search HI nahi), match sirf
+# asal alfaaz ke overlap par, aur Urdu poster ke
+# liye ENTITY rasta (reciter/label ka naam).
+_OCR_BRAND198 = frozenset((
+    'lenovo', 'samsung', 'sony', 'bravia', 'hisense', 'tcl',
+    'haier', 'dawlance', 'orient', 'pel', 'gfc', 'super',
+    'ecstar', 'infinix', 'tecno', 'xiaomi', 'redmi', 'oppo',
+    'vivo', 'realme', 'nokia', 'huawei', 'itel', 'qmobile',
+    'led', 'lcd', 'uhd', 'hdmi', 'android', 'smart',
+    'television', 'electronics', 'appliances'))
+_OCR_STOP198 = frozenset((
+    'the', 'and', 'for', 'with', 'from', 'this', 'that',
+    'official', 'video', 'videos', 'new', 'full', 'hd',
+    '4k', 'live', 'part', 'vol', 'episode'))
+
+
+def _ocr_tokens198(s):
+    """Naam/title ke ASAL alfaaz — len>=3, brand aur
+    stopword bahar (Latin + Urdu dono)."""
+    s = re.sub(r'[^\w ]', ' ', (s or '').lower(),
+               flags=re.UNICODE).replace('_', ' ')
+    return [w for w in s.split()
+            if len(w) >= 3 and w not in _OCR_BRAND198
+            and w not in _OCR_STOP198]
+
+
+def _ocr_line_gate198(line):
+    """Ek OCR line ASAL naam hai ya garbage? Saaf ki
+    hui line wapas, warna None. Usool: brand/bezel
+    alfaaz naam nahi; zyada-tar symbol/digit wali
+    line garbage; asal naam = kam az kam 2 asal
+    alfaaz, ya 1 lafz jo >=5 harf ka ho."""
+    s = re.sub(r'\s+', ' ', (line or '')).strip(
+        ' |\u2022\u00b7-\u2013\u2014')
+    if not s:
+        return None
+    _chars = [c for c in s if not c.isspace()]
+    if not _chars:
+        return None
+    _alpha = sum(1 for c in _chars if c.isalpha())
+    if _alpha < 0.6 * len(_chars):
+        return None
+    _toks = _ocr_tokens198(s)
+    if not _toks:
+        return None
+    if len(_toks) == 1 and len(_toks[0]) < 5:
+        return None
+    return s
+
+
+def _ai_match_ok198(line, title):
+    """ASAL match ka sakht usool: naam ke kam az kam
+    2 asal alfaaz title mein milein AUR wo naam ke
+    alfaaz ka >= aadha hissa hon. Ek-lafz wala naam
+    sirf tab, jab lafz >=5 harf ka ho aur title mein
+    pura mile. 1-2 aam alfaaz ('wow', 'day') par
+    match KABHI nahi — yahi woh suraakh tha jis se
+    har photo par koi random video 'match' banti
+    thi."""
+    _L = _ocr_tokens198(line)
+    if not _L:
+        return False
+    _T = set(_ocr_tokens198(title))
+    if not _T:
+        return False
+    _hit = sum(1 for w in _L if w in _T)
+    if len(_L) == 1:
+        return _hit == 1 and len(_L[0]) >= 5
+    return _hit >= 2 and _hit >= 0.5 * len(_L)
+
+
+def _ocr_entities198(lines):
+    """ENTITY rasta (Urdu poster): poori title line
+    saaf na parhi jaye to bhi sab se mazboot parhe
+    hue naam — shakhs (reciter/singer) ya channel/
+    label — alag se dhoondhe jate hain. Tartib:
+    pehle wo line jis mein label-ish pehchan ho
+    ('official', 'records', 'islamic', 'studio',
+    'channel' waghera), phir sab se lambi asal-naam
+    line. Zyada se zyada 3 entities."""
+    _labelish = ('official', 'records', 'record', 'islamic',
+                 'studio', 'channel', 'production',
+                 'productions', 'media', 'tv', 'films')
+    _first, _rest = [], []
+    for _ln in lines:
+        _low = _ln.lower()
+        if any(_k in _low for _k in _labelish):
+            _first.append(_ln)
+        else:
+            _rest.append(_ln)
+    _rest.sort(key=lambda x: -len(_ocr_tokens198(x)))
+    _out = []
+    for _ln in _first + _rest:
+        if _ln not in _out:
+            _out.append(_ln)
+        if len(_out) >= 3:
+            break
+    return _out
+
+
+def _ocr_image198(path):
+    """Update 198 (Item 5): Urdu poster ke liye
+    mazboot OCR — pehle urd+eng (Urdu pehle), phir
+    eng+urd; do psm (6 = block, 11 = bikhra hua
+    poster text); PIL ho to chhoti pic ko 2x bara +
+    grayscale karke ek aur koshish. Saari passon ki
+    linein jama (dedupe). Kuch na mile to purana
+    _ocr_image wala natija."""
+    _texts = []
+
+    def _run(p, langs, psm):
+        try:
+            r = subprocess.run(
+                ['tesseract', p, 'stdout', '-l', langs,
+                 '--psm', str(psm)],
+                capture_output=True, text=True, timeout=60)
+            if r.returncode == 0 and r.stdout:
+                _texts.append(r.stdout)
+        except Exception:
+            pass
+
+    _run(path, 'urd+eng', 6)
+    _run(path, 'eng+urd', 6)
+    _run(path, 'urd+eng', 11)
+    try:
+        from PIL import Image as _PILImage
+        _im = _PILImage.open(path)
+        _w, _h = _im.size
+        if max(_w, _h) < 1600:
+            _im2 = _im.convert('L').resize(
+                (max(1, _w * 2), max(1, _h * 2)))
+            _tp = path + '.up.png'
+            _im2.save(_tp)
+            _run(_tp, 'urd+eng', 6)
+            _run(_tp, 'urd+eng', 11)
+            try:
+                os.remove(_tp)
+            except Exception:
+                pass
+    except Exception:
+        pass
+    if not _texts:
+        return _ocr_image(path)
+    _seen, _out = set(), []
+    for _t in _texts:
+        for _ln in _t.splitlines():
+            _k = _ln.strip()
+            if _k and _k not in _seen:
+                _seen.add(_k)
+                _out.append(_ln)
+    return '\n'.join(_out)
+
+
 @app.route('/api/ai/image-list', methods=['POST'])
 def api_ai_image_list192():
     """Option 7: list ke screenshot se OCR -> har naam
@@ -19135,7 +19688,7 @@ def api_ai_image_list192():
             return jsonify({'success': False, 'message': 'Pic save nahi ho saki — thodi dair baad try karein.'})
         try:
             try:
-                text = _ocr_image(path)
+                text = _ocr_image198(path)
             except Exception:
                 text = None
         finally:
@@ -19145,25 +19698,31 @@ def api_ai_image_list192():
                 pass
         if text is None:
             return jsonify({'success': False, 'message': 'Pic parhne wala system (OCR) abhi server par available nahi hai.'})
-        _lines = _ocr_list_lines192(text)
+        # Update 198 (Item 5): QUALITY GATE pehle —
+        # jo line asal naam hi nahi (brand/bezel,
+        # symbol-tukre, 1 aam lafz) wo SEARCH tak
+        # jati hi nahi. Ek bhi asal naam na mile to
+        # search hue baghair saaf inkaar.
+        _lines = []
+        for _rl in _ocr_list_lines192(text):
+            _g = _ocr_line_gate198(_rl)
+            if _g and _g not in _lines:
+                _lines.append(_g)
         if not _lines:
-            return jsonify({'success': False, 'message': 'Pic se koi naam saaf nahi parha ja saka — list wali pic saaf ho to dobara try karein.'})
+            return jsonify({'success': False,
+                            'message': 'Photo se naam saaf nahi parha ja saka — poster/list ka qareebi aur saaf photo bhejein (poori TV screen ki bajaye sirf naam wale hisse ka).'})
         _cands = []
         _notfound = []
         _used = set()
-        for _ln in _lines:
-            # Update 197 (Item 3): pehla result andha
-            # match NAHI — top results mein se sab se
-            # behtareen ASAL match (score >= 0.5) hi
-            # list mein jata hai; warna naam saaf
-            # not_found mein. (Pehle garbled line par
-            # bhi koi na koi random video 'match' ban
-            # jati thi — John Lennox / Volkswagen wali
-            # jhooti list isiliye bani thi.)
+
+        def _find198(_q):
+            """Ek query ke results mein se ASAL match
+            (sakht usool _ai_match_ok198) — pehla/top
+            result andha qabool KABHI nahi."""
             _hit = None
-            _best197 = 0.0
+            _best = 0.0
             try:
-                _items = search_youtube_web(_ln, 5) or []
+                _items = search_youtube_web(_q, 5) or []
             except Exception:
                 _items = []
             for _it in _items:
@@ -19172,22 +19731,45 @@ def api_ai_image_list192():
                 if not _vid or _vid in _used:
                     continue
                 _sn = _it.get('snippet') or {}
-                _ttl197 = _sn.get('title') or _it.get('title') or ''
-                _sc197 = _ai_match_score197(_ln, _ttl197)
-                if _sc197 >= 0.5 and _sc197 > _best197:
-                    _best197 = _sc197
+                _ttl = _sn.get('title') or _it.get('title') or ''
+                if not _ai_match_ok198(_q, _ttl):
+                    continue
+                _sc = _ai_match_score197(_q, _ttl)
+                if _sc > _best:
+                    _best = _sc
                     _hit = {'video_id': _vid,
-                            'title': _ttl197 or _ln,
+                            'title': _ttl or _q,
                             'channel': _sn.get('channelTitle') or _it.get('channel') or '',
                             'duration': _it.get('duration') or '',
                             'view_count': _it.get('view_count') or '',
                             'age': _it.get('age_text') or _it.get('age') or '',
                             'timestamp': _it.get('age_ts') or 0}
+            return _hit
+
+        for _ln in _lines:
+            _hit = _find198(_ln)
             if _hit:
                 _used.add(_hit['video_id'])
                 _cands.append(_hit)
             else:
                 _notfound.append(_ln)
+        if not _cands:
+            # ENTITY rasta: poori title line match na
+            # hui to sab se mazboot parha hua naam
+            # (reciter / channel-label) alag se
+            # dhoondho — Urdu poster par aksar yahi
+            # parha jata hai (maslan 'Tahir Jhangvi').
+            # Usool wahi sakht: title mein entity ke
+            # asal alfaaz milein to hi match.
+            for _ent in _ocr_entities198(_lines):
+                _hit = _find198(_ent)
+                if _hit:
+                    _used.add(_hit['video_id'])
+                    _cands.append(_hit)
+                    if _ent in _notfound:
+                        _notfound.remove(_ent)
+                    if len(_cands) >= 3:
+                        break
         # Update 192 (Option 6 addendum): pehle se downloaded
         # items ko server 'have' nishan lagata hai — client
         # (v4LibPartition192) unhein fresh list se hata kar
