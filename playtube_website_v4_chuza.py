@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 106  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 107  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1771,11 +1771,18 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-chip v4-kchip" data-w="home" data-s="tomjerry" onclick="v4SetKidsSub(this)">🐱 Tom & Jerry</button>
       </div>
       <div class="v4-frow"><span class="v4-fact" id="v4-fact-home"></span><button class="v4-chip" style="margin-left:auto" onclick="v4OpenFilters('home')">⛃ Filters</button></div>
-      <div id="v4-cw189"></div>
+      <!-- Update 196 (Item 6a): 'Continue Watching' section
+           Home se HATA di — user ka hukum. Neeche wala
+           v4Cw* data/tracking waisa hi hai (history kahin
+           delete NAHI hua), sirf Home par section nahi
+           dikhta. -->
       <div class="v4-h" id="v4-home-heading">Trending Videos</div>
       <div id="v4-searchbar" style="display:none"></div>
       <div id="v4-spell189" style="display:none"></div>
       <div id="v4-libsearch192"></div>
+      <!-- Update 196 (Item 6b): Home ki apni Shorts line —
+           v4HomeShorts196 bharta hai (browse mode mein). -->
+      <div id="v4-home-shorts196"></div>
       <div id="v4-home-feed" class="v4-feedgrid"><p class="v4-muted">Load ho raha hai...</p></div>
     </section>
 
@@ -1869,7 +1876,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">106</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">107</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2063,6 +2070,8 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-row"><div class="grow">Speed limit</div><select id="v4-set-speed" class="v4-input" style="width:130px;margin:0" onchange="v4SaveSettings()"><option>Unlimited</option><option>1 MB/s</option><option>2 MB/s</option><option>5 MB/s</option></select></div>
       <div class="v4-row"><div class="grow">Sirf Wi-Fi par download</div><button class="v4-switch" id="v4-set-wifi" onclick="v4ToggleSetting('wifiOnly',this)"><i></i></button></div>
       <div class="v4-row"><div class="grow">Download in background<div class="v4-muted">Off ho to app peeche jane par nayi downloads start nahi hongi aur HD (merge) downloads ruk jayengi</div></div><button class="v4-switch" id="v4-set-bgdl" onclick="v4ToggleSetting('bgDl',this)"><i></i></button></div>
+      <div class="v4-row"><div class="grow">Background mein ON rakho<div class="v4-muted">ON ho to downloads aur Auto Mode background mein chalte rahenge — app band ho jaye tab bhi line mehfooz rahegi aur khud wapas chalegi</div></div><button class="v4-switch on" id="v4-set-bgkeep" onclick="v4ToggleBgKeep196(this)"><i></i></button></div>
+      <div class="v4-row"><div class="grow"><span class="v4-muted" id="v4-set-bgkeep-state">Halat check ho rahi hai...</span><div class="v4-muted">Phone ki battery pabandi app khud NAHI hata sakta — button se seedha wohi system page khulega jahan se Playza ko ijazat milti hai</div></div><button class="v4-btn2" onclick="v4OpenBgPage196()">📱 Phone ki setting kholein</button></div>
       <div class="v4-sect">APP</div>
       <div class="v4-row"><div class="grow">Language</div><span class="val" id="v4-set-lang">English</span><button class="v4-btn2" onclick="v4ToggleLang()">Badlein</button></div>
       <div class="v4-row"><div class="grow">Theme</div><span class="val" id="v4-set-theme">Dark</span><button class="v4-btn2" onclick="v4ToggleTheme()">Badlein</button></div>
@@ -2453,7 +2462,7 @@ function v4Show(view){
     if(v4FrameId && v4State.view === 'watch' && view !== 'ai' && v4State.settings.autoMini !== false) v4MiniOn();
     else { v4MiniOff(); v4FrameStop(); }
   } else v4MiniOff();
-  if(view === 'home' && v4State.view === 'home'){ v4FeedSession = Math.random().toString(36).slice(2, 10); const hh = v4$('v4-home-heading'); if(hh) hh.textContent = 'Trending Videos'; v4SearchState.q = ''; v4RenderSearchBar(); v4SetSearchBoxes(''); v4LoadFeed('v4-home-feed', 'trending'); }
+  if(view === 'home' && v4State.view === 'home'){ v4FeedSession = Math.random().toString(36).slice(2, 10); const hh = v4$('v4-home-heading'); if(hh) hh.textContent = 'Trending Videos'; v4SearchState.q = ''; v4RenderSearchBar(); v4SetSearchBoxes(''); v4LoadFeed('v4-home-feed', 'trending videos'); try{ v4HomeShorts196(); }catch(e){} }
   const rb = v4$('v4-refresh-btn'); if(rb) rb.style.display = (view === 'home' || view === 'youtube' || view === 'music') ? 'block' : 'none';
   document.querySelectorAll('.v4-view').forEach(function(s){ s.classList.remove('active'); });
   const el = v4$('v4-view-' + view); if(el) el.classList.add('active');
@@ -4952,6 +4961,31 @@ function v4DedupeFmts(arr){
   return out;
 }
 function v4FriendlyErr(e){ const s = String(e || ''); if(/sign in to confirm|not a bot|bot-check/i.test(s)) return 'YouTube ne server ko kuch der ke liye roka hai — ye rukawat khud khatam ho jati hai, 10-15 minute baad dobara try karein'; if(/timed out|timeout|network|failed to fetch/i.test(s)) return 'Network masla — net check karke dobara try karein'; return s; }
+/* Update 196 (Item 2): Fail page (aur AI folder) par
+   ASAL wajah, saaf alfaz mein — kham (raw) error
+   NAHI. Pehle Fail page par sirf 'Fail ho gaya'
+   likha ata tha aur asal wajah sirf AI panel mein
+   kham error ki shakal mein dikhti thi. Native se
+   jo bhi error aye, yahan se guzar kar dikhta hai;
+   pehchan na ho aur error saaf chhota ho to waisa
+   hi, warna aam paigham (Java class/stack wali
+   kham tafseel user ko NAHI dikhti). */
+function v4FriendlyDlErr196(e){
+  const s = String(e || '');
+  if(!s) return 'Download fail ho gaya — ↻ se dobara try karein';
+  if(/not available in client'?s country|available in your country|geo/i.test(s)) return 'Ye video is mulk mein available nahi hai — dobara try karein, page wale raste se koshish hogi';
+  if(/formats nahi mile/i.test(s)) return 'Video ke formats nahi mile — video unavailable ya private ho sakti hai, dobara try karein';
+  if(/sign in to confirm|not a bot|bot-check/i.test(s)) return 'YouTube ne phone ko kuch der ke liye roka hai — thodi der baad dobara try karein';
+  if(/HTTP 403/.test(s)) return 'YouTube ne download wala link band kar diya — dobara try karein, naya link banega';
+  if(/HTTP 404/.test(s)) return 'Video nahi mili — shayad delete ho gayi hai';
+  /* Jo paigham pehle hi saaf alfaz mein hai (native
+     ke apne dostana error) wo waisa hi dikhta hai. */
+  if(s.length <= 110 && /dobara try karein/i.test(s)) return s;
+  if(/timed out|timeout|network|unable to resolve|connect|ruk gaya/i.test(s)) return 'Network masla ya download ruk gaya — net check karke dobara try karein';
+  if(/convert/i.test(s)) return 'MP3 convert nahi ho saka — dobara try karein';
+  if(/Exception|java\.|org\.schabi|at\s+[\w.]+\(/.test(s)) return 'Download fail ho gaya — ↻ se dobara try karein';
+  return s.length > 110 ? s.slice(0, 110) + '…' : s;
+}
 function v4NativeMode(){ try{ return !!(window.PlayTubeApp && PlayTubeApp.nativeAvailable && PlayTubeApp.nativeAvailable()); }catch(e){ return false; } }
 let v4NativeFmtWait = null;
 function v4NativeFormatsResult(jsonStr, errStr){ window._v4NativeErr = errStr || ''; const w = v4NativeFmtWait; v4NativeFmtWait = null; if(!w) return; if(!jsonStr){ w(null); return; } try{ w(JSON.parse(jsonStr)); }catch(e){ w(null); } }
@@ -5582,7 +5616,7 @@ function v4AiQueueList(live){
 function v4QueueRowHtml(q){
   let t2 = '', btns = '';
   if(q.st === 'failed'){
-    t2 = '<span style="color:var(--v4danger)">Fail ho gaya — AI folder se dobara try karein</span>' + (q.err ? ' • ' + v4Esc(q.err) : '');
+    t2 = '<span style="color:var(--v4danger)">Fail ho gaya — AI folder se dobara try karein</span>' + (q.err ? ' • ' + v4Esc(v4FriendlyDlErr196(q.err)) : '');
   } else if(q.st === 'held'){
     t2 = '⏸ Ruki hui hai — AI wali download' + (q.quality ? ' • ' + v4Esc(q.quality) : '');
     btns = '<button class="v4-roundbtn teal" title="Chalayein" data-job="' + v4Esc(q.jobKey) + '" data-idx="' + q.idx + '" onclick="v4QueueToggle(this, false)">▶</button>';
@@ -5684,7 +5718,7 @@ function v4FailSelectAll187(){
 }
 function v4FailQueueRowHtml187(q){
   const fk = 'q:' + q.jobKey + ':' + q.idx;
-  const t2 = '<span style="color:var(--v4danger)">Fail ho gaya — AI wali download</span>' + (q.err ? ' • ' + v4Esc(q.err) : '');
+  const t2 = '<span style="color:var(--v4danger)">Fail ho gaya — AI wali download</span>' + (q.err ? ' • ' + v4Esc(v4FriendlyDlErr196(q.err)) : '');
   if(v4FailSel187.on){
     const isS = !!v4FailSel187.set[fk];
     return '<div class="v4-dlrow' + (isS ? ' sel' : '') + '" data-lp187="fail" data-fk="' + v4Esc(fk) + '" onclick="v4FailToggle187(this)" style="cursor:pointer"><span class="v4-check' + (isS ? ' on' : '') + '">✓</span><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
@@ -5837,7 +5871,11 @@ function v4PhoneRowHtml(p){
     t2 = '⏳ Waiting — bari aane par khud start hogi' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
     btns = '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'failed'){
-    t2 = '<span style="color:var(--v4danger)">Fail ho gaya — sheet se dobara try karein</span>';
+    /* Update 196 (Item 2): Fail page par asal wajah
+       saaf alfaz mein (pehle yahan sirf 'Fail ho
+       gaya' ki mustaqil line thi, wajah kahin nahi
+       dikhti thi). */
+    t2 = '<span style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(v4FriendlyDlErr196(p.error)) + '</span>';
     btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
   } else {
     t2 = 'Band kar diya';
@@ -6329,7 +6367,10 @@ function v4PhoneDlRender(){
   /* Update 146 (user ka hukum badla): Downloads tab
      par SAB — AI wali bhi, Home/YouTube wali bhi, aur
      AI ki waiting queue bhi; dono jagah same list. */
-  const active = live.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; });
+  /* Update 196 (Item 3): active list pehle tartib
+     se — Downloading upar, Waiting beech mein,
+     Paused aakhir mein; group ke andar FIFO. */
+  const active = v4DlSortActive196(live.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; }));
   const bad = live.filter(function(p){ return p.status === 'failed' || p.status === 'stopped'; });
   const queue = v4AiQueueList(live);
   window._v4LastLive = live;
@@ -6537,6 +6578,30 @@ function v4FailSectSync(){
    Level 2 (Downloading page): saari active rows — phone,
    AI queue, server — Sab Pause/Continue + select-delete.
    AI chat wala folder is se bilkul alag hai, waisa ka waisa. */
+/* Update 196 (Item 3 — user ki asal tartib, 2026-12-03):
+   (1) SAB SE UPAR: jo download ho raha hai (Starting
+   bhi ISI group mein), (2) UN KE NEECHE: Waiting,
+   (3) SAB SE AAKHIR: ruke hue (Paused/Stopped).
+   Har group ke andar SAKHT FIFO — 'jis hisab sy
+   download kru ga usi hisab sy line sy download
+   ho gi': jo pehle add hua, us ki pehle bari.
+   Phone list (PDL) nayi-pehle ati hai, is liye
+   FIFO ke liye bari array-index pehle-add wali
+   hai. Pehle list PDL ki kham tartib mein banti
+   thi — chalti hui download nayi Waiting ke neeche
+   dab jati thi (user ki screenshot). */
+function v4DlRank196(st, phase){
+  if(st === 'running' || st === 'starting') return 0;
+  if(st === 'waiting') return 1;
+  return 2;
+}
+function v4DlSortActive196(list){
+  return (list || []).map(function(p, i){ return {p: p, i: i}; }).sort(function(a, b){
+    const ra = v4DlRank196(a.p.status, a.p.phase), rb = v4DlRank196(b.p.status, b.p.phase);
+    if(ra !== rb) return ra - rb;
+    return b.i - a.i;
+  }).map(function(x){ return x.p; });
+}
 function v4DlSummary(liveActive, queue, srvActives){
   const act = [];
   (liveActive || []).forEach(function(p){ act.push({kind: 'phone', it: p}); });
@@ -6589,7 +6654,12 @@ function v4SrvActRowHtml(a){
 function v4DlingRender(){
   const box = v4$('v4-dling-list'); if(!box) return;
   const live = window._v4LastLive || [];
-  const active = live.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; });
+  /* Update 196 (Item 3): Downloading page ki tartib —
+     upar Downloading (+Starting, live speed + % ke
+     sath jo rows pehle se dikhati hain), beech mein
+     Waiting, aakhir mein Paused — har group mein
+     FIFO. */
+  const active = v4DlSortActive196(live.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; }));
   const queue = window._v4LastQueue || [];
   const srv = window._v4SrvActives || [];
   /* Update 191 (Part 2): GHOST/OVERLAP ka asal mechanism —
@@ -6626,10 +6696,21 @@ function v4DlingRender(){
     });
   } else {
     window._v4DlingSig = sig191;
-    let h = '';
-    active.forEach(function(p){ h += v4PhoneRowHtml(p); });
-    queue.forEach(function(q){ h += v4QueueRowHtml(q); });
-    srv.forEach(function(a){ h += v4SrvActRowHtml(a); });
+    /* Update 196 (Item 3): teeno sources (phone / AI
+       queue / server) EK hi tartib mein — upar
+       Downloading (+Starting), beech mein Waiting
+       (AI queue ki waiting bhi yahin), aakhir mein
+       Paused/Stopped (queue ki 'held' bhi yahin).
+       Sort stable hai: group ke andar maujooda
+       tartib — phone FIFO (v4DlSortActive196 se
+       ayi hui), queue apni add-tartib — barkarar
+       rehti hai. */
+    const _rows196 = [];
+    active.forEach(function(p){ _rows196.push({r: v4DlRank196(p.status, p.phase), h: v4PhoneRowHtml(p)}); });
+    queue.forEach(function(q){ _rows196.push({r: q.st === 'held' ? 2 : 1, h: v4QueueRowHtml(q)}); });
+    srv.forEach(function(a){ _rows196.push({r: (a.s && a.s.status === 'paused') ? 2 : 0, h: v4SrvActRowHtml(a)}); });
+    _rows196.sort(function(a, b){ return a.r - b.r; });
+    let h = _rows196.map(function(x){ return x.h; }).join('');
     if(!h) h = '<div class="v4-empty"><div class="v4-empty-ic">⬇</div><div class="v4-empty-t">Koi download nahi chal raha</div><p class="v4-muted">Jab koi download chalegi to yahan dikhe gi.</p></div>';
     const sy = window.scrollY || 0;
     box.innerHTML = h;
@@ -7593,6 +7674,38 @@ function v4CandGo(el){
     row.appendChild(ob);
   });
   b.appendChild(row);
+  /* Update 196 (Item 4): EK item ki selection par
+     quality buttons par ASAL size — usi phone wale
+     probe (NativeDl formats) se jo download sheet
+     dikhati hai: asal size_mb seedha, andaza ho to
+     '≈' ke sath. Zyada items wali list par har item
+     ka alag probe line ko slow kar dega — wahan
+     button par pehle wala KUL size '~' andaza hi
+     rehta hai (saaf '~' ke sath; nakli exact number
+     kabhi nahi — user ka purana usool). Home/Search
+     ki sheet pehle hi har format par asal size
+     dikhati hai (asal na mile to ≈ andaza). */
+  if(items.length === 1 && items[0].video_id && v4NativeMode()){
+    const _vid196 = items[0].video_id;
+    v4NativeFormats(_vid196, 20000).then(function(fd){
+      if(!fd || !document.body.contains(b)) return;
+      const all = (fd.video || []).concat(fd.music || []);
+      row.querySelectorAll('button').forEach(function(ob){
+        const q = ob.getAttribute('data-q') || '', f = ob.getAttribute('data-f') || '', br = ob.getAttribute('data-br') || '';
+        let hit = null;
+        all.forEach(function(x){
+          if(hit || x.size_mb == null) return;
+          if(f === 'mp3'){ if(x.format === 'mp3' && (!br || String(x.quality) === br || (x.label || '').indexOf(br) >= 0)) hit = x; }
+          else if((x.quality || '') === q) hit = x;
+        });
+        if(hit){
+          const sp = document.createElement('span'); sp.className = 'v4-qsz189';
+          sp.textContent = ' — ' + (hit.size_est ? '≈ ' : '') + hit.size_mb + ' MB';
+          ob.appendChild(sp);
+        }
+      });
+    }).catch(function(){});
+  }
 }
 async function v4CandStart(quality, format){
   const ctx = window._v4CandCtx || {};
@@ -8169,15 +8282,38 @@ function v4PhoneItemPoll(job, it){
   if(it._entId){
     ent = live.filter(function(x){ return x.id === it._entId; })[0] || null;
     if(!ent){
-      /* Bandhi hui entry list se gayab (app restart / remove) —
-         stopped NAHI, fail + wajah + retry. */
+      /* Update 196 (Item 1b): bandhi hui entry list se
+         gayab — asal wajah process ki maut hai (XOS ne
+         app ko mara; native mehfooz line restore ho
+         rahi hoti hai). FAIL NAHI: item wapas LINE
+         mein jata hai — scheduler use dobara start
+         karega; native restore wali entry poll khud
+         apna bana lega, warna naya phoneDlStart usi
+         temp naam par .seg bytes se resume karega.
+         User ka delete is raste se nahi ata (item
+         pehle hi 'deleted' hota hai, poll ruk jata
+         hai) — ye rasta sirf process-death ke liye
+         hai. Pehle yahin 5 polls par 'failed' banta
+         tha — wahi user ki Fail Hui wali shikayat
+         thi. */
       it._gone = (it._gone || 0) + 1;
-      if(it._gone >= 5) v4PhoneItemFinish(job, it, 'failed', 'Download list se gayab ho gaya — ↻ se dobara try karein');
+      if(it._gone >= 5){
+        if(it._timer){ clearInterval(it._timer); it._timer = null; }
+        it._entId = null; it._gone = 0; it._st = undefined;
+        v4PhoneJobRender(job);
+        try{ v4FolderSched(); }catch(e){}
+      }
       return;
     }
   } else {
     const claims = (window._v4EntClaim = window._v4EntClaim || {});
-    const cand = live.filter(function(x){ return x.videoId === it.video_id && !(it._preIds && it._preIds[x.id]) && (!claims[x.id] || claims[x.id] === job.key); });
+    /* Update 196: _preIds wali entry bhi apna sakti
+       hai agar wo 'ai' source ki hai — process-death
+       ke baad native restore usi purani entry ko
+       wapas le ata hai (wo start se pehle snapshot
+       mein thi, is liye _preIds mein hai). Sheet
+       ('web') wali entry kabhi adopt NAHI hoti. */
+    const cand = live.filter(function(x){ return x.videoId === it.video_id && (!(it._preIds && it._preIds[x.id]) || x.src === 'ai') && (!claims[x.id] || claims[x.id] === job.key); });
     /* List nayi-pehle tartib mein hai; hamari entry is start ki SAB
        SE PURANI unclaimed hai (FIFO) — dusre job ki nayi entry
        galti se nahi bandhti. */
@@ -9607,7 +9743,7 @@ function v4AiFolderRowHtml(F, r){
     else if(st === 'stopped') left = '<span class="v4-ai-stop" style="background:rgba(20,184,166,.13);border-color:rgba(20,184,166,.55);color:#5eead4" data-job="' + r.jobId + '" data-idx="' + r.idx + '" onclick="event.stopPropagation();v4SrvItemToggle(this)" title="Sirf ye chalain">▶</span>';
     else if(st === 'pending' || st === 'queued') left = '<span class="v4-ai-stop" data-job="' + r.jobId + '" data-idx="' + r.idx + '" onclick="event.stopPropagation();v4SrvItemToggle(this)" title="Line mein rokein">⏸</span>';
   }
-  return '<div class="v4-ai-row' + (st === 'downloading' ? ' act' : '') + '"><div class="v4-ai-r1">' + left + icon + '<span class="v4-ai-t">' + v4Esc(r.title || '') + '</span>' + right + '</div>' + (r.err && st === 'failed' ? '<div style="font-size:11px;color:#f87171;margin-top:2px">' + v4Esc(r.err) + '</div>' : '') + bar + '</div>';
+  return '<div class="v4-ai-row' + (st === 'downloading' ? ' act' : '') + '"><div class="v4-ai-r1">' + left + icon + '<span class="v4-ai-t">' + v4Esc(r.title || '') + '</span>' + right + '</div>' + (r.err && st === 'failed' ? '<div style="font-size:11px;color:#f87171;margin-top:2px">' + v4Esc(v4FriendlyDlErr196(r.err)) + '</div>' : '') + bar + '</div>';
 }
 function v4AiFolderRender(key){
   const F = (window._v4Folders || {})[key]; if(!F || !F.el) return;
@@ -10127,6 +10263,9 @@ function v4RunSearch(q){
   window._v4SpellQ189 = q; v4SpellHide189();
   v4RecentAdd(q);
   v4CloseSearch();
+  /* Update 196: Home ki Shorts line sirf browse mode
+     ki hai — search results par gayab. */
+  const _hs196 = v4$('v4-home-shorts196'); if(_hs196){ _hs196.innerHTML = ''; _hs196.style.display = 'none'; }
   v4Show('home');
   v4SearchState = {q:q, filter:'all', platform:'all'};
   v4RenderSearchBar();
@@ -10136,6 +10275,34 @@ function v4RunSearch(q){
   v4LoadFeed('v4-home-feed', q, 'all');
   try{ v4LibSearchRender192(q); }catch(e){}
 }
+/* Update 196 (Item 6b): Home ki Shorts line — server
+   ke shorts pool se (session shuffle + seen discipline
+   + blocklist, wohi purani rawish jo strips ki hai).
+   Sirf browse mode mein dikhti hai; search results
+   par khali. Kam az kam 3 shorts hon tab hi line
+   banti hai. Tap par wohi Shorts player khulta hai
+   jo har jagah hai (strip ke apne handler se). */
+let _v4HomeShortsBusy196 = false;
+async function v4HomeShorts196(){
+  const box = v4$('v4-home-shorts196'); if(!box) return;
+  if(v4SearchState && v4SearchState.q){ box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = '';
+  if(_v4HomeShortsBusy196) return;
+  _v4HomeShortsBusy196 = true;
+  try{
+    const r = await v4Fetch('/api/feed?q=trending&type=shorts&page=0&r=' + v4FeedSession + '&seen=' + encodeURIComponent(v4ShortsSeenParam()));
+    if(v4SearchState && v4SearchState.q){ box.innerHTML = ''; box.style.display = 'none'; return; }
+    if(r.ok && r.data && r.data.items){
+      const items = r.data.items.filter(function(it){ return it && it.id && it.id.videoId && !v4IsBlocked(it); }).slice(0, 10);
+      if(items.length >= 3){
+        box.innerHTML = v4ShortStripHTML(items);
+        const ids = items.map(function(x){ return x.id.videoId; });
+        v4SeenAdd(ids); v4ShortsSeenAdd(ids);
+      } else box.innerHTML = '';
+    }
+  }catch(e){}
+  _v4HomeShortsBusy196 = false;
+}
 function v4RenderSearchBar(){
   const bar = v4$('v4-searchbar'); if(!bar) return;
   if(!v4SearchState.q){ bar.style.display = 'none'; bar.innerHTML = ''; const _lb192 = v4$('v4-libsearch192'); if(_lb192) _lb192.innerHTML = ''; return; }
@@ -10143,7 +10310,13 @@ function v4RenderSearchBar(){
   const pf = v4SearchState.platform, f = v4SearchState.filter;
   const pb = function(id, label){ return '<button data-pf="' + id + '" class="' + (pf === id ? 'active' : '') + '" onclick="v4SearchPlatform(this)">' + label + '</button>'; };
   const fb = function(id, label){ return '<button data-f="' + id + '" class="' + (f === id ? 'active' : '') + '" onclick="v4SearchFilter(this)">' + label + '</button>'; };
-  bar.innerHTML = '<div class="v4-sbar">' + pb('all', 'All') + pb('youtube', 'YouTube') + pb('movies', '🎬 Movies') + pb('songs', '🎵 Songs') + '</div>' +
+  /* Update 196 (Item 5): SEARCH RESULTS wali filter
+     line mein '🎬 Movies' ki jagah '📋 Playlists' —
+     search kiye hue naam/type ki saari playlists
+     ati hain. Upar wali browse category line (Home/
+     YouTube/Music tabs ki chips) bilkul waisi hi hai,
+     use hath NAHI lagaya. */
+  bar.innerHTML = '<div class="v4-sbar">' + pb('all', 'All') + pb('youtube', 'YouTube') + pb('playlists', '📋 Playlists') + pb('songs', '🎵 Songs') + '</div>' +
     '<div class="v4-sbar">' + fb('all', 'Sab') + fb('date', '🆕 Nayi') + fb('long', '⏱ Lambi') + fb('shorts', '⚡ Shorts') + '</div>';
   /* Update 191 (Part 7a): results page par teeno search
      boxes mein query barkarar — koi aur render use
@@ -10159,13 +10332,13 @@ function v4SearchPlatform(el){
      ye asal chalte hain, search usi type mein hoti
      hai. IG/FB download sirf Social tab (link paste)
      se hota hai — wahi unka asal kaam hai. */
-  if(pf === 'movies'){ v4LoadFeed('v4-home-feed', v4SearchState.q, 'movies'); return; }
+  if(pf === 'playlists'){ v4LoadFeed('v4-home-feed', v4SearchState.q, 'playlists'); return; }
   if(pf === 'songs'){ v4LoadFeed('v4-home-feed', v4SearchState.q, 'mp3'); return; }
   v4LoadFeed('v4-home-feed', v4SearchState.q, 'all');
 }
 function v4SearchTypeForPlatform(){
   const pf = v4SearchState.platform;
-  if(pf === 'movies') return 'movies';
+  if(pf === 'playlists') return 'playlists';
   if(pf === 'songs') return 'mp3';
   return 'all';
 }
@@ -10456,8 +10629,50 @@ function v4FillSettings(){
   }
   v4$('v4-set-lang').textContent = (localStorage.getItem('pt_lang') === 'ur') ? 'اردو' : 'English';
   v4$('v4-set-theme').textContent = (document.documentElement.getAttribute('data-theme') === 'light') ? 'Light' : 'Dark';
+  /* Update 196 (Item 8): Background toggle ki asal
+     halat bhi har Settings khulne par taza. */
+  try{ v4BgKeepRender196(); }catch(e){}
 }
 function v4ToggleSetting(key, el){ v4State.settings[key] = !v4State.settings[key]; el.classList.toggle('on', v4State.settings[key]); v4SaveSettings(true); if(key === 'bgDl') v4PhoneSyncBg(); }
+/* Update 196 (Item 8): 'Background mein ON rakho' —
+   app ki apni background hifazatein (download
+   service keep-alive + watchdog + Auto Mode ki
+   background check) EK toggle se, default ON.
+   Halat hamesha asal sachai se (native bridge se:
+   toggle ki halat + phone ki battery pabandi uthi
+   hai ya nahi). Phone ki pabandi app NAHI hata
+   sakta — us ke liye button seedha system page
+   kholta hai. */
+function v4BgKeepState196(){
+  try{
+    if(window.PlayTubeApp && PlayTubeApp.phoneBgKeepState){
+      const s = JSON.parse(PlayTubeApp.phoneBgKeepState() || '{}');
+      return {on: s.on !== false, exempt: !!s.exempt, native: true};
+    }
+  }catch(e){}
+  let on = true;
+  try{ on = localStorage.getItem('pt_bg_keep196') !== '0'; }catch(e){}
+  return {on: on, exempt: false, native: false};
+}
+function v4BgKeepRender196(){
+  const st = v4BgKeepState196();
+  v4SwitchUI('v4-set-bgkeep', st.on);
+  const el = v4$('v4-set-bgkeep-state'); if(!el) return;
+  if(!st.native){ el.textContent = st.on ? 'ON hai (asal hifazat sirf APK app mein milti hai)' : 'OFF hai'; return; }
+  el.textContent = (st.on ? '✔ Hifazat ON hai' : '✖ Hifazat OFF hai') + (st.exempt ? ' • Phone ki battery pabandi bhi uthi hui hai' : ' • Phone ki battery pabandi abhi lagi hai — button se uthayein');
+}
+function v4ToggleBgKeep196(el){
+  const on = !v4BgKeepState196().on;
+  try{ localStorage.setItem('pt_bg_keep196', on ? '1' : '0'); }catch(e){}
+  try{ if(window.PlayTubeApp && PlayTubeApp.phoneSetBgKeep) PlayTubeApp.phoneSetBgKeep(on); }catch(e){}
+  v4BgKeepRender196();
+  v4Toast(on ? 'Background hifazat ON — downloads ki line mehfooz rahegi' : 'Background hifazat OFF kar di');
+}
+function v4OpenBgPage196(){
+  try{ if(window.PlayTubeApp && PlayTubeApp.phoneOpenBgPage){ PlayTubeApp.phoneOpenBgPage(); setTimeout(v4BgKeepRender196, 1500); return; } }catch(e){}
+  try{ if(window.PlayTubeApp && PlayTubeApp.requestBatteryExemption){ PlayTubeApp.requestBatteryExemption(); return; } }catch(e){}
+  v4Toast('Ye setting sirf APK app mein khulti hai');
+}
 function v4PhoneSyncBg(){ try{ if(window.PlayTubeApp && PlayTubeApp.phoneSetBgDl) PlayTubeApp.phoneSetBgDl(v4State.settings.bgDl !== false); }catch(e){} }
 function v4SaveSettings(silent){
   const s = v4State.settings;
@@ -11601,7 +11816,14 @@ async function v4FullBackupRestore192(){
   const _dpr = v4$('v4-set-dlpath-row'); if(_dpr && window.PlayTubeApp && window.PlayTubeApp.pickFolder){ _dpr.style.display = ''; v4DlPathLabel(); }
   v4LoadConfig();
   v4Fetch('/api/user-info').then(function(r){ v4State.user = (r.ok && r.data) ? r.data.user : null; });
-  v4LoadFeed('v4-home-feed', 'trending');
+  /* Update 196 (Item 6c): Home ka aaghaz bilkul
+     YouTube tab jaisa — wohi 'trending videos'
+     recommended feed (recommendations + NEW wali
+     rawish, feed ke purane usool: fresh mix, topic
+     spread, NEW sirf asal ≤7 din ki date par,
+     blocklist laagu). Sath Home ki Shorts line. */
+  v4LoadFeed('v4-home-feed', 'trending videos');
+  try{ v4HomeShorts196(); }catch(e){}
   const rb0 = v4$('v4-refresh-btn'); if(rb0) rb0.style.display = 'block';
   v4SyncThemeBtn();
   try{ const sr = parseInt(localStorage.getItem('pt_rating') || '0'); if(sr > 0) v4RateShow(sr); }catch(e){}
