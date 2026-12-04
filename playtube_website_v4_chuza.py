@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 114  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 115  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">114</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">115</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2924,7 +2924,16 @@ function v4EmpPollTick199(){
     } else if(p.status === 'failed'){
       if(bar) bar.style.display = 'none';
       act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpRetry199(' + n + ')">Dobara try</button>';
-      v4EmpRowMsg199(n, p.error || 'Download fail ho gaya');
+      /* Update 204: fail ki asal wajah (rdiag) error
+         ke neeche chhoti GREY line mein — user ke
+         screenshot se asal sabab samajh aye ga. */
+      const _em204 = p.error || 'Download fail ho gaya';
+      const _mm204 = v4$('v4-emp-msg' + n);
+      if(_mm204 && p.emp && p.rdiag){
+        _mm204.innerHTML = v4Esc(_em204) + '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(p.rdiag) + '</div>';
+      } else {
+        v4EmpRowMsg199(n, _em204);
+      }
     } else if(p.status === 'paused'){
       v4EmpRowMsg199(n, 'Ruka hua hai — Downloads se Continue karein');
     } else {
@@ -6728,6 +6737,10 @@ function v4PhoneRowHtml(p){
        gaya' ki mustaqil line thi, wajah kahin nahi
        dikhti thi). */
     t2 = '<span style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(v4FriendlyDlErr196(p.error)) + '</span>';
+    /* Update 204: Empire fail par asal wajah (rdiag)
+       error ke neeche chhoti GREY line mein — 202 ki
+       cdiag line wali hi style. */
+    if(p.emp && p.rdiag) t2 += '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(p.rdiag) + '</div>';
     btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
   } else {
     t2 = 'Band kar diya';
