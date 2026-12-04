@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 120  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 121  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">120</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">121</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -6944,7 +6944,13 @@ function v4PhoneRowHtml(p){
        aam 'bari ayegi' wali line sirf tab jab koi
        rukawat hi na ho. */
     t2 = (p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par khud start hogi') + (p.quality ? ' • ' + v4Esc(p.quality) : '');
-    btns = '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
+    /* Update 210: waiting row par Pause bhi —
+       item abhi line mein hai; Pause use
+       promotion se bahar rakh deta hai (native
+       phoneDlPause 'waiting' par bhi chalta
+       hai), Continue use wapas line mein dalta
+       hai. ✕ intezar khatam kar deta hai. */
+    btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'failed'){
     /* Update 196 (Item 2): Fail page par asal wajah
        saaf alfaz mein (pehle yahan sirf 'Fail ho
