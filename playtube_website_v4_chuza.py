@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 122  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 123  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">122</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">123</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -3067,11 +3067,20 @@ function v4EmpPollTick199(){
       act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpRetry199(' + n + ')">Dobara try</button>';
       /* Update 204: fail ki asal wajah (rdiag) error
          ke neeche chhoti GREY line mein — user ke
-         screenshot se asal sabab samajh aye ga. */
+         screenshot se asal sabab samajh aye ga.
+         Update 212: wajah EK hi dafa — 205 se
+         diag error ke ANDAR bhi jama hoti hai
+         ("... | diag"), to rdiag ka alag append
+         use DOHRA kar deta tha (device saboot:
+         gate-failed wali line do dafa chipki
+         hui ayi). v4DiagOnce212 wahi hissa
+         wapas karta hai jo pehle se dikh rahe
+         text mein NA ho. */
       const _em204 = p.error || 'Download fail ho gaya';
       const _mm204 = v4$('v4-emp-msg' + n);
-      if(_mm204 && p.emp && p.rdiag){
-        _mm204.innerHTML = v4Esc(_em204) + '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(p.rdiag) + '</div>';
+      const _dg204 = (p.emp && p.rdiag) ? v4DiagOnce212(_em204, p.rdiag) : '';
+      if(_mm204){
+        _mm204.innerHTML = v4Esc(_em204) + (_dg204 ? '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(_dg204) + '</div>' : '');
       } else {
         v4EmpRowMsg199(n, _em204);
       }
@@ -3084,7 +3093,7 @@ function v4EmpPollTick199(){
         /* Update 207: net-wait wali item par wajah
            wali note bhi row par — error ka saaf
            hissa (asal diag ' | ' ke baad hai). */
-        if(p.empWait) _mm207.innerHTML = v4Esc(_pm207) + '<div style="margin-top:1px">' + v4Esc(String(p.error || '').split(' | ')[0]) + '</div>';
+        if(p.empWait) _mm207.innerHTML = v4Esc(_pm207) + '<div style="margin-top:1px">' + v4Esc(String(p.error || '').split(' | ')[0]) + v4StuckSpan212(p) + '</div>';
         /* Update 208: intezar ki jo bhi wajah
            record par hai (waitNote) wo bhi row par. */
         else if(p.waitNote) _mm207.innerHTML = v4Esc(_pm207) + '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
@@ -3110,11 +3119,19 @@ function v4EmpPollTick199(){
       if(p.phase === 'resolve'){
         if(bar) bar.style.display = 'none';
         v4EmpRowMsg199(n, p.rstage || 'Link tayyar ho raha hai…');
+        /* Update 212 (D): check/resolve jitni
+           der le — LIVE seconds usi text ke sath. */
+        const _sp212a = v4StuckSpan212(p);
+        if(_sp212a){ const _mm212a = v4$('v4-emp-msg' + n); if(_mm212a) _mm212a.innerHTML += _sp212a; }
       } else if(p.status === 'waiting' || p.status === 'starting'){
         if(bar) bar.style.display = 'none';
         /* Update 208: line mein hone ki WAJAH bhi —
            Wi-Fi gate / net-wait ki note record se. */
         v4EmpRowMsg199(n, p.waitNote || 'Line mein hai…');
+        /* Update 212 (D): line ke intezar ki
+           LIVE seconds bhi. */
+        const _sp212b = v4StuckSpan212(p);
+        if(_sp212b){ const _mm212b = v4$('v4-emp-msg' + n); if(_mm212b) _mm212b.innerHTML += _sp212b; }
       } else {
         if(bar) bar.style.display = '';
         const pct = p.percent || 0;
@@ -3124,10 +3141,12 @@ function v4EmpPollTick199(){
         v4EmpRowMsg199(n, p.totalMB ? ('Downloading ' + (p.doneMB || '0') + ' / ' + p.totalMB + ' MB • ' + pct + '%') : ('Downloading ' + (p.doneMB || '0') + ' MB'));
         /* Update 208: DM line mein / net ke intezar
            mein atki item ki wajah bhi yahin — 0%
-           kabhi baghair wajah ke nahi dikhta. */
+           kabhi baghair wajah ke nahi dikhta.
+           Update 212 (D): usi note ke andar LIVE
+           seconds bhi (DM intezar ki ghari). */
         if(p.waitNote){
           const _mm208 = v4$('v4-emp-msg' + n);
-          if(_mm208) _mm208.innerHTML += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
+          if(_mm208) _mm208.innerHTML += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>';
         }
       }
     }
@@ -6016,6 +6035,64 @@ function v4FriendlyErr(e){ const s = String(e || ''); if(/sign in to confirm|not
    pehchan na ho aur error saaf chhota ho to waisa
    hi, warna aam paigham (Java class/stack wali
    kham tafseel user ko NAHI dikhti). */
+/* Update 212: fail ki wajah (rdiag) EK hi dafa
+   dikhao — 205 se asal diag pd.error ke andar
+   bhi jama hoti hai ("saaf jumla | diag"), aur
+   renderer use alag grey line mein bhi jodta
+   tha: natija wajah DOHRI chipki hui ati thi
+   (device saboot 2026-12-04: gate-failed wali
+   line do dafa). Ye helper wahi diag wapas
+   karta hai jo dikh rahe text mein pehle se
+   NA ho; ho to khali (alag line ki zaroorat
+   hi nahi — wajah error ke andar mojood hai). */
+function v4DiagOnce212(err, rdiag){
+  const d = String(rdiag || '');
+  if(!d) return '';
+  const e = String(err || '');
+  if(e.indexOf(d) >= 0) return '';
+  return d;
+}
+/* Update 212 (Requirement D): atki hui Empire
+   item ki LIVE seconds — SIRF usi item ki apni
+   rows par (drama row + usi record ki Downloads
+   row/mini row; koi global timer NAHI, kisi aur
+   item par NAHI). Native record par halat ka
+   aaghaaz (empStuck, ms) mehfooz hota hai; dono
+   views USI aaghaaz se ginati hain is liye
+   hamesha sync rehte hain. Format: 60s se kam
+   par 'Ns', zyada par 'M:SS'. Ye ELAPSED hai —
+   asal intezar ginata hai, countdown NAHI
+   (kul waqt source par hai, invent nahi hota).
+   Progress shuru hote hi native empStuck saaf
+   kar deta hai — span agli paint par gayab. */
+function v4StuckFmt212(ms){
+  if(!(ms > 0)) return '0s';
+  const s = Math.floor(ms / 1000);
+  if(s < 60) return s + 's';
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+function v4StuckSpan212(p){
+  if(!p || !p.emp || !p.empStuck) return '';
+  v4StuckArm212();
+  return ' • <span data-stuck212="' + p.empStuck + '">'
+    + v4StuckFmt212(Date.now() - p.empStuck) + '</span>';
+}
+let _v4StuckTick212 = null;
+function v4StuckArm212(){
+  if(_v4StuckTick212) return;
+  _v4StuckTick212 = setInterval(v4StuckTick212, 1000);
+}
+function v4StuckTick212(){
+  /* Har second SIRF counter spans ka text —
+     koi bridge call NAHI, koi repaint NAHI,
+     koi WebView load NAHI (halka kaam). */
+  const spans = document.querySelectorAll('[data-stuck212]');
+  for(let i = 0; i < spans.length; i++){
+    const sn = parseInt(spans[i].getAttribute('data-stuck212'), 10);
+    if(sn > 0) spans[i].textContent = v4StuckFmt212(Date.now() - sn);
+  }
+}
 function v4FriendlyDlErr196(e){
   const s = String(e || '');
   if(!s) return 'Download fail ho gaya — ↻ se dobara try karein';
@@ -6918,32 +6995,33 @@ function v4PhoneRowHtml(p){
          Downloads row par bhi asal resolver stage
          hi dikhe (drama row pehle se yahi karti
          hai). */
-      t2 = v4Esc(p.rstage || 'Link tayyar ho raha hai…') + (p.quality ? ' • ' + v4Esc(p.quality) : '');
+      t2 = v4Esc(p.rstage || 'Link tayyar ho raha hai…') + (p.quality ? ' • ' + v4Esc(p.quality) : '') + v4StuckSpan212(p);
     } else {
       t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + (p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '');
     }
     /* Update 208: DM line mein / net ke intezar
        mein atki item ki wajah (waitNote) bhi yahin —
-       0% kabhi baghair wajah ke nahi dikhta. */
-    if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
+       0% kabhi baghair wajah ke nahi dikhta.
+       Update 212 (D): note ke andar LIVE seconds. */
+    if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>';
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'paused'){
     t2 = '⏸ Pause hai — ' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
     /* Update 208: ruki hui item ki wajah bhi —
        net-wait (207 wali note, error ka saaf hissa)
        ya waitNote (Wi-Fi/DM wajah). */
-    if(p.empWait && p.error) t2 += '<div style="margin-top:1px">' + v4Esc(String(p.error).split(' | ')[0]) + '</div>';
+    if(p.empWait && p.error) t2 += '<div style="margin-top:1px">' + v4Esc(String(p.error).split(' | ')[0]) + v4StuckSpan212(p) + '</div>';
     else if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
     btns = '<button class="v4-roundbtn teal" title="Dobara chalayein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="resume">▶</button>';
   } else if(p.status === 'starting'){
-    t2 = 'Shuru ho raha hai...' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
+    t2 = 'Shuru ho raha hai...' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + v4StuckSpan212(p);
     btns = '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'waiting'){
     /* Update 208: waiting ki wajah record par ho
        (Wi-Fi gate / net-wait) to wahi dikhe —
        aam 'bari ayegi' wali line sirf tab jab koi
        rukawat hi na ho. */
-    t2 = (p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par khud start hogi') + (p.quality ? ' • ' + v4Esc(p.quality) : '');
+    t2 = (p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par khud start hogi') + (p.quality ? ' • ' + v4Esc(p.quality) : '') + v4StuckSpan212(p);
     /* Update 210: waiting row par Pause bhi —
        item abhi line mein hai; Pause use
        promotion se bahar rakh deta hai (native
@@ -6956,15 +7034,20 @@ function v4PhoneRowHtml(p){
        saaf alfaz mein (pehle yahan sirf 'Fail ho
        gaya' ki mustaqil line thi, wajah kahin nahi
        dikhti thi). */
-    t2 = '<span style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(v4FriendlyDlErr196(p.error)) + '</span>';
+    const _fe212 = v4FriendlyDlErr196(p.error);
+    t2 = '<span style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(_fe212) + '</span>';
     /* Update 204: Empire fail par asal wajah (rdiag)
        error ke neeche chhoti GREY line mein — 202 ki
        cdiag line wali hi style.
        Update 208 (Item D-iii): ye grey line AB HAR
        fail item ki hai, sirf Empire ki nahi — aam
        download ki asal wajah (engine ne rdiag mein
-       likhi hoti hai) bhi yahin dikhti hai. */
-    if(p.rdiag) t2 += '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(p.rdiag) + '</div>';
+       likhi hoti hai) bhi yahin dikhti hai.
+       Update 212: wajah EK hi dafa — diag pehle
+       se dikh rahe (friendly) text ke andar ho
+       to alag line NAHI (v4DiagOnce212). */
+    const _dg212 = v4DiagOnce212(_fe212, p.rdiag);
+    if(_dg212) t2 += '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(_dg212) + '</div>';
     btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
   } else {
     t2 = 'Band kar diya';
@@ -7859,9 +7942,9 @@ function v4DlMiniRow(a){
   if(a.kind === 'phone'){
     const p = a.it, pct = p.percent || 0;
     let meta;
-    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : (p.emp && p.phase === 'resolve' ? v4Esc(p.rstage || 'Link tayyar ho raha hai…') : '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : ''));
-    else if(p.status === 'paused') meta = '⏸ Paused — ' + pct + '%' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : '');
-    else meta = p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par start hogi';
+    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : (p.emp && p.phase === 'resolve' ? v4Esc(p.rstage || 'Link tayyar ho raha hai…') + v4StuckSpan212(p) : '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>' : ''));
+    else if(p.status === 'paused') meta = '⏸ Paused — ' + pct + '%' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : '') + (p.empWait ? v4StuckSpan212(p) : '');
+    else meta = (p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par start hogi') + v4StuckSpan212(p);
     /* Update 208 (Item B): Downloads HOME ki is
        preview/mini row mein Empire poster 207 mein
        reh gaya tha — sirf 📱 dikhta tha jabke asal
