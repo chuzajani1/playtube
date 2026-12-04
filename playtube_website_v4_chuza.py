@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 129  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 130  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -476,7 +476,7 @@ def send_verification_code():
     sent = send_verification_email(email, code)
     return jsonify({'success': True, 'mail_sent': sent,
                     'message': 'Verification code sent!' if sent else
-                               'Code tayyar hai lekin email abhi nahi bheja ja saka (mail setup pending hai).'})
+                               'Email nahi bheja ja saka'})
 
 
 @app.route('/api/verify-code', methods=['POST'])
@@ -540,7 +540,7 @@ def signup_start():
     sent = send_verification_email(email, code)
     return jsonify({'success': True, 'mail_sent': sent,
                     'message': 'Verification code aap ki Gmail par bheja gaya hai.' if sent else
-                               'Code tayyar hai lekin email abhi nahi bheja ja saka (mail setup pending hai).'})
+                               'Email nahi bheja ja saka'})
 
 
 @app.route('/api/signup-verify', methods=['POST'])
@@ -4626,7 +4626,7 @@ function v4FloatPlay(){
   v4Toast('Floating player load ho raha hai...');
   try{ PlayTubeApp.openFloatPlayer(v4FrameId, (v4Current && v4Current.title) || ''); }catch(e){ v4Toast('Floating player nahi khula'); }
 }
-function v4FloatResult(ok){ if(!ok) v4Toast('Is video ka floating player nahi ban saka — ye video phone stream se nahi mili'); }
+function v4FloatResult(ok){ if(!ok) v4Toast('Floating player nahi ban saka'); }
 /* App wapas khule (kaafi der baad) to feed khud fresh —
    24h sync wali feeling: har open par YouTube jaisa taza. */
 let _v4HiddenAt = 0;
@@ -6747,7 +6747,7 @@ function v4DedupeFmts(arr){
   });
   return out;
 }
-function v4FriendlyErr(e){ const s = String(e || ''); if(/sign in to confirm|not a bot|bot-check/i.test(s)) return 'YouTube ne server ko kuch der ke liye roka hai — ye rukawat khud khatam ho jati hai, 10-15 minute baad dobara try karein'; if(/timed out|timeout|network|failed to fetch/i.test(s)) return 'Network masla — net check karke dobara try karein'; return s; }
+function v4FriendlyErr(e){ const s = String(e || ''); if(/sign in to confirm|not a bot|bot-check/i.test(s)) return 'YouTube ne kuch der ke liye roka hai — thodi dair baad try karein'; if(/timed out|timeout|network|failed to fetch/i.test(s)) return 'Network masla — net check karke dobara try karein'; return s; }
 /* Update 196 (Item 2): Fail page (aur AI folder) par
    ASAL wajah, saaf alfaz mein — kham (raw) error
    NAHI. Pehle Fail page par sirf 'Fail ho gaya'
@@ -6818,7 +6818,7 @@ function v4StuckTick212(){
 function v4FriendlyDlErr196(e){
   const s = String(e || '');
   if(!s) return 'Download fail ho gaya — ↻ se dobara try karein';
-  if(/not available in client'?s country|available in your country|geo/i.test(s)) return 'Ye video is mulk mein available nahi hai — dobara try karein, page wale raste se koshish hogi';
+  if(/not available in client'?s country|available in your country|geo/i.test(s)) return 'Ye video is mulk mein available nahi hai';
   /* Update 213: Empire ki baked error ("saaf text |
      diag") mein diag hissa yahan se HATA do — wo
      renderer ki grey line mein EK dafa ayega. 212
@@ -6830,9 +6830,9 @@ function v4FriendlyDlErr196(e){
      wajah exactly ek dafa. */
   const _pipe213 = s.indexOf(' | ');
   if(_pipe213 > 0 && /(gate-failed|dm-failed|emp-guard|emp-dl|wrong-file)/.test(s.slice(_pipe213 + 3))) return s.slice(0, _pipe213);
-  if(/formats nahi mile/i.test(s)) return 'Video ke formats nahi mile — video unavailable ya private ho sakti hai, dobara try karein';
+  if(/formats nahi mile/i.test(s)) return 'Video ke formats nahi mile';
   if(/sign in to confirm|not a bot|bot-check/i.test(s)) return 'YouTube ne phone ko kuch der ke liye roka hai — thodi der baad dobara try karein';
-  if(/HTTP 403/.test(s)) return 'YouTube ne download wala link band kar diya — dobara try karein, naya link banega';
+  if(/HTTP 403/.test(s)) return 'Link band ho gaya — dobara try karein';
   if(/HTTP 404/.test(s)) return 'Video nahi mili — shayad delete ho gayi hai';
   /* Jo paigham pehle hi saaf alfaz mein hai (native
      ke apne dostana error) wo waisa hi dikhta hai. */
@@ -7260,7 +7260,7 @@ function v4ShortWatchInterest185(vid){
    seedha asal wajah (aur retry button nahi). */
 function v4SheetBlockedMsg(nativeErr){
   const s = String(nativeErr || '');
-  if(/unplayable|not available/i.test(s)) return 'Ye video YouTube ne bahir ke players ke liye band ki hui hai — ye kisi bhi downloader se nahi utregi';
+  if(/unplayable|not available/i.test(s)) return 'Ye video download nahi ho sakti';
   return '';
 }
 /* Update 181: sheet ka session number + kul-budget
@@ -7318,7 +7318,7 @@ async function v4OpenSheet(id, audioOnly){
     const _blockedW = v4SheetBlockedMsg(window._v4NativeErr);
     if(_blockedW){ list.innerHTML = '<p class="v4-muted">' + _blockedW + '</p>'; return; }
     const nerr = window._v4NativeErr ? ' Phone se bhi nahi mila: ' + v4Esc(window._v4NativeErr) : '';
-    list.innerHTML = '<p class="v4-muted">Formats nahi mil sake: ' + v4Esc(_srvWhy || 'Server se jawab waqt par nahi aya — net bohat slow hai ya server busy hai') + nerr + '</p>' +
+    list.innerHTML = '<p class="v4-muted">Formats nahi mil sake: ' + v4Esc(_srvWhy || 'Server se jawab nahi aya') + nerr + '</p>' +
       '<button data-id="' + id + '" onclick="v4OpenSheet(this.dataset.id)" style="margin-top:10px;padding:10px 22px;border:none;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;font-weight:700;font-size:15px;cursor:pointer">↻ Dobara try karein</button>';
   }
   if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; }
@@ -7328,7 +7328,7 @@ async function v4OpenSheet(id, audioOnly){
     _stage181('Server se formats dhoondh rahe hain...');
     const r = await _race181(v4Fetch('/api/formats/' + id), Math.max(3000, _left181()));
     if(r && r.ok && r.data && !r.data.error){ if(window._v4NativeErr) r.data.nativeErr = window._v4NativeErr; return r.data; }
-    _srvWhy = (r && r.data && r.data.error) ? v4FriendlyErr(r.data.error) : 'Server se jawab nahi aya — net bohat slow hai ya server busy hai';
+    _srvWhy = (r && r.data && r.data.error) ? v4FriendlyErr(r.data.error) : 'Server se jawab nahi aya';
     return null;
   };
   const tryNative = async function(){
@@ -7435,7 +7435,7 @@ async function v4StartDownload(params){
   if(params && params.title) v4InterestAdd(params.title.replace(/[^a-zA-Z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 2; }).slice(0, 3).join(' '), 1);
   const body = Object.assign({}, params, {download_id: 'v4_' + Date.now()});
   const r = await v4Post('/api/start-download', body);
-  if(r.ok && r.data && r.data.success){ if(r.data.already){ const _rec172 = {videoId: params.video_id, title: params.title || '', quality: r.data.already_quality || params.quality || '', totalMB: r.data.already_size_mb || ''}; v4DupModal(_rec172, params.title || '', function(){ v4StartDownload(Object.assign({}, params, {force: 1})); }); return; } v4CloseSheet(); if(r.data.guest_remaining != null){ const left = Math.max(0, r.data.guest_remaining - 1); v4Toast(left > 0 ? ('Download shuru — guest ke ab ' + left + ' free downloads baqi hain') : 'Download shuru — ye guest ka akhri free download hai, agli ke liye account banayein'); } else v4Toast('Download shuru ho gaya — Downloads me dekhein'); v4LoadDownloads(); return; }
+  if(r.ok && r.data && r.data.success){ if(r.data.already){ const _rec172 = {videoId: params.video_id, title: params.title || '', quality: r.data.already_quality || params.quality || '', totalMB: r.data.already_size_mb || ''}; v4DupModal(_rec172, params.title || '', function(){ v4StartDownload(Object.assign({}, params, {force: 1})); }); return; } v4CloseSheet(); if(r.data.guest_remaining != null){ const left = Math.max(0, r.data.guest_remaining - 1); v4Toast(left > 0 ? ('Download shuru — guest ke ab ' + left + ' free downloads baqi hain') : 'Download shuru — ye akhri free download hai'); } else v4Toast('Download shuru ho gaya — Downloads me dekhein'); v4LoadDownloads(); return; }
   const d = r.data || {};
   if(d.login_required){ v4Pending = {type:'start', params:params}; v4CloseSheet(); v4OpenAuth('signin', false, d.guest_limit ? 'limit' : ''); return; }
   if(d.premium_required){ v4CloseSheet(); v4Toast('HD quality ke liye Premium chahiye'); v4Show('premium'); return; }
@@ -7660,7 +7660,7 @@ async function v4FailTryAgain187(){
   if(restarted) v4Toast('↻ ' + restarted + ' downloads dobara start ho gayin');
   if(sheetVid){
     v4OpenSheet(sheetVid);
-    if(sheetN > 1) v4Toast('Sheet wali videos ek ek karke try karein — pehli ki sheet khul gayi hai');
+    if(sheetN > 1) v4Toast('Pehli video ki sheet khul gayi hai');
   }
 }
 async function v4FailBulkDelete187(){
@@ -7976,6 +7976,15 @@ function v4PhoneStoredDelByKey(t, q){
     }
   }catch(e){}
   let stored = []; try{ stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
+  /* Update 219 (Item 4): adopted entry delete ho to
+     asal file bhi jaye (live record wale raste ke
+     ilawa ye seedha file wala rasta hai). */
+  stored.forEach(function(s){
+    if(s && s.adopted && s.fileName && (s.title || '') === t && (s.quality || '') === q
+        && window.PlayTubeApp && PlayTubeApp.phoneDlDeleteFile219){
+      try{ PlayTubeApp.phoneDlDeleteFile219(s.fileName); }catch(e){}
+    }
+  });
   stored = stored.filter(function(s){ return !((s.title || '') === t && (s.quality || '') === q); });
   try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored)); }catch(e){}
   window._v4phSig = '';
@@ -8021,6 +8030,24 @@ function v4AiFolderMenuStored(el){
 }
 function v4PhoneMenuShow(rec){
   if(!rec){ v4Toast('Is download ka record nahi mila'); return; }
+  /* Update 219 (Item 5): video file ke asal audio
+     tracks ki khabar — 2+ hon to hi 'Zubaan alag
+     karein' ka option banta hai (ek zubaan wali
+     file par menu saaf rehta hai). Probe ek dafa,
+     jawab session ke liye mehfooz. */
+  try{
+    if(rec.fileName && /\.(mp4|mkv)$/i.test(rec.fileName) && v4RecKind(rec) !== 'audio'
+        && window.PlayTubeApp && PlayTubeApp.phoneEmpireConvertProbe){
+      window._v4DualCache219 = window._v4DualCache219 || {};
+      const _dc = window._v4DualCache219;
+      if(!(rec.fileName in _dc)){
+        let _pr = null;
+        try{ _pr = JSON.parse(PlayTubeApp.phoneEmpireConvertProbe(rec.fileName) || '{}'); }catch(e){}
+        _dc[rec.fileName] = (_pr && _pr.ok && _pr.tracks && _pr.tracks.length > 1) ? 1 : 0;
+      }
+      rec._dual219 = !!_dc[rec.fileName];
+    }
+  }catch(e){}
   v4MenuRec = rec; v4MenuId = null;
   const th = v4$('v4-dlmenu-thumb'), tt = v4$('v4-dlmenu-title'), mt = v4$('v4-dlmenu-meta'), ls = v4$('v4-dlmenu-list'), w = v4$('v4-dlmenuwrap');
   if(!w) return;
@@ -8037,8 +8064,14 @@ function v4PmListHtml(rec){
   if(hasB && PlayTubeApp.renameDownloaded) h += '<button class="v4-menurow" onclick="v4PmRename()">✎ Naam badlein</button>';
   if(!isAudio && hasB && PlayTubeApp.convertDownloadedToMp3) h += '<button class="v4-menurow" onclick="v4PmConvert()">🎵 MP3 me badlein</button>';
   /* Update 202: Empire ki asal .mkv ka alag MP4 Convert —
-     download se bilkul alag, sirf user ke tap par. */
-  if(rec.emp && /\.mkv$/i.test(rec.fileName || '') && hasB && PlayTubeApp.phoneEmpireConvert) h += '<button class="v4-menurow" onclick="v4PmEmpConvert202()">🎞 MP4 Convert</button>';
+     download se bilkul alag, sirf user ke tap par.
+     Update 219 (Item 4): adopted .mkv ko bhi yahi
+     option milta hai. */
+  if((rec.emp || rec.adopted) && /\.mkv$/i.test(rec.fileName || '') && hasB && PlayTubeApp.phoneEmpireConvert) h += '<button class="v4-menurow" onclick="v4PmEmpConvert202()">🎞 MP4 Convert</button>';
+  /* Update 219 (Item 5): pehle-se-MP4 file mein 2+
+     zubanein hon to ek zubaan alag karne ka option
+     (probe menu khulne par ho chuka hota hai). */
+  if(!isAudio && !/\.mkv$/i.test(rec.fileName || '') && rec._dual219 && hasB && PlayTubeApp.phoneEmpireConvert) h += '<button class="v4-menurow" onclick="v4PmEmpConvert202()">🔊 Zubaan alag karein</button>';
   h += '<button class="v4-menurow" onclick="v4PmPrivate()">' + (rec.priv ? '🔓 Private se nikalo' : '🔒 Private Folder me rakho') + '</button>';
   if(hasB && PlayTubeApp.shareDownloaded) h += '<button class="v4-menurow" onclick="v4PmShare()">↗ Share karein</button>';
   h += '<button class="v4-menurow" onclick="v4PmDetails()">ℹ Details</button>';
@@ -8154,7 +8187,7 @@ function v4PmEmpConvert202(){
   } else {
     try{
       const live = JSON.parse(PlayTubeApp.phoneDlState() || '[]');
-      for(let i = 0; i < live.length; i++){ if(live[i].fileName === rec.fileName && live[i].emp){ id = live[i].id; break; } }
+      for(let i = 0; i < live.length; i++){ if(live[i].fileName === rec.fileName && (live[i].emp || live[i].adopted)){ id = live[i].id; break; } }
     }catch(e){}
     if(!id) id = rec.fileName || '';
   }
@@ -8203,7 +8236,9 @@ function v4EmpLangSheet211(id, rec, pr){
   (pr.tracks || []).forEach(function(t){
     h += '<button class="v4-menurow" onclick="v4EmpLangPick211(\\'' + t.i + '\\')">🔊 ' + v4Esc(t.label || ('Track ' + t.i)) + '</button>';
   });
-  if(pr.both) h += '<button class="v4-menurow" onclick="v4EmpLangPick211(\\'both\\')">🔊🔊 Dono zubanein</button>';
+  /* Update 219 (Item 5): MP4 source par 'Dono' nahi —
+     dono zubanein pehle se usi file mein hain. */
+  if(pr.both && !pr.srcMp4) h += '<button class="v4-menurow" onclick="v4EmpLangPick211(\\'both\\')">🔊🔊 Dono zubanein</button>';
   h += '<button class="v4-menurow" onclick="v4CloseDlMenu()">✖ Rehne dein</button>';
   ls.innerHTML = h;
 }
@@ -8223,6 +8258,12 @@ function v4EmpConvertResult202(jsonStr){
   let r = null; try{ r = JSON.parse(jsonStr || '{}'); }catch(e){}
   if(!r || !r.oldFileName) return;
   let arr = []; try{ arr = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
+  /* Update 219 (Item 5, correction 2026-12-05):
+     dual-audio convert ki kamyabi bhi yahi aam
+     rasta leti hai — native asal file delete karke
+     record nayi MP4 par switch kar chuka hota hai,
+     yahan bhi wahi record fileName badalta hai.
+     Alag entry NAHI banti (ek file, ek record). */
   for(let i = 0; i < arr.length; i++){
     if(arr[i].fileName === r.oldFileName){
       if(r.ok){
@@ -8331,7 +8372,7 @@ function v4DlTotalsUpd189(){
    parakh, findDownloadedUri wali hi talash) se milaye
    jate hain: file file-manager se delete ho gayi ho to
    record bhi list se jata hai (189 hisaab bhi records
-   se banta hai — wo khud theek ho jata hai). Prune
+   se banta hai — wo khud durust ho jata hai). Prune
    SIRF positive 'missing' jawab par: check fail /
    bridge purana / kisi naam ka jawab na aye — record
    REHTA hai, jhooti safai kabhi nahi. fileName wale
@@ -8403,11 +8444,44 @@ function v4SheetRetryScan191(live){
     if(dirty){ try{ localStorage.setItem('pt_retry191', JSON.stringify(map)); }catch(e){} }
   }catch(e){}
 }
+/* Update 219 (Item 4): folder scan — bahar se copy
+   ki hui files (jin ka koi record nahi) Downloads
+   mein apnai jati hain. Pehchan fileName se hai:
+   jo naam stored list mein pehle se hai (priv
+   wala bhi) wo dobara NAHI banta. 20s throttle —
+   har render par MediaStore nahi marti. */
+let _v4Adopt219At = 0;
+function v4AdoptScan219(){
+  try{
+    if(!(window.PlayTubeApp && PlayTubeApp.phoneDlAdopt219)) return false;
+    const now = Date.now();
+    if(now - _v4Adopt219At < 20000) return false;
+    _v4Adopt219At = now;
+    let list = null;
+    try{ list = JSON.parse(PlayTubeApp.phoneDlAdopt219() || '[]'); }catch(e){}
+    if(!list || !list.length) return false;
+    let stored = []; try{ stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
+    const have = {};
+    stored.forEach(function(s){ if(s && s.fileName) have[s.fileName] = 1; });
+    let added = 0;
+    list.forEach(function(a){
+      if(!a || !a.fileName || have[a.fileName]) return;
+      have[a.fileName] = 1;
+      stored.unshift({title: a.title || '', quality: a.quality || '', videoId: '', totalMB: a.totalMB || '', fileName: a.fileName, src: 'web', ts: a.ts || now, id: '', emp: 0, adopted: 1});
+      added++;
+    });
+    if(!added) return false;
+    try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 300))); }catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
 function v4PhoneDlRender(){
   /* Update 191 (Part 8): paint se pehle folder se mila
      lo — bahar se delete hui file ka record is render
      mein hi gayab. */
   try{ v4StoredReconcile191(false); }catch(e){}
+  /* Update 219 (Item 4): nayi copy hui files apnao. */
+  try{ v4AdoptScan219(); }catch(e){}
   const boxA = v4$('v4-phone-active'); if(!boxA) return;
   const boxD = v4$('v4-phone-done'); if(!boxD) return;
   /* Update 145: scroll mehfooz — render ke baad wapis
@@ -9224,7 +9298,7 @@ async function v4PauseDl(id){ await v4Post('/api/cancel-download/' + id, {}); v4
 async function v4ResumeDl(id){ const r = await v4Post('/api/resume-download/' + id, {}); if(!r.ok) v4Toast((r.data && r.data.error) || 'Resume nahi ho saka'); v4LoadDownloads(); }
 async function v4RestartDl(id){ const r = await v4Post('/api/restart-download/' + id, {}); if(r.ok && r.data && r.data.success){ v4Toast('Download dobara start ho gaya'); } else v4Toast((r.data && r.data.error) || 'Restart nahi ho saka'); v4LoadDownloads(); }
 function v4RetryDl(id){ const d = v4DlMap[id]; if(!d || !d.videoId){ v4Toast('Is video ki maloomat nahi mili'); return; } const isMusic = ['MP3','M4A'].indexOf((d.format || '').toUpperCase()) >= 0; let q = String(d.quality || ''); if(isMusic){ const m = /(\d{2,3})/.exec(q); q = m ? m[1] : '128'; } else if(!(/^\d+p$/.test(q) || /^3gp$/i.test(q))) q = '360p'; v4Toast('Dobara download shuru ho raha hai...'); v4StartDownload({video_id:d.videoId, format: isMusic ? 'mp3' : 'mp4', quality:q, title:d.title || ''}); }
-async function v4DeleteActiveDl(id){ if(!confirm('Ye downloading video delete kar dein? Download ruk jayegi aur aadhi file saaf ho jayegi.')) return; await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4Toast('Download delete ho gaya'); v4LoadDownloads(); }
+async function v4DeleteActiveDl(id){ if(!confirm('Ye downloading video delete kar dein?')) return; await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4Toast('Download delete ho gaya'); v4LoadDownloads(); }
 async function v4DeleteDl(id){ if(!confirm('Ye download delete kar dein?')) return; await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4LoadDownloads(); }
 async function v4DeleteAll(){ if(!confirm('Saare downloads delete kar dein?')) return; await v4Fetch('/api/delete-all-downloads', {method:'DELETE'}); v4LoadDownloads(); v4Toast('Saare downloads delete ho gaye'); }
 function v4Tick(){
@@ -9706,7 +9780,7 @@ function v4RenderCandidates(b, candidates, opts){
     epb.onclick = function(){ v4AiEpisodes(this); };
     b.appendChild(epb);
   }
-  const hint = document.createElement('div'); hint.className = 'v4-muted'; hint.style.marginTop = '6px'; hint.textContent = 'Video par tap = select • pic par tap = wahin play • ↗ = isi jaisi aur videos';
+  const hint = document.createElement('div'); hint.className = 'v4-muted'; hint.style.marginTop = '6px'; hint.textContent = 'Video par tap = select • pic par tap = play';
   b.appendChild(hint);
   b._candCtx = ctx;
   return ctx;
@@ -9778,7 +9852,7 @@ function v4CandGo(el){
   if(_oldQ && _oldQ.getAttribute('data-sig') === _sig){ v4$('v4-ai-msgs').appendChild(_oldQ); window.scrollTo(0, document.body.scrollHeight); return; }
   if(_oldQ) _oldQ.remove();
   const _isSong191 = (ctx.category === 'song' || ctx.kind === 'songs');
-  const b = v4AiBubble(_isSong191 ? ('✔ ' + items.length + ' songs select ho gaye — MP3 ya video ki kis quality mein download karun?') : ('✔ ' + items.length + ' videos select ho gayin — Kis quality mein download karun?'));
+  const b = v4AiBubble(_isSong191 ? ('✔ ' + items.length + ' songs select ho gaye — kis quality mein download karun?') : ('✔ ' + items.length + ' videos select ho gayin — Kis quality mein download karun?'));
   b.id = 'v4-ai-quality'; b.setAttribute('data-sig', _sig);
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
   /* Update 194: SONG list par quality card mein DONO
@@ -9911,7 +9985,7 @@ function v4EpPlay197(b, vid){
    pehchan sake. Tap = sirf USI drama ki Style A list. */
 function v4EpFolders197(b, show, groups, nextDay){
   b._epShow = show; b._epGroups = groups;
-  b.textContent = '📂 "' + show + '" — is naam ke ' + groups.length + ' alag dramas mile. Apna wala chunein — har folder sirf USI drama ki episodes dikhaye ga:';
+  b.textContent = '📂 "' + show + '" — ' + groups.length + ' alag dramas mile. Apna wala chunein:';
   groups.forEach(function(g){
     const eps = g.episodes || []; if(!eps.length) return;
     const f = document.createElement('div'); f.className = 'v4-ep'; f.style.cssText = 'display:block;cursor:pointer;padding:8px';
@@ -9933,7 +10007,7 @@ function v4EpRenderList197(b, show, episodes, channel, nextDay){
   const d = {episodes: episodes, next_day: nextDay};
   window._v4EpItems = episodes;
   b._epItems = episodes; b._epShow = show; b._epChannel = channel || ''; b._baqi = false; b._epSel = {};
-  b.textContent = '📂 "' + show + '"' + (channel ? ' — ' + channel : '') + ' — ' + episodes.length + ' episodes mil gayi. Jo chahiye select karein, sirf wohi download hongi:';
+  b.textContent = '📂 "' + show + '"' + (channel ? ' — ' + channel : '') + ' — ' + episodes.length + ' episodes mil gayi. Select karein:';
   if(d.next_day && d.next_day.label){ const _nd192 = document.createElement('div'); _nd192.className = 'v4-muted'; _nd192.style.cssText = 'margin-top:4px'; _nd192.textContent = '📅 ' + d.next_day.label; b.appendChild(_nd192); }
   /* Update 197 (Item 2): Style A ka in-place player —
      pic par tap = episode yaheen play. */
@@ -10756,7 +10830,7 @@ function v4ShowChip(name){
 }
 function v4RenderShowsPanel(b){
   b.innerHTML = '';
-  const hd = document.createElement('div'); hd.textContent = '📺 Mere Shows — save kiye hue channel/show ki nayi episode ane par AI kholte hi upar bata dega. Jis par ✓ hai wo save hai:'; b.appendChild(hd);
+  const hd = document.createElement('div'); hd.textContent = '📺 Mere Shows — jis par ✓ hai wo save hai:'; b.appendChild(hd);
   const mk = function(label, names){
     const h = document.createElement('div'); h.style.cssText = 'font-size:12px;font-weight:800;margin-top:9px;opacity:.9'; h.textContent = label; b.appendChild(h);
     const row = document.createElement('div'); row.className = 'v4-chips'; row.style.margin = '4px 0 6px';
@@ -11177,10 +11251,10 @@ function v4AutoRender(b){
   b.innerHTML = '';
   const chdl = document.createElement('datalist'); chdl.id = 'v4-auto-chans'; b.appendChild(chdl);
   const hd = document.createElement('div');
-  hd.textContent = '🤖 Auto Mode — drama save karein: check har ~20 minute mein khud hoti hai aur nayi episode ate hi phone par khud download ho jati hai — app kholne par bhi check hoti hai. Sirf khabar mode mein khabar ke sath Haan/Nahi milega. Server par kuch download nahi hota — sab phone ke Playza folder mein jata hai.';
+  hd.textContent = '🤖 Auto Mode — drama save karein, nayi episode khud download ho jayegi:';
   b.appendChild(hd);
   const trow = document.createElement('div'); trow.className = 'v4-muted'; trow.style.cssText = 'margin-top:10px';
-  trow.textContent = 'Check har ~20 minute mein khud hoti hai — nayi episode upload hote hi download ho jayegi.';
+  trow.textContent = 'Check har ~20 minute mein khud hoti hai.';
   b.appendChild(trow);
   /* Update 190: battery ijazat ki halat wali line
      (sirf APK bridge ho tab hi banti hai). */
@@ -11280,7 +11354,7 @@ function v4AutoRender(b){
   const apin = document.createElement('input'); apin.className = 'v4-input'; apin.placeholder = '📂 Playlist link (optional)'; apin.style.cssText = 'flex:1;min-width:120px';
   arow2.appendChild(apin); b.appendChild(arow2);
   const note = document.createElement('div'); note.className = 'v4-muted'; note.style.marginTop = '8px';
-  note.textContent = 'Note: Add karne par maujooda aakhri episode par nishan lag jayega — Auto us ke BAAD ane wali nayi episodes par chalega, purani saari episodes khud nahi utrein gi. 🔒 Lock lagayein to episode sirf official channel / playlist se hi ayegi — fake review/upcoming wali videos ruk jayengi.';
+  note.textContent = 'Note: sirf is ke baad ane wali nayi episodes download hongi.';
   b.appendChild(note);
 }
 function v4AutoNotifyCard(showName, newer, quality){
@@ -11405,7 +11479,7 @@ async function v4AutoOnOpen(){
   }catch(e){}
 }
 function v4AiChannelPanel(){
-  const b = v4AiBubble('📂 Channel Mode — channel chunein, us ki latest 50 videos ki list aa jayegi:');
+  const b = v4AiBubble('📂 Channel Mode — channel chunein:');
   const mk = function(label, names){
     const h = document.createElement('div'); h.style.cssText = 'font-size:12px;font-weight:800;margin-top:9px;opacity:.9'; h.textContent = label; b.appendChild(h);
     const row = document.createElement('div'); row.className = 'v4-chips'; row.style.margin = '4px 0 6px';
@@ -11427,7 +11501,7 @@ function v4AiChannelPanel(){
 }
 function v4AiChannelGo(name){ v4AiSend(null, 'channel:' + name, '📂 ' + name); }
 function v4AiTazaOpen(){
-  const b = v4AiBubble('🆕 Aaj Ki Taza — kya dekhna hai? Upar se chunein, list isi box mein badlegi:');
+  const b = v4AiBubble('🆕 Aaj Ki Taza — chunein:');
   const opts = [['drama', '🎭 Aaj ki nayi drama episodes'], ['teaser', '🎬 Aaj ke naye Teaser / Trailer'], ['songs', '🎵 Aaj ke naye ganay'], ['mine', '📺 Mere save channels se'], ['mix', '🌐 Sab kuch mix']];
   const orow = document.createElement('div'); orow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
   const holder = document.createElement('div');
@@ -11651,7 +11725,7 @@ async function v4ShareDl(id, title, fmt){
   if(navigator.share){
     try{ await navigator.share({title: title || 'Playza Video', text: msg, url: url}); return; }catch(e){}
   }
-  try{ await navigator.clipboard.writeText(msg); v4Toast('Message + website link copy ho gaya — WhatsApp par paste kar dein. Video gallery ke Playza folder se bhej dein.'); }
+  try{ await navigator.clipboard.writeText(msg); v4Toast('Message copy ho gaya'); }
   catch(e){ v4Toast('Share is device par support nahi'); }
 }
 /* Update 45: Video Compressor — quality wohi, size kam */
@@ -12353,7 +12427,7 @@ async function v4CleanServer(btn){
 function v4YtLinked(){ try{ return localStorage.getItem('pt_yt_linked') === '1'; }catch(e){ return false; } }
 function v4YtLinkResult(ok){
   try{ if(ok) localStorage.setItem('pt_yt_linked', '1'); else localStorage.removeItem('pt_yt_linked'); }catch(e){}
-  if(ok){ v4Toast('YouTube account link ho gaya ✓ — aap ki videos Home, YouTube aur Shorts mein sync ho jayengi'); window._v4YtSyncData = null; window._v4YtSyncAt = 0; }
+  if(ok){ v4Toast('YouTube account link ho gaya ✓'); window._v4YtSyncData = null; window._v4YtSyncAt = 0; }
   if(v4State.view === 'ytaccount') v4RenderYtAccount();
 }
 function v4YtOpen(url){
@@ -12726,7 +12800,10 @@ function v4SocialPhoneKick(url, srvErr, phoneFirst){
   window._v4SocialWait = w;
   try{ PlayTubeApp.socialPageInfo(url); }catch(e){ window._v4SocialWait = null; return false; }
   if(box) box.innerHTML = '<div class="v4-dlrow"><span style="width:64px;text-align:center;font-size:22px">📱</span><div class="tt"><div class="t1">' + v4Esc(v4SocialPlatformName(url)) + ' video</div><div class="t2">Phone se info aa rahi hai...</div></div></div>';
-  setTimeout(function(){ if(window._v4SocialWait === w) v4SocialPhoneResult(null); }, 25000);
+  /* Update 219: WebView resolve ko waqt chahiye —
+     watchdog 40s (resolver apna jawab is se pehle
+     bhejta hai). */
+  setTimeout(function(){ if(window._v4SocialWait === w) v4SocialPhoneResult(null); }, 40000);
   return true;
 }
 async function v4SocialFetch(e, forceServer){
@@ -12767,23 +12844,53 @@ function v4SocialPhoneResult(jsonStr){
   const w = window._v4SocialWait; window._v4SocialWait = null;
   const box = v4$('v4-social-result'); if(!box || !w) return;
   let d = null; try{ d = jsonStr ? JSON.parse(jsonStr) : null; }catch(e){}
-  if(!d || !d.video){
+  /* Update 219 (Item 1): login wall — platform ka apna
+     login page app ke andar khule ga; login ke baad
+     resolve khud dobara chalegi. */
+  if(d && d.login){
+    window._v4SocialLoginUrl = w.url;
+    box.innerHTML = '<div class="v4-dlrow"><span style="width:64px;text-align:center;font-size:22px">🔐</span><div class="tt"><div class="t1">' + v4Esc(v4SocialPlatformName(w.url)) + '</div><div class="t2">Is ke liye login chahiye</div></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="v4-bigbtn" style="margin-top:4px" onclick="v4SocialLoginStart219()">Login karein</button></div>';
+    return;
+  }
+  if(!d || (!d.video && !d.image)){
     /* Update 148: phone pehle try hua tha to ab server
        wala rasta baqi hai — wahi chalao. */
     if(w.phoneFirst){ box.innerHTML = '<p class="v4-muted">Phone se nahi mili — server se try ho raha hai...</p>'; v4SocialFetch(null, true); return; }
-    box.innerHTML = '<p class="v4-muted">' + v4Esc(w.srvErr || (/instagram\.com/i.test(w.url) ? 'Instagram is video ke liye abhi login maang raha hai — ye Instagram ki rok hai, har downloader ke sath aisa hota hai. Thodi dair baad dobara try karein, aksar khul jata hai.' : 'Is link se video nahi mil saki — video private ho sakti hai ya platform login maang raha ho ga')) + '</p>';
+    box.innerHTML = '<p class="v4-muted">' + v4Esc(w.srvErr || 'Video nahi mil saki') + '</p>';
     return;
   }
-  v4SocialPhone = {url:w.url, video:d.video, title:d.title || ''};
-  box.innerHTML = '<div class="v4-dlrow">' + (d.thumb ? '<img src="' + v4Esc(d.thumb) + '" onerror="this.style.opacity=0.25">' : '<span style="width:64px;text-align:center;font-size:22px">🎬</span>') + '<div class="tt"><div class="t1">' + v4Esc(d.title || 'Video') + '</div><div class="t2">' + v4Esc(v4SocialPlatformName(w.url)) + ' • Phone se mili</div></div></div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="v4-bigbtn" style="margin-top:4px" onclick="v4SocialPhoneDl()">⬇ Video Download</button></div>';
+  v4SocialPhone = {url:w.url, video:d.video || '', image:d.image || '', isImage:!!d.isImage, title:d.title || ''};
+  box.innerHTML = '<div class="v4-dlrow">' + (d.thumb ? '<img src="' + v4Esc(d.thumb) + '" onerror="this.style.opacity=0.25">' : '<span style="width:64px;text-align:center;font-size:22px">🎬</span>') + '<div class="tt"><div class="t1">' + v4Esc(d.title || (d.isImage ? 'Picture' : 'Video')) + '</div><div class="t2">' + v4Esc(v4SocialPlatformName(w.url)) + ' • Phone se mili</div></div></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="v4-bigbtn" style="margin-top:4px" onclick="v4SocialPhoneDl()">' + (d.isImage ? '🖼 Picture Download' : '⬇ Video Download') + '</button></div>';
+}
+/* Update 219 (Item 1): login page (platform ka apna)
+   native activity mein khulta hai — password Playza
+   ko kabhi nahi milta. */
+function v4SocialLoginStart219(){
+  const url = window._v4SocialLoginUrl || (v4SocialInfo && v4SocialInfo.url) || '';
+  if(!url) return;
+  try{ PlayTubeApp.socialLogin219(url); }
+  catch(e){ v4Toast('Login page nahi khula'); }
+}
+/* Native login khatam hone par khud bulata hai —
+   resolve dobara chalti hai. */
+function v4SocialLoginDone219(url, ok){
+  const box = v4$('v4-social-result');
+  if(!ok){ if(box) box.innerHTML = '<p class="v4-muted">Login nahi hua</p>'; return; }
+  if(box) box.innerHTML = '<div class="v4-dlrow"><span style="width:64px;text-align:center;font-size:22px">🔗</span><div class="tt"><div class="t1">' + v4Esc(v4SocialPlatformName(url)) + ' video</div><div class="t2">Info aa rahi hai...</div></div></div>';
+  v4SocialPhoneKick(url, '', false);
 }
 function v4SocialPhoneDl(){
   if(!v4SocialPhone) return;
   if(!v4GuestGate()){ v4OpenAuth('signin', false, 'limit'); v4Toast('Guest limit khatam — pehle account banayein'); return; }
-  let t = (v4SocialPhone.title || 'video').replace(/[\/:*?"<>|]/g, ' ').trim().slice(0, 80);
-  if(!t) t = 'playza_video';
-  try{ PlayTubeApp.saveNamed(v4SocialPhone.video, t + '.mp4'); v4Toast('Download shuru ho gaya — Downloads me dekhein'); }
+  let t = (v4SocialPhone.title || (v4SocialPhone.isImage ? 'picture' : 'video')).replace(/[\/:*?"<>|]/g, ' ').trim().slice(0, 80);
+  if(!t) t = v4SocialPhone.isImage ? 'playza_picture' : 'playza_video';
+  const media = v4SocialPhone.isImage ? v4SocialPhone.image : v4SocialPhone.video;
+  if(!media){ v4Toast('Download shuru nahi ho saka'); return; }
+  let ext = '.mp4';
+  if(v4SocialPhone.isImage){ const em = String(media).split('?')[0].match(/\.(jpg|jpeg|png|webp)$/i); ext = em ? ('.' + em[1].toLowerCase()) : '.jpg'; }
+  try{ PlayTubeApp.saveNamed(media, t + ext); v4Toast('Download shuru ho gaya — Downloads me dekhein'); }
   catch(e){ v4Toast('Download shuru nahi ho saka'); }
 }
 async function v4SocialDownload(fmt){
@@ -13197,7 +13304,7 @@ function v4OpenAuth(tab, forgot, reason){
   v4Show('auth');
   v4AuthMsg('', '');
   const pill = v4$('v4-auth-pill');
-  if(pill) pill.textContent = (reason === 'limit') ? 'Aap ke free downloads mukammal ho gaye hain. Aage download karne ke liye account banayein ya sign in karein.' : 'Video dekhne aur download karne ke liye pehle account banayein ya sign in karein.';
+  if(pill) pill.textContent = (reason === 'limit') ? 'Free downloads mukammal — account banayein ya sign in karein.' : 'Pehle account banayein ya sign in karein.';
   if(forgot){ v4ShowForgot(); return; }
   v4AuthTab(tab || 'signin');
 }
@@ -13305,18 +13412,50 @@ function v4AfterAuth(){
 }
 
 /* ---------- shared link + clipboard (Update 25) ---------- */
-/* Update 147: handle-shuda links ki pehchan hamesha ke
-   liye mehfooz (localStorage) — app band/dobara khulne
-   par wahi link dobara sheet nahi kholega. */
+/* Update 219 (Item 2): EK HI GATE — pehchan ab canonical
+   KEY par hoti hai (tracking params saaf; jahan content
+   id mile wahan platform+id). App ke andar asal store
+   NATIVE hai (PlayTubeApp.clipGate219/clipMark219 —
+   SharedPreferences, teeno raston ke liye ek); browser
+   mein localStorage usi key par fallback hai. */
+function v4ClipKey219(url){
+  const u0 = String(url || '').trim();
+  if(!u0) return '';
+  let m = u0.match(/(?:youtube\.com\/(?:watch\?[^ ]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if(m) return 'yt:' + m[1];
+  m = u0.match(/instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]{5,})/i);
+  if(m) return 'ig:' + m[1];
+  m = u0.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/i);
+  if(m) return 'tt:' + m[1];
+  m = u0.match(/facebook\.com\/(?:[^/]+\/)?videos\/(\d+)/i) || u0.match(/[?&]v=(\d{6,})/);
+  if(m && /facebook\.com|fb\.watch/i.test(u0)) return 'fb:' + m[1];
+  m = u0.match(/(?:twitter\.com|x\.com)\/[^/]+\/status\/(\d+)/i);
+  if(m) return 'x:' + m[1];
+  try{
+    const u = new URL(u0);
+    const drop = function(k){ return /^(utm_|igsh|igshid|fbclid|si$|feature$|ref$|ref_src$|s$|t$|_r$|_d$|share_|is_from_webapp$|sender_device$)/i.test(k); };
+    const keep = [];
+    u.searchParams.forEach(function(v, k){ if(!drop(k)) keep.push(k + '=' + v); });
+    keep.sort();
+    let path = u.pathname.replace(/\/+$/, '');
+    return 'u:' + u.hostname.replace(/^(www\.|m\.)/, '').toLowerCase() + path + (keep.length ? '?' + keep.join('&') : '');
+  }catch(e){ return 'u:' + u0.toLowerCase(); }
+}
 function v4MarkHandled(url){
   if(!url) return;
+  const key = v4ClipKey219(url);
+  if(!key) return;
+  try{ if(window.PlayTubeApp && PlayTubeApp.clipMark219) PlayTubeApp.clipMark219(url); }catch(e){}
   try{
     let a = JSON.parse(localStorage.getItem('pt_handled') || '[]');
-    if(a.indexOf(url) < 0){ a.push(url); if(a.length > 30) a = a.slice(a.length - 30); localStorage.setItem('pt_handled', JSON.stringify(a)); }
+    if(a.indexOf(key) < 0){ a.push(key); if(a.length > 200) a = a.slice(a.length - 200); localStorage.setItem('pt_handled', JSON.stringify(a)); }
   }catch(e){}
 }
 function v4WasHandled(url){
-  try{ return (JSON.parse(localStorage.getItem('pt_handled') || '[]')).indexOf(url) >= 0; }catch(e){ return false; }
+  if(!url) return false;
+  try{ if(window.PlayTubeApp && PlayTubeApp.clipGate219) return !!PlayTubeApp.clipGate219(url); }catch(e){}
+  const key = v4ClipKey219(url);
+  try{ return (JSON.parse(localStorage.getItem('pt_handled') || '[]')).indexOf(key) >= 0; }catch(e){ return false; }
 }
 async function v4HandleShared(url){
   if(!url) return;
@@ -13697,7 +13836,7 @@ function v4CardMenuAct198(act){
     const kw = v4TitleKeys198(v.title);
     if(kw) v4InterestAdd(kw, 10);
     if(chan) v4ChanRecommend198(chan);
-    v4Toast('👍 Recommend ho gaya — is jaisi videos zyada ayengi, mix barqarar rahe ga');
+    v4Toast('👍 Recommend ho gaya');
   } else if(act === 'dontrec'){
     let raw = {};
     try{ raw = JSON.parse(localStorage.getItem('pt_blocked') || '{}') || {}; }catch(e){ raw = {}; }
@@ -14387,7 +14526,20 @@ function v4EmpPrefetch218(){
   v4SyncThemeBtn();
   try{ const sr = parseInt(localStorage.getItem('pt_rating') || '0'); if(sr > 0) v4RateShow(sr); }catch(e){}
   const sp = new URLSearchParams(window.location.search).get('shared');
-  if(sp){ setTimeout(function(){ v4HandleShared(sp); }, 500); }
+  if(sp){
+    /* Update 219 (Item 2): shared param FORAN URL se
+       strip — restart/reload par dobara fire na ho.
+       Isi session ke reload (190 shell-guard) ke liye
+       session flag bhi; asal gate native store hai
+       (delivery wahan se pehle hi check hoti hai). */
+    try{ const _u219 = new URL(window.location.href); _u219.searchParams.delete('shared'); history.replaceState(null, '', _u219.toString()); }catch(e){}
+    let _spDone219 = false;
+    try{ _spDone219 = sessionStorage.getItem('pt_sp219') === v4ClipKey219(sp); }catch(e){}
+    if(!_spDone219){
+      try{ sessionStorage.setItem('pt_sp219', v4ClipKey219(sp)); }catch(e){}
+      setTimeout(function(){ v4HandleShared(sp); }, 500);
+    } else { setTimeout(v4ClipCheck, 1500); }
+  }
   else { setTimeout(v4ClipCheck, 1500); }
   window.addEventListener('focus', function(){ setTimeout(v4ClipCheck, 300); });
   setInterval(v4Tick, 4000);
@@ -15973,27 +16125,19 @@ def _social_opts(extra=None):
 
 
 def _social_friendly_err(e, platform='Social'):
+    # Update 219 (Item 3): SIMPLE-MESSAGE RULE — sirf chhota
+    # sa jawab, koi lambi wazahat/lecture nahi.
     m = re.sub(r'\x1b\[[0-9;]*m', '', str(e or '')).lower()
-    if '429' in m or 'too many requests' in m or 'rate limit' in m \
-            or 'rate-limit' in m:
-        return (f'{platform} ne is waqt server ki requests rok di hain '
-                '(bohat zyada load). Ye aam tor par khud theek ho jata '
-                'hai — 2-3 minute baad dobara try karein.')
     if 'login' in m or 'cookie' in m or 'sign in' in m \
             or 'authentication' in m:
-        return (f'Is video ke liye {platform} login maang raha hai — '
-                'bina login ke sirf public videos download hoti hain. '
-                'Koi public video ka link try karein.')
+        return f'Is ke liye {platform} login chahiye'
     if 'private' in m or 'unavailable' in m or 'not available' in m \
             or 'removed' in m or 'deleted' in m:
-        return ('Ye video private hai, delete ho gayi hai, ya is link '
-                'par available nahi hai.')
+        return 'Ye video available nahi hai'
     if 'unsupported url' in m or 'no video' in m \
             or 'unable to extract' in m:
-        return (f'{platform} ki is link se video nahi mil saki — '
-                'link check karke dobara try karein.')
-    return (f'{platform} se download nahi ho saka — net ya link ka '
-            'masla ho sakta hai, thodi dair baad dobara try karein.')
+        return 'Is link se video nahi mili'
+    return 'Download nahi ho saka'
 
 
 def _social_og_info(url, platform):
@@ -16100,6 +16244,38 @@ def _social_og_info(url, platform):
     return None
 
 
+def _tikwm_info219(url):
+    """Update 219 (Item 1): TikTok ke liye free TikWM API —
+    sirf FALLBACK (yt-dlp fail ho tab), 12s timeout (API
+    slow hai, ~10s dekha gaya); request ko latkana nahi.
+    Kamyabi par wahi info dict jo og: wale raste ka hai."""
+    try:
+        _r = requests.get(
+            'https://www.tikwm.com/api/',
+            params={'url': url},
+            headers={'User-Agent': _SOCIAL_UA},
+            timeout=12)
+        if _r.status_code != 200:
+            return None
+        _j = _r.json() or {}
+        if _j.get('code') != 0:
+            return None
+        _d = _j.get('data') or {}
+        _vid = _d.get('play') or _d.get('wmplay') or ''
+        if not _vid:
+            return None
+        return {'title': _d.get('title') or 'TikTok video',
+                'thumbnail': _d.get('cover') or '',
+                'duration': _d.get('duration') or 0,
+                'uploader': ((_d.get('author') or {})
+                             .get('nickname') or ''),
+                'platform': 'TikTok', 'ext': 'mp4',
+                'is_image': False, 'formats_available': 1,
+                'direct_url': _vid}
+    except Exception:
+        return None
+
+
 @app.route('/api/fetch-social-info', methods=['POST'])
 def fetch_social_info():
     data = request.json
@@ -16144,6 +16320,12 @@ def fetch_social_info():
                     }
                 })
     except Exception as e:
+        # Update 219 (Item 1): TikTok par pehle TikWM
+        # fallback, phir og: wala rasta.
+        if 'tiktok.com' in url.lower():
+            _tw = _tikwm_info219(url)
+            if _tw:
+                return jsonify({"info": _tw})
         try:
             _og = _social_og_info(url, detect_platform(url))
         except Exception:
@@ -16180,11 +16362,11 @@ def download_social_media():
     if not session.get('user_id'):
         _gl2 = get_guest_limit()
         if _gl2 <= 0:
-            return jsonify({'error': 'Login required to download!',
+            return jsonify({'error': 'Pehle login karein',
                             'login_required': True}), 403
         _soc_guest = _guest_device_id()
         if _guest_count(_soc_guest) >= _gl2:
-            return jsonify({'error': f'Guest ke {_gl2} free downloads pure ho gaye — ab account banayein!',
+            return jsonify({'error': 'Free downloads mukammal — account banayein',
                             'login_required': True, 'guest_limit': True,
                             'limit': _gl2}), 403
         guest_pending[download_id] = _soc_guest
@@ -17273,7 +17455,7 @@ def start_download():
         guest_device = _guest_device_id()
         if _guest_count(guest_device) >= guest_limit:
             return jsonify({
-                'error': f'Guest ke {guest_limit} free downloads pure ho gaye — ab account banayein!',
+                'error': f'Free downloads mukammal — account banayein',
                 'login_required': True, 'guest_limit': True,
                 'limit': guest_limit
             }), 403
@@ -17597,7 +17779,7 @@ def download_in_background(video_id, format_type, quality, download_id, user_id=
                     return download_in_background(video_id, format_type, quality, download_id,
                                                   user_id, clip_start, clip_end,
                                                   _client_idx + 1, title_hint, _retry_pass)
-                error_msg = 'YouTube bot-check: is server se download roka gaya - kuch der baad dobara try karein'
+                error_msg = 'YouTube ne roka hai — kuch der baad try karein'
             if info:
                 title = sanitize_filename(info.get('title', 'video'))
                 file_path = None
@@ -17799,7 +17981,7 @@ def download_in_background(video_id, format_type, quality, download_id, user_id=
     if not error_msg:
         error_msg = 'Download fail ho gaya - dobara try karein'
     if 'bot-check' in error_msg or 'Sign in to confirm' in error_msg:
-        error_msg = 'YouTube bot-check: is server se download roka gaya - kuch der baad dobara try karein'
+        error_msg = 'YouTube ne roka hai — kuch der baad try karein'
     elif 'Video unavailable' in error_msg:
         error_msg = 'Video unavailable'
     elif 'Private video' in error_msg:
@@ -18765,7 +18947,7 @@ def forgot_password():
     sent = send_verification_email(email, code, purpose='Password Reset')
     return jsonify({'success': True, 'mail_sent': sent,
                     'message': 'Password reset code aap ki Gmail par bheja gaya hai.' if sent else
-                               'Code tayyar hai lekin email abhi nahi bheja ja saka (mail setup pending hai).'})
+                               'Email nahi bheja ja saka'})
 
 
     # ============ USER PROFILE ============
@@ -19057,12 +19239,9 @@ def api_formats(video_id):
         _em = re.sub(r'\x1b\[[0-9;]*m', '', str(e))
         if not _em.strip():
             # Update 149: khali error kabhi wapas nahi
-            _em = ('Formats load nahi ho sake — dobara try '
-                   'karein; masla rahe to thodi dair baad '
-                   'dobara try karein')
+            _em = 'Formats load nahi ho sake'
         if 'Sign in to confirm' in _em or 'not a bot' in _em:
-            _em = ('YouTube ne server ko kuch der ke liye roka hai — '
-                   '10-15 minute baad dobara try karein')
+            _em = 'YouTube ne roka hai — kuch der baad try karein'
         return jsonify({'error': _em[:150]}), 400
     if not info:
         return jsonify({'error': 'Video info nahi mili'}), 400
@@ -19792,7 +19971,7 @@ def _ai_run_job(job_id, only_idx=None):
             else:
                 vid, vtitle = _ai_pick_best(parsed)
             if not vid:
-                last_err = 'Search me sahi video nahi mili — naam thoda aur saaf likh kar try karein'
+                last_err = 'Video nahi mili — naam saaf likh kar try karein'
                 continue
             _dup = _find_duplicate(vid, parsed['format'],
                                    parsed.get('quality'))
@@ -21002,7 +21181,7 @@ def _ai_guest_guard():
                          'login_required': True}), 403), None
     _gdev = _guest_device_id()
     if _guest_count(_gdev) >= _gl:
-        return (jsonify({'error': f'Guest ke {_gl} free downloads pure ho gaye — ab account banayein!',
+        return (jsonify({'error': f'Free downloads mukammal — account banayein',
                          'login_required': True, 'guest_limit': True,
                          'limit': _gl}), 403), None
     return None, _gdev
@@ -21760,7 +21939,7 @@ def api_ai_image_list192():
             except Exception:
                 path = None
         if not path:
-            return jsonify({'success': False, 'message': 'Pic save nahi ho saki — thodi dair baad try karein.'})
+            return jsonify({'success': False, 'message': 'Pic save nahi ho saki.'})
         try:
             try:
                 text = _ocr_image198(path)
@@ -21772,7 +21951,7 @@ def api_ai_image_list192():
             except Exception:
                 pass
         if text is None:
-            return jsonify({'success': False, 'message': 'Pic parhne wala system (OCR) abhi server par available nahi hai.'})
+            return jsonify({'success': False, 'message': 'Pic parhne wala system available nahi hai.'})
         # Update 198 (Item 5): QUALITY GATE pehle —
         # jo line asal naam hi nahi (brand/bezel,
         # symbol-tukre, 1 aam lafz) wo SEARCH tak
@@ -21785,7 +21964,7 @@ def api_ai_image_list192():
                 _lines.append(_g)
         if not _lines:
             return jsonify({'success': False,
-                            'message': 'Photo se naam saaf nahi parha ja saka — poster/list ka qareebi aur saaf photo bhejein (poori TV screen ki bajaye sirf naam wale hisse ka).'})
+                            'message': 'Photo se naam nahi parha gaya — saaf photo bhejein.'})
         _cands = []
         _notfound = []
         _used = set()
@@ -22530,7 +22709,7 @@ def api_ai_command():
                             'login_required': True}), 403
         _ai_guest_device = _guest_device_id()
         if _guest_count(_ai_guest_device) >= _gl:
-            return jsonify({'error': f'Guest ke {_gl} free downloads pure ho gaye — ab account banayein!',
+            return jsonify({'error': f'Free downloads mukammal — account banayein',
                             'login_required': True, 'guest_limit': True,
                             'limit': _gl}), 403
 
@@ -23158,7 +23337,7 @@ def api_ai_command():
             and not parsed.get('count') and not parsed.get('episodes') \
             and (not parsed.get('title') or parsed.get('title') == 'Video'):
         return jsonify({'success': True, 'intent': 'chat',
-                        'message': 'Samajh nahi aya — download ke liye video ka naam likhein, jaise "Ertugrul episode 1", "Atif Aslam new song" ya "Hindi full movie".'})
+                        'message': 'Samajh nahi aya — video ka naam likhein.'})
 
     # Update 103: APK mein downloads PHONE par — episodes pehle yahin
     # resolve karke list wapas; server job nahi banti (bot-check se
@@ -23576,7 +23755,7 @@ def api_ai_image():
                             'login_required': True}), 403
         _img_guest_device = _guest_device_id()
         if _guest_count(_img_guest_device) >= _gl:
-            return jsonify({'error': f'Guest ke {_gl} free downloads pure ho gaye — ab account banayein!',
+            return jsonify({'error': f'Free downloads mukammal — account banayein',
                             'login_required': True, 'guest_limit': True,
                             'limit': _gl}), 403
     if not feature_enabled('ai_enabled'):
@@ -23615,7 +23794,7 @@ def api_ai_image():
                 path = None
         if not path:
             return jsonify({'success': False,
-                            'message': 'Pic save nahi ho saki — server ki jagah ka masla hai, thodi dair baad try karein.'})
+                            'message': 'Pic save nahi ho saki.'})
         try:
             try:
                 text = _ocr_image(path)
@@ -23628,11 +23807,11 @@ def api_ai_image():
                 pass
         if text is None:
             return jsonify({'success': False,
-                            'message': 'Pic parhne wala system (OCR) abhi server par available nahi hai — video ka naam likh kar command dein.'})
+                            'message': 'Pic parhne wala system available nahi hai.'})
         cand = _ocr_pick_title(text)
         if len(cand.split()) < 2:
             return jsonify({'success': False,
-                            'message': 'Pic se video ka naam saaf nahi parha ja saka — naam wali jagah saaf dikh rahi ho to dobara try karein, warna naam likh dein.'})
+                            'message': 'Pic se naam nahi parha gaya — naam likh dein.'})
         parsed = {'raw': cand, 'intent': 'download', 'title': cand.title(),
                   'episodes': [], 'quality': str(data.get('quality') or '360p'),
                   'format': 'mp3' if data.get('format') == 'mp3' else 'mp4',
@@ -23663,7 +23842,7 @@ def api_ai_image():
                                     f"Download start kar di hai. Job ID: {jid}")})
     except Exception:
         return jsonify({'success': False,
-                        'message': '😔 Pic parhne mein masla aa gaya — dobara try karein, ya video ka naam likh kar command dein.'})
+                        'message': '😔 Pic parhne mein masla aa gaya.'})
 
 
 @app.route('/api/ai/jobs/<job_id>/stop-item', methods=['POST'])
