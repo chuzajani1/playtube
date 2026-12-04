@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 128  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 129  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -585,7 +585,8 @@ def signup_verify():
     session['user_id'] = user_id
     session['username'] = username
     return jsonify({'success': True,
-                    'user': {'id': user_id, 'username': username, 'email': email}})
+                    'user': {'id': user_id, 'username': username, 'email': email},
+                    'auth_token': _auth218_issue(user_id)})
 
 
 @app.route('/api/forgot-password/reset', methods=['POST'])
@@ -658,6 +659,24 @@ def init_db():
             count INTEGER NOT NULL DEFAULT 0,
             updated TEXT
         )
+    ''')
+
+    # Update 218: app ke liye long-lived login token —
+    # DB mein SIRF hash rehta hai, asal token sirf
+    # issue ke waqt jawab mein jata hai. APK update
+    # par WebView cookie ur jaye to app is token se
+    # khamoshi se session wapas bana leti hai.
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS auth_tokens218 (
+            user_id INTEGER NOT NULL,
+            token_hash TEXT NOT NULL,
+            created_at REAL NOT NULL,
+            expires_at REAL NOT NULL
+        )
+    ''')
+    cursor.execute('''
+        CREATE INDEX IF NOT EXISTS idx_auth_tokens218_hash
+        ON auth_tokens218 (token_hash)
     ''')
 
     conn.commit()
@@ -2636,11 +2655,20 @@ function v4GoBack191(){
     const _sh = v4$('v4-sheetwrap'); if(_sh && _sh.classList.contains('open')){ v4CloseSheet(); return 'step'; }
     const _sw = v4$('v4-searchwrap'); if(_sw && _sw.classList.contains('open')){ v4SearchExit191(); return 'step'; }
     const _so = v4$('v4-shorts'); if(_so && _so.classList.contains('open')){ v4CloseShorts(); return 'step'; }
+    /* Update 218: file-player overlay aur card
+       menu bhi EK step hain (191 ki chain mein ye
+       do paratein reh gayi theen). */
+    const _pw = v4$('v4-playerwrap'); if(_pw && _pw.classList.contains('open')){ v4ClosePlayer(); return 'step'; }
+    const _cm = v4$('v4-card-menu198'); if(_cm && _cm.classList.contains('open')){ v4CardMenuClose198(); return 'step'; }
     if(v4State.view === 'home' && v4SearchState.q){ v4SearchExit191(); return 'step'; }
     if(v4State.view === 'watch'){ v4Back(); return 'step'; }
     if(v4State.view === 'downloading'){ v4Show('downloads'); return 'step'; }
     if(v4State.view === 'failed'){ v4Show('downloads'); return 'step'; }
-    if(v4State.view === 'drama199'){ v4Show(v4Emp199.priv216 ? 'private216' : 'empire199'); return 'step'; }
+    /* Update 218: drama page par episodes khuli
+       hon to pehla step DRAMA PAGE par wapas hai,
+       seedha Empire par NAHI (191 yahan ek step
+       chhalang lagata tha). */
+    if(v4State.view === 'drama199'){ if(v4Emp199.epsQ216){ v4EmpBack216(); } else { v4Show(v4Emp199.priv216 ? 'private216' : 'empire199'); } return 'step'; }
     if(v4State.view === 'private216'){ v4Show('profile'); return 'step'; }
     if(v4State.view === 'empire199'){ v4Show('home'); return 'step'; }
     if(v4State.view !== 'home'){ v4Show((v4PrevView && v4PrevView !== v4State.view) ? v4PrevView : 'home'); return 'step'; }
@@ -2660,6 +2688,12 @@ function v4Show(view){
     if(view !== 'downloads' && v4State.view === 'downloads' && v4DlSel.on){ v4DlSelectMode(); return; }
     if(view !== 'failed' && v4State.view === 'failed' && v4FailSel187.on){ v4FailSelectMode187(); return; }
   }catch(e){}
+  /* Update 218 (Item 5): jane wali view ki halat
+     (scroll + content ki pehchan) mehfooz kar lo —
+     wapas ane par wahi jagah mile, dobara load
+     NAHI. Pehle se mehfooz snapshot bhi yahin
+     disk par likha jata hai. */
+  try{ if(view !== v4State.view) v4VSSave218(v4State.view); }catch(e){}
   v4CloseAllOverlays();
   /* Update 186 (FIX 1): navigation watchdog — Shorts
      ke ilawa kisi bhi view par jana Shorts ki KUL
@@ -2679,7 +2713,7 @@ function v4Show(view){
     if(v4FrameId && v4State.view === 'watch' && view !== 'ai' && v4State.settings.autoMini !== false) v4MiniOn();
     else { v4MiniOff(); v4FrameStop(); }
   } else v4MiniOff();
-  if(view === 'home' && v4State.view === 'home'){ v4FeedSession = Math.random().toString(36).slice(2, 10); const hh = v4$('v4-home-heading'); if(hh) hh.textContent = 'Trending Videos'; v4SearchState.q = ''; v4RenderSearchBar(); v4SetSearchBoxes(''); v4LoadFeed('v4-home-feed', 'trending videos'); try{ v4HomeShorts196(); }catch(e){} try{ v4EmpireShelf199(); }catch(e){} }
+  if(view === 'home' && v4State.view === 'home'){ window._v4HomeReshow218 = 1; v4FeedSession = Math.random().toString(36).slice(2, 10); const hh = v4$('v4-home-heading'); if(hh) hh.textContent = 'Trending Videos'; v4SearchState.q = ''; v4RenderSearchBar(); v4SetSearchBoxes(''); v4LoadFeed('v4-home-feed', 'trending videos'); try{ v4HomeShorts196(); }catch(e){} try{ v4EmpireShelf199(); }catch(e){} }
   const rb = v4$('v4-refresh-btn'); if(rb) rb.style.display = (view === 'home' || view === 'youtube' || view === 'music') ? 'block' : 'none';
   document.querySelectorAll('.v4-view').forEach(function(s){ s.classList.remove('active'); });
   const el = v4$('v4-view-' + view); if(el) el.classList.add('active');
@@ -2712,6 +2746,10 @@ function v4Show(view){
   if(view === 'youtube' && !v4State.loadedYt){ v4State.loadedYt = 1; v4LoadFeed('v4-youtube-feed', 'trending videos'); }
   if(view === 'music' && !v4State.loadedMu){ v4State.loadedMu = 1; v4LoadFeed('v4-music-feed', 'trending songs'); }
   if((view === 'social' || view === 'more') && !v4State.platsDone) v4RenderPlats();
+  /* Update 218: back-depth native ko batao +
+     is view ki mehfooz scroll jagah wapas karo
+     (content ki pehchan mile tab hi). */
+  try{ v4VSOnShow218(view); }catch(e){}
 }
 
 /* ============================================================
@@ -2759,6 +2797,23 @@ async function v4EmpireShelf199(){
 }
 function v4OpenEmpire199(cat){
   v4Emp199.priv216 = false;
+  /* Update 218 (Item 5): mehfooz Empire halat ho
+     (isi session ki ya pichli bandish se disk
+     wali) aur category wahi ho to WAHI list/scroll
+     foran wapas — zero loading. Category mukhtalif
+     ho to purani saaf shuruaat hi sahi. */
+  if(v4EmpRestore218(cat || 'all')){
+    v4Show('empire199');
+    document.querySelectorAll('#v4-emp-chips199 .v4-chip').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-ec') === v4Emp199.cat);
+    });
+    const sb2 = v4$('v4-emp-q199'); if(sb2) sb2.value = v4Emp199.q || '';
+    v4EmpApplyCat200();
+    v4EmpApplyMode216();
+    const _sv218 = v4VS218.views['empire199'];
+    if(_sv218) setTimeout(function(){ window.scrollTo(0, _sv218.y || 0); }, 40);
+    return;
+  }
   v4Emp199.cat = cat || 'all'; v4Emp199.q = ''; v4Emp199.page = 0; v4Emp199.seen = {};
   v4Show('empire199');
   document.querySelectorAll('#v4-emp-chips199 .v4-chip').forEach(function(b){
@@ -3130,6 +3185,21 @@ function v4EmpGuestBlock213(n){
   if(n) v4EmpRowMsg199(n, 'Guest limit khatam — pehle account banayein');
   return true;
 }
+/* Update 218: movie file ka saaf Playza naam —
+   title + variant (masalan Hope_(720p x264).mkv). */
+function v4EmpMovieFile218(title, head){
+  const base = String(title || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  const suf = String(head || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  return ((base + '_(' + suf + ')').slice(0, 90)).trim() + '.mkv';
+}
+/* Update 218: single-file archive (series part
+   file waghera) ka naam — archive ke asal file
+   label se (size bracket hata kar). */
+function v4EmpSingleFile218(label){
+  let base = String(label || '').replace(/\[[^\]]*\]\s*$/, '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  if(!base) base = 'Playza Video';
+  return base.slice(0, 90).trim() + '.mkv';
+}
 function v4EmpDl199(n){
   const dr = v4Emp199.drama; if(!dr) return;
   if(!(window.PlayTubeApp && PlayTubeApp.empireDownload)){
@@ -3141,6 +3211,33 @@ function v4EmpDl199(n){
      jo aam download par ata hai. */
   if(v4EmpGuestBlock213(n)) return;
   const lk = v4Emp199.links[n] || {};
+  /* Update 218: SINGLE-FILE archive ki download —
+     episode nahi, seedhi EK file (movie variant
+     ya complete-series ka part-file). Payload
+     wahi MD wala hai; native 'single' dekh kar
+     record ka title baghair 'Episode 0' ke
+     rakhta hai. */
+  if(v4Emp199.single218 && n === 1 && (lk.hub || lk.gd)){
+    const qq = v4Emp199.qq216 || {};
+    const sPayload = {
+      title: dr.title, ep: 0, quality: v4Emp199.quality,
+      poster: dr.poster || '',
+      lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
+      md: 1, hub: lk.hub || '', gd: lk.gd || '', zip: 0, single: 1,
+      /* Update 218 (Item 8): Private section se
+         shuru — record sirf PIN folder mein. */
+      priv: v4Emp199.priv216 ? 1 : 0,
+      sizeBytes: v4EmpSizeBytes203(lk.size),
+      file: qq.movie ? v4EmpMovieFile218(dr.title, qq.head || qq.q)
+                     : v4EmpSingleFile218(v4Emp199.single218.file)
+    };
+    try{
+      const sid = PlayTubeApp.empireDownload(JSON.stringify(sPayload));
+      if(sid){ v4Emp199.rows[n] = {id: sid, file: sPayload.file}; v4EmpRowMsg199(n, 'Line mein hai…'); try{ v4EmpPollTick199(); }catch(e){} }
+      else v4EmpRowMsg199(n, 'Download start nahi ho saka');
+    }catch(e){ v4EmpRowMsg199(n, 'Download start nahi ho saka'); }
+    return;
+  }
   /* Update 216: naye source ki entry — hub (asal
      file page) + gd (backup mirror) record par jate
      hain; asal seedha link phone par tap ke waqt
@@ -3152,6 +3249,7 @@ function v4EmpDl199(n){
       poster: dr.poster || '',
       lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
       md: 1, hub: lk.hub || '', gd: lk.gd || '', zip: 0,
+      priv: v4Emp199.priv216 ? 1 : 0,
       sizeBytes: v4EmpSizeBytes203(lk.size),
       file: v4EmpFile199(dr.title, n, v4EmpQNum213())
     };
@@ -3181,6 +3279,7 @@ function v4EmpDl199(n){
     /* Update 213: native ko ishara — apne verified
        store se seed lo (asal link + size wahi se). */
     vrf: v4EmpVerified213(n) ? 1 : 0,
+    priv: v4Emp199.priv216 ? 1 : 0,
     file: v4EmpFile199(dr.title, n, v4EmpQNum213())
   };
   /* Update 213: verifier ne is quality par is
@@ -3225,7 +3324,7 @@ function v4EmpOpen216(slug, priv){
   v4OpenDrama199(slug);
 }
 function v4EmpBack216(){
-  if(v4Emp199.epsQ216){ v4Emp199.epsQ216 = ''; v4EmpStopPoll199(); v4EmpRenderDrama216(); return; }
+  if(v4Emp199.epsQ216){ v4Emp199.epsQ216 = ''; v4Emp199.single218 = null; v4EmpStopPoll199(); v4EmpRenderDrama216(); try{ v4BackDepthReport218(); }catch(e){} return; }
   v4Show(v4Emp199.priv216 ? 'private216' : 'empire199');
 }
 function v4EmpApplyMode216(){
@@ -3318,10 +3417,19 @@ function v4EmpRenderDrama216(){
   if(qs.length){
     h += '<div class="emp216-sect">Download</div>';
     qs.forEach(function(qq, qi){
-      h += '<div class="emp216-qblock"><div class="emp216-qhead"><b>' + v4EmpEsc199(qq.q) + '</b>'
-        + (qq.perEp ? '<span>' + v4EmpEsc199(qq.perEp) + ' / Episode</span>' : '') + '</div>'
+      /* Update 218: movie variant block — heading
+         poora asal label (variant + size), button
+         'Download'; pehchan qq.q ki jagah poora
+         label (ek hi resolution ke kai variants
+         ho sakte hain). */
+      const _mv218 = !!qq.movie;
+      const _key218 = _mv218 ? (qq.label || qq.q) : qq.q;
+      const _head218 = _mv218 ? (qq.head || qq.q) : qq.q;
+      const _sz218 = _mv218 ? (qq.size || '') : (qq.perEp ? qq.perEp + ' / Episode' : '');
+      h += '<div class="emp216-qblock"><div class="emp216-qhead"><b>' + v4EmpEsc199(_head218) + '</b>'
+        + (_sz218 ? '<span>' + v4EmpEsc199(_sz218) + '</span>' : '') + '</div>'
         + '<div class="emp216-btnrow">'
-        + (qq.single ? '<button class="emp216-grad" onclick="v4EmpOpenEps216(&quot;' + v4EmpEsc199(qq.q) + '&quot;)">Single Episode</button>' : '')
+        + (qq.single ? '<button class="emp216-grad" onclick="v4EmpOpenEps216(&quot;' + v4EmpEsc199(_key218) + '&quot;)">' + (_mv218 ? 'Download' : 'Single Episode') + '</button>' : '')
         + (qq.zip ? '<button class="emp216-outl" onclick="v4EmpZip216(' + qi + ', this)">Zip [' + v4EmpEsc199(qq.zipSize || '') + ']</button>' : '')
         + '</div><div class="v4-emp-epmsg199" id="v4-emp-zipmsg' + qi + '"></div></div>';
     });
@@ -3344,9 +3452,12 @@ async function v4EmpOpenEps216(q){
   const dr = v4Emp199.drama; if(!dr) return;
   const qs = dr.qualities || [];
   let qq = null;
-  qs.forEach(function(x){ if(x.q === q) qq = x; });
+  /* Update 218: movie block ki pehchan poora label
+     hai (x.label), series ki sirf quality (x.q). */
+  qs.forEach(function(x){ if(x.q === q || x.label === q) qq = x; });
   if(!qq || !qq.single) return;
-  v4Emp199.quality = q; v4Emp199.epsQ216 = q;
+  v4Emp199.quality = qq.q; v4Emp199.epsQ216 = qq.q;
+  v4Emp199.qq216 = qq; v4Emp199.single218 = null;
   const body = v4$('v4-drama-body199');
   if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes load ho rahi hain…</p>';
   try{
@@ -3356,6 +3467,31 @@ async function v4EmpOpenEps216(q){
     v4Emp199.links = {}; v4Emp199.rows = {};
     d.eps.forEach(function(e){ v4Emp199.links[e.n] = {size: e.size || '', hub: e.hub || '', gd: e.gd || ''}; });
     dr.episodes = d.eps.length;
+    /* Update 218: SINGLE-FILE archive (movie ka
+       variant, ya complete-series ka part-file) —
+       ek hi row wali screen; row ka Download wahi
+       proven MD machinery chalata hai. */
+    if(d.eps.length === 1 && d.eps[0].file){
+      const e1 = d.eps[0];
+      v4Emp199.single218 = e1;
+      const _tt218 = (dr.info && dr.info.name) || dr.title;
+      const _row218 = qq.movie
+        ? (_tt218 + ' — ' + (qq.head || qq.q))
+        : String(e1.file || '').replace(/\[[^\]]*\]\s*$/, '').trim();
+      body.innerHTML = '<div class="emp216-wrap">'
+        + '<button class="v4-btn2" onclick="v4EmpBack216()">← Drama page</button>'
+        + '<div class="emp216-title" style="font-size:17px">' + v4EmpEsc199(_tt218) + ' — ' + v4EmpEsc199(qq.head || qq.q) + '</div>'
+        + '<div class="emp216-meta">' + (qq.movie ? 'Movie' : 'Complete Series') + (e1.size ? ' · ' + v4EmpEsc199(e1.size) : '') + '</div>'
+        + '<div class="v4-emp-eprow199" id="v4-emp-ep1">'
+        + '<span class="v4-emp-eptitle199">' + v4EmpEsc199(_row218) + ' <span class="v4-emp-epsize199" id="v4-emp-size1">' + (e1.size ? '· ' + v4EmpEsc199(e1.size) : '') + '</span></span>'
+        + '<span class="v4-emp-epact199" id="v4-emp-act1"><button class="v4-emp-dlbtn199" onclick="v4EmpDl199(1)">Download</button></span></div>'
+        + '<div class="v4-emp-epbar199" id="v4-emp-bar1" style="display:none"><div id="v4-emp-barf1"></div></div>'
+        + '<div class="v4-emp-epmsg199" id="v4-emp-msg1"></div>'
+        + '</div>';
+      v4EmpStartPoll199();
+      try{ v4BackDepthReport218(); }catch(e){}
+      return;
+    }
     let rows = '';
     d.eps.forEach(function(e){
       const n = e.n;
@@ -3372,6 +3508,7 @@ async function v4EmpOpenEps216(q){
       + '<button class="v4-emp-allbtn199" style="margin:10px 0" onclick="v4EmpDlAll199()">Sab Episodes Download</button>'
       + rows + '</div>';
     v4EmpStartPoll199();
+    try{ v4BackDepthReport218(); }catch(e){}
   }catch(e){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi khulein — connection check karein.</p>'; }
 }
 function v4EmpZipFile216(title, season, q){
@@ -3394,6 +3531,7 @@ async function v4EmpZip216(qi, btn){
       title: dr.title, ep: 0, quality: qq.q, poster: dr.poster || '',
       lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
       md: 1, hub: d.zip.hub || '', gd: d.zip.gd || '', zip: 1,
+      priv: v4Emp199.priv216 ? 1 : 0,
       sizeBytes: Math.round((d.zip.sizeMB || 0) * 1048576),
       file: v4EmpZipFile216(dr.title, (dr.info && dr.info.season) || 1, qq.q)
     };
@@ -3659,25 +3797,11 @@ function v4EmpPollTick199(){
     } else if(p.status === 'failed'){
       if(bar) bar.style.display = 'none';
       act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpRetry199(' + n + ')">Dobara try</button>';
-      /* Update 204: fail ki asal wajah (rdiag) error
-         ke neeche chhoti GREY line mein — user ke
-         screenshot se asal sabab samajh aye ga.
-         Update 212: wajah EK hi dafa — 205 se
-         diag error ke ANDAR bhi jama hoti hai
-         ("... | diag"), to rdiag ka alag append
-         use DOHRA kar deta tha (device saboot:
-         gate-failed wali line do dafa chipki
-         hui ayi). v4DiagOnce212 wahi hissa
-         wapas karta hai jo pehle se dikh rahe
-         text mein NA ho. */
-      const _em204 = p.error || 'Download fail ho gaya';
-      const _mm204 = v4$('v4-emp-msg' + n);
-      const _dg204 = (p.emp && p.rdiag) ? v4DiagOnce212(_em204, p.rdiag) : '';
-      if(_mm204){
-        _mm204.innerHTML = v4Esc(_em204) + (_dg204 ? '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(_dg204) + '</div>' : '');
-      } else {
-        v4EmpRowMsg199(n, _em204);
-      }
+      /* Update 218: fail par SIRF saaf line — asal
+         wajah (error/rdiag) andar ke log ke liye
+         hai, row par kabhi NAHI (user: lambay
+         technical jumlay khatam). */
+      v4EmpRowMsg199(n, 'Download nahi ho saki');
     } else if(p.status === 'paused'){
       if(bar) bar.style.display = 'none';
       act.innerHTML = '<button class="v4-emp-dlbtn199" data-pid="' + pid207 + '" data-act="resume" onclick="v4EmpRowAct207(this,' + n + ')">▶ Continue</button>';
@@ -3713,20 +3837,16 @@ function v4EmpPollTick199(){
         + '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid207 + '" data-act="cancel" onclick="v4EmpRowAct207(this,' + n + ')">✕</button></span>';
       if(p.phase === 'resolve'){
         if(bar) bar.style.display = 'none';
-        v4EmpRowMsg199(n, p.rstage || 'Link tayyar ho raha hai…');
-        /* Update 212 (D): check/resolve jitni
-           der le — LIVE seconds usi text ke sath. */
-        const _sp212a = v4StuckSpan212(p);
-        if(_sp212a){ const _mm212a = v4$('v4-emp-msg' + n); if(_mm212a) _mm212a.innerHTML += _sp212a; }
+        /* Update 218: resolve ka EK hi saaf text —
+           na stage ki jargon, na seconds. */
+        v4EmpRowMsg199(n, 'Shuru ho raha hai…');
       } else if(p.status === 'waiting' || p.status === 'starting'){
         if(bar) bar.style.display = 'none';
-        /* Update 208: line mein hone ki WAJAH bhi —
-           Wi-Fi gate / net-wait ki note record se. */
-        v4EmpRowMsg199(n, p.waitNote || 'Line mein hai…');
-        /* Update 212 (D): line ke intezar ki
-           LIVE seconds bhi. */
-        const _sp212b = v4StuckSpan212(p);
-        if(_sp212b){ const _mm212b = v4$('v4-emp-msg' + n); if(_mm212b) _mm212b.innerHTML += _sp212b; }
+        /* Update 218: line wali halat ka saaf text
+           (waitNote ab native se hi chhota ata
+           hai — Net/Wi-Fi ka intezar), starting
+           par shuru wali line. Seconds NAHI. */
+        v4EmpRowMsg199(n, p.status === 'starting' ? 'Shuru ho raha hai…' : (p.waitNote || 'Line mein hai…'));
       } else {
         if(bar) bar.style.display = '';
         const pct = p.percent || 0;
@@ -3737,11 +3857,11 @@ function v4EmpPollTick199(){
         /* Update 208: DM line mein / net ke intezar
            mein atki item ki wajah bhi yahin — 0%
            kabhi baghair wajah ke nahi dikhta.
-           Update 212 (D): usi note ke andar LIVE
-           seconds bhi (DM intezar ki ghari). */
+           Update 218: note ab chhota saaf text hai
+           aur seconds NAHI judte. */
         if(p.waitNote){
           const _mm208 = v4$('v4-emp-msg' + n);
-          if(_mm208) _mm208.innerHTML += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>';
+          if(_mm208) _mm208.innerHTML += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
         }
       }
     }
@@ -3750,7 +3870,7 @@ function v4EmpPollTick199(){
 function v4EmpRetry199(n){
   const row = v4Emp199.rows[n];
   if(row && row.id && window.PlayTubeApp && PlayTubeApp.phoneDlRetry){
-    try{ PlayTubeApp.phoneDlRetry(row.id); v4EmpRowMsg199(n, 'Dobara line mein hai…'); /* Update 207: fauran nayi halat paint karo (just now). */ try{ v4EmpPollTick199(); }catch(e){} return; }catch(e){}
+    try{ PlayTubeApp.phoneDlRetry(row.id); v4EmpRowMsg199(n, 'Line mein hai…'); /* Update 207: fauran nayi halat paint karo (just now). Update 218: line wali saaf line. */ try{ v4EmpPollTick199(); }catch(e){} return; }catch(e){}
   }
   v4EmpDl199(n);
 }
@@ -7355,12 +7475,15 @@ function v4AiQueueList(live){
 function v4QueueRowHtml(q){
   let t2 = '', btns = '';
   if(q.st === 'failed'){
-    t2 = '<span style="color:var(--v4danger)">Fail ho gaya — AI folder se dobara try karein</span>' + (q.err ? ' • ' + v4Esc(v4FriendlyDlErr196(q.err)) : '');
+    /* Update 218: fail par sirf saaf line — asal
+       wajah (q.err) row par NAHI. */
+    t2 = '<span style="color:var(--v4danger)">Download nahi ho saki</span>';
   } else if(q.st === 'held'){
     t2 = '⏸ Ruki hui hai — AI wali download' + (q.quality ? ' • ' + v4Esc(q.quality) : '');
     btns = '<button class="v4-roundbtn teal" title="Chalayein" data-job="' + v4Esc(q.jobKey) + '" data-idx="' + q.idx + '" onclick="v4QueueToggle(this, false)">▶</button>';
   } else {
-    t2 = '⏳ Waiting — bari aane par start hogi (AI wali)' + (q.quality ? ' • ' + v4Esc(q.quality) : '');
+    /* Update 218: line wali saaf line. */
+    t2 = 'Line mein hai…';
     btns = '<button class="v4-roundbtn" title="Rok dein" data-job="' + v4Esc(q.jobKey) + '" data-idx="' + q.idx + '" onclick="v4QueueToggle(this, true)">❚❚</button>';
   }
   if(v4ActSel.on){
@@ -7457,7 +7580,9 @@ function v4FailSelectAll187(){
 }
 function v4FailQueueRowHtml187(q){
   const fk = 'q:' + q.jobKey + ':' + q.idx;
-  const t2 = '<span style="color:var(--v4danger)">Fail ho gaya — AI wali download</span>' + (q.err ? ' • ' + v4Esc(v4FriendlyDlErr196(q.err)) : '');
+  /* Update 218: fail par sirf saaf line — asal
+     wajah (q.err) row par NAHI. */
+  const t2 = '<span style="color:var(--v4danger)">Download nahi ho saki</span>';
   if(v4FailSel187.on){
     const isS = !!v4FailSel187.set[fk];
     return '<div class="v4-dlrow' + (isS ? ' sel' : '') + '" data-lp187="fail" data-fk="' + v4Esc(fk) + '" onclick="v4FailToggle187(this)" style="cursor:pointer"><span class="v4-check' + (isS ? ' on' : '') + '">✓</span><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
@@ -7625,20 +7750,20 @@ function v4PhoneRowHtml(p){
   const _etot215 = (parseFloat(p.totalMB) > 0 ? p.totalMB : (p.emp && p.empSizeMB ? p.empSizeMB : (p.emp ? '?' : (p.totalMB || '?'))));
   if(p.status === 'running'){
     if(p.emp && p.phase === 'resolve'){
-      /* Update 208: resolve marhale mein numbers
-         wali line (0 / ? MB • 0%) jhooti lagti thi —
-         Downloads row par bhi asal resolver stage
-         hi dikhe (drama row pehle se yahi karti
-         hai). */
-      t2 = v4Esc(p.rstage || 'Link tayyar ho raha hai…') + (p.quality ? ' • ' + v4Esc(p.quality) : '') + v4StuckSpan212(p);
+      /* Update 218: resolve marhale mein SIRF
+         saaf line — na stage jargon, na quality
+         suffix, na seconds (208/212 wali shaklein
+         user ko lambi/technical lagti theen). */
+      t2 = 'Shuru ho raha hai…';
     } else {
       t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + (p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '');
     }
     /* Update 208: DM line mein / net ke intezar
        mein atki item ki wajah (waitNote) bhi yahin —
        0% kabhi baghair wajah ke nahi dikhta.
-       Update 212 (D): note ke andar LIVE seconds. */
-    if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>';
+       Update 218: note chhota saaf text, seconds
+       NAHI judte. */
+    if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'paused'){
     t2 = '⏸ Pause hai — ' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
@@ -7649,14 +7774,19 @@ function v4PhoneRowHtml(p){
     else if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
     btns = '<button class="v4-roundbtn teal" title="Dobara chalayein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="resume">▶</button>';
   } else if(p.status === 'starting'){
-    t2 = 'Shuru ho raha hai...' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + v4StuckSpan212(p);
+    /* Update 218: sirf saaf line — na quality
+       suffix, na seconds. Pehla data ane ka
+       intezar wali lambi line khatam; asal
+       downloading line hi kaafi hai. */
+    t2 = 'Shuru ho raha hai…';
     btns = '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'waiting'){
     /* Update 208: waiting ki wajah record par ho
-       (Wi-Fi gate / net-wait) to wahi dikhe —
-       aam 'bari ayegi' wali line sirf tab jab koi
-       rukawat hi na ho. */
-    t2 = (p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par khud start hogi') + (p.quality ? ' • ' + v4Esc(p.quality) : '') + v4StuckSpan212(p);
+       (Wi-Fi gate / net-wait) to wahi dikhe.
+       Update 218: aam halat mein sirf 'Line mein
+       hai…' — lambi 'bari ayegi' wali line aur
+       seconds khatam. */
+    t2 = (p.waitNote ? v4Esc(p.waitNote) : 'Line mein hai…');
     /* Update 210: waiting row par Pause bhi —
        item abhi line mein hai; Pause use
        promotion se bahar rakh deta hai (native
@@ -7665,24 +7795,12 @@ function v4PhoneRowHtml(p){
        hai. ✕ intezar khatam kar deta hai. */
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'failed'){
-    /* Update 196 (Item 2): Fail page par asal wajah
-       saaf alfaz mein (pehle yahan sirf 'Fail ho
-       gaya' ki mustaqil line thi, wajah kahin nahi
-       dikhti thi). */
-    const _fe212 = v4FriendlyDlErr196(p.error);
-    t2 = '<span style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(_fe212) + '</span>';
-    /* Update 204: Empire fail par asal wajah (rdiag)
-       error ke neeche chhoti GREY line mein — 202 ki
-       cdiag line wali hi style.
-       Update 208 (Item D-iii): ye grey line AB HAR
-       fail item ki hai, sirf Empire ki nahi — aam
-       download ki asal wajah (engine ne rdiag mein
-       likhi hoti hai) bhi yahin dikhti hai.
-       Update 212: wajah EK hi dafa — diag pehle
-       se dikh rahe (friendly) text ke andar ho
-       to alag line NAHI (v4DiagOnce212). */
-    const _dg212 = v4DiagOnce212(_fe212, p.rdiag);
-    if(_dg212) t2 += '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(_dg212) + '</div>';
+    /* Update 218: fail par SIRF 'Download nahi ho
+       saki' — asal wajah (error/rdiag) andar ke
+       log ke liye hai, row par kabhi NAHI. 196/
+       204/208/212 ki friendly-wajah + grey diag
+       lines user ko technical lagti theen. */
+    t2 = '<span style="color:var(--v4danger)">Download nahi ho saki</span>';
     btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
   } else {
     t2 = 'Band kar diya';
@@ -8301,6 +8419,18 @@ function v4PhoneDlRender(){
   if(v4NativeMode() && window.PlayTubeApp && PlayTubeApp.phoneDlState){
     try{ live = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
   }
+  /* Update 218 (Item 8): Private (18+) section se
+     shuru Empire records (empPriv) KHULI surfaces
+     ke liye alag — neeche ki active/bad/queue/
+     ginati/badge sab sirf liveOpen se banti hai;
+     na title, na poster, na ginati ka leak. Stored
+     loop phir bhi POORI live par chalta hai taake
+     in ki mukammal file priv:1 ke sath mehfooz ho
+     (PIN folder ki stored list wahi dikhati hai,
+     aam Done list s.priv wali pehle hi chhodti
+     hai). */
+  const liveOpen218 = live.filter(function(p){ return !p.empPriv; });
+  window._v4PrivLive218 = live.filter(function(p){ return p.empPriv; });
   let stored = []; try{ stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
   let changed = false;
   live.forEach(function(p){
@@ -8317,6 +8447,10 @@ function v4PhoneDlRender(){
       /* Update 207: poster bhi stored record mein —
          Done list ki row par asal pic isi se ati hai. */
       if(_ex202 && p.empPoster && !_ex202.poster){ _ex202.poster = p.empPoster; changed = true; }
+      /* Update 218 (Item 8): purana stored record
+         priv jhande ke baghair ban gaya ho to ab
+         laga do — aam Done list se foran gayab. */
+      if(_ex202 && p.empPriv && !_ex202.priv){ _ex202.priv = 1; changed = true; }
       /* Update 208 (Item E): app band hone se beech
          mein ruka convert — live done record par
          error + cdiag mehfooz hota hai (native
@@ -8326,7 +8460,7 @@ function v4PhoneDlRender(){
          callback se ata tha — app mar jaye to
          convert ka koi nishan hi nahi bachta tha. */
       if(_ex202 && p.emp && p.error && !_ex202.empErr){ _ex202.empErr = p.error; _ex202.empDiag = p.cdiag || ''; changed = true; }
-      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || ''}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; /* Update 213: Empire ki mukammal download bhi USI guest ginati mein — is ki videoId nahi hoti, is liye fileName hi is ki pakki pehchan hai (har drama+episode+quality ki alag file). Pehle '' jata tha aur v4GuestPhoneDone fauran wapas ho jati thi — Empire ki ginati kabhi lagti hi nahi thi. */ if(!p.already) v4GuestPhoneDone(p.videoId || (p.emp ? (p.fileName || '') : '')); }
+      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || '', priv: p.empPriv ? 1 : 0}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; /* Update 213: Empire ki mukammal download bhi USI guest ginati mein — is ki videoId nahi hoti, is liye fileName hi is ki pakki pehchan hai (har drama+episode+quality ki alag file). Pehle '' jata tha aur v4GuestPhoneDone fauran wapas ho jati thi — Empire ki ginati kabhi lagti hi nahi thi. */ if(!p.already) v4GuestPhoneDone(p.videoId || (p.emp ? (p.fileName || '') : '')); }
     }
   });
   if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 50))); }catch(e){} }
@@ -8337,19 +8471,19 @@ function v4PhoneDlRender(){
   /* Update 196 (Item 3): active list pehle tartib
      se — Downloading upar, Waiting beech mein,
      Paused aakhir mein; group ke andar FIFO. */
-  const active = v4DlSortActive196(live.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; }));
-  const bad = live.filter(function(p){ return p.status === 'failed' || p.status === 'stopped'; });
-  const queue = v4AiQueueList(live);
-  window._v4LastLive = live;
+  const active = v4DlSortActive196(liveOpen218.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; }));
+  const bad = liveOpen218.filter(function(p){ return p.status === 'failed' || p.status === 'stopped'; });
+  const queue = v4AiQueueList(liveOpen218);
+  window._v4LastLive = liveOpen218;
   window._v4LastQueue = queue;
   /* Update 191 (Part 11): sheet/native failed ka
      auto-retry scan (AI job wali entries is se bahar). */
-  try{ v4SheetRetryScan191(live); }catch(e){}
+  try{ v4SheetRetryScan191(liveOpen218); }catch(e){}
   /* Update 187 (Part D): sig mein DONO selections bhi —
      pehle selection badalne par sig wohi rehti thi, to
      phone wali rows dobara paint hi nahi hoti theen
      (ginati badal jati, ticks nahi lagte thay). */
-  const sig = live.map(function(p){ return p.id + ':' + p.status; }).join(',') + '#' + stored.length + '#' + queue.map(function(q){ return q.jobKey + ':' + q.idx + ':' + q.st; }).join(',') + '#' + (window._v4SrvSig || '') + '#Q' + ((v4$('v4-dl-filter') || {}).value || '') + '#D' + (v4DlSel.on ? Object.keys(v4DlSel.set).sort().join('.') : 'x') + '#F' + (v4FailSel187.on ? Object.keys(v4FailSel187.set).sort().join('.') : 'x');
+  const sig = liveOpen218.map(function(p){ return p.id + ':' + p.status; }).join(',') + '#' + stored.length + '#' + queue.map(function(q){ return q.jobKey + ':' + q.idx + ':' + q.st; }).join(',') + '#' + (window._v4SrvSig || '') + '#Q' + ((v4$('v4-dl-filter') || {}).value || '') + '#D' + (v4DlSel.on ? Object.keys(v4DlSel.set).sort().join('.') : 'x') + '#F' + (v4FailSel187.on ? Object.keys(v4FailSel187.set).sort().join('.') : 'x');
   if(sig !== window._v4phSig){
     window._v4phSig = sig;
     boxA.innerHTML = (active.length || queue.length || (window._v4SrvActives || []).length) ? v4DlSummaryCardHtml(v4DlSummary(active, queue, window._v4SrvActives || [])) : '';
@@ -8364,7 +8498,7 @@ function v4PhoneDlRender(){
   stored.forEach(function(s){ if(s.priv) return; if(liveKeys[(s.title || '') + '|' + (s.quality || '')]) return; if(_fq192 && (s.title || '').toLowerCase().indexOf(_fq192) < 0) return; doneHtml += v4PhoneStoredRow(s); });
     boxD.innerHTML = doneHtml;
   } else {
-    live.forEach(function(p){
+    liveOpen218.forEach(function(p){
       if(p.status !== 'running') return;
       const row = boxA.querySelector('[data-prow="' + p.id + '"]'); if(!row) return;
       const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = (p.percent || 0) + '%';
@@ -8480,8 +8614,10 @@ function v4DlRowHtml(d, selOn){
   const failed = d.status === 'failed';
   const playAttr = failed ? '' : ' data-id="' + d.downloadId + '" onclick="v4PlayFile(this.dataset.id)"';
   const thumb = '<div class="v4-dlthumb' + (isMusic ? ' music' : '') + '"' + playAttr + '>' + (vid ? v4Img(vid) : '') + (failed ? '' : '<span class="v4-playdot">▶</span>') + '</div>';
+  /* Update 218: server fail row par bhi sirf saaf
+     line — d.error (asal wajah) row par NAHI. */
   const meta = failed
-    ? '<div class="v4-dlmeta" style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(d.error || 'error') + '</div>'
+    ? '<div class="v4-dlmeta" style="color:var(--v4danger)">Download nahi ho saki</div>'
     : '<div class="v4-dlmeta">' + v4Esc([d.quality || d.format || '', v4MB(d.file_size)].filter(Boolean).join(' • ')) + '</div>';
   const info = '<div class="v4-dlinfo"' + playAttr + '><div class="v4-dltitle">' + v4Esc(d.title || '') + '</div>' + meta + '</div>';
   /* Update 187 (Part C): Failed page par server ki fail
@@ -8586,9 +8722,11 @@ function v4DlMiniRow(a){
   if(a.kind === 'phone'){
     const p = a.it, pct = p.percent || 0;
     let meta;
-    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : (p.emp && p.phase === 'resolve' ? v4Esc(p.rstage || 'Link tayyar ho raha hai…') + v4StuckSpan212(p) : '<span data-pdmb>' + v4Esc(v4EmpMbTxt215(p)) + '</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>' : ''));
+    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : (p.emp && p.phase === 'resolve' ? 'Shuru ho raha hai…' : '<span data-pdmb>' + v4Esc(v4EmpMbTxt215(p)) + '</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : ''));
     else if(p.status === 'paused') meta = '⏸ Paused — ' + pct + '%' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : '') + (p.empWait ? v4StuckSpan212(p) : '');
-    else meta = (p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par start hogi') + v4StuckSpan212(p);
+    /* Update 218: line wali halat ka saaf chhota
+       text — na lambi 'bari ayegi' line, na seconds. */
+    else meta = (p.waitNote ? v4Esc(p.waitNote) : 'Line mein hai…');
     /* Update 208 (Item B): Downloads HOME ki is
        preview/mini row mein Empire poster 207 mein
        reh gaya tha — sirf 📱 dikhta tha jabke asal
@@ -8604,7 +8742,7 @@ function v4DlMiniRow(a){
     return '<div class="v4-dlrow">' + (sv.video_id ? v4Img(sv.video_id) : '<span style="width:64px"></span>') + '<div class="tt"><div class="t1">' + v4Esc(sv.title || sv.video_id || '') + '</div><div class="v4-bar"><i style="width:' + pct2 + '%"></i></div><div class="t2">' + v4Esc(meta2) + '</div></div></div>';
   }
   const q = a.it;
-  return '<div class="v4-dlrow"><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + (q.st === 'held' ? '⏸ Ruki hui hai (AI queue)' : '⏳ Queue mein hai — bari aane par start hogi') + '</div></div></div>';
+  return '<div class="v4-dlrow"><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + (q.st === 'held' ? '⏸ Ruki hui hai (AI queue)' : 'Line mein hai…') + '</div></div></div>';
 }
 function v4DlSummaryCardHtml(sum){
   if(!sum || !sum.count) return '';
@@ -11428,7 +11566,18 @@ async function v4RenderPrivate(){
       '<button class="v4-bigbtn" onclick="v4PrivVerify()">Kholein</button>';
     return;
   }
-  body.innerHTML = '<p class="v4-muted">Ye downloads aam Downloads list mein NAHI aati. <button class="v4-btn2" onclick="v4PrivLock()">🔒 Band kar dein</button></p><div id="v4-priv-list"><p class="v4-muted">Load ho raha hai...</p></div>';
+  body.innerHTML = '<p class="v4-muted">Ye downloads aam Downloads list mein NAHI aati. <button class="v4-btn2" onclick="v4PrivLock()">🔒 Band kar dein</button></p><div id="v4-priv-emplive218"></div><div id="v4-priv-list"><p class="v4-muted">Load ho raha hai...</p></div>';
+  /* Update 218 (Item 8): Private section se shuru
+     Empire downloads ki LIVE rows bhi yahin —
+     chal rahi par wahi pause/continue/stop,
+     mukammal par Play + delete. Jab tak ye view
+     khula hai, halat har 2.5s taaza. */
+  v4PrivEmpLiveRender218();
+  if(window._v4PrivPoll218) clearInterval(window._v4PrivPoll218);
+  window._v4PrivPoll218 = setInterval(function(){
+    if(v4State.view !== 'private'){ clearInterval(window._v4PrivPoll218); window._v4PrivPoll218 = null; return; }
+    v4PrivEmpLiveRender218();
+  }, 2500);
   const r = await v4Fetch('/api/downloads-list?scope=private');
   const list = (r.data && r.data.downloads) || [];
   const box = v4$('v4-priv-list'); if(!box) return;
@@ -11439,6 +11588,42 @@ async function v4RenderPrivate(){
     v4DlMap[x.downloadId] = x;
     return v4DlRowHtml(x, false);
   }).join('') + (phHtml ? '<div class="v4-sect">📱 PHONE KI FILES</div>' + phHtml : '');
+}
+/* Update 218 (Item 8): Private Folder ke andar
+   Empire private records ki live list. Mukammal
+   files jo stored (pt_phone_dl) mein pehle se
+   hain wo upar wali stored list mein ati hain —
+   yahan sirf wohi done jo abhi stored NAHI hueen
+   (dedupe fileName se), taake dohri row na bane. */
+function v4PrivEmpLiveRender218(){
+  const box = v4$('v4-priv-emplive218'); if(!box) return;
+  let live = [];
+  if(window.PlayTubeApp && PlayTubeApp.phoneDlState){ try{ live = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){} }
+  const mine = live.filter(function(p){ return p.empPriv; });
+  if(!mine.length){ box.innerHTML = ''; return; }
+  let storedFns = {};
+  try{ JSON.parse(localStorage.getItem('pt_phone_dl') || '[]').forEach(function(x){ if(x.priv && x.fileName) storedFns[x.fileName] = 1; }); }catch(e){}
+  const act = mine.filter(function(p){ return p.status !== 'done'; });
+  const done = mine.filter(function(p){ return p.status === 'done' && !(p.fileName && storedFns[p.fileName]); });
+  let h = '';
+  if(act.length) h += '<div class="v4-sect">⬇ Chal rahi hain (Drama Empire — Private)</div>' + act.map(v4PhoneRowHtml).join('');
+  if(done.length) h += '<div class="v4-sect">✓ Mukammal (Drama Empire — Private)</div>' + done.map(function(p){
+    return '<div class="v4-dlrow"><span style="width:64px;text-align:center;font-size:22px">📱</span><div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div><div class="t2">' + v4Esc([p.quality || '', p.totalMB ? p.totalMB + ' MB' : ''].filter(Boolean).join(' • ')) + '</div></div><button class="v4-roundbtn teal" title="Play" data-pid="' + v4Esc(p.id || '') + '" onclick="v4PrivEmpPlay218(this)">▶</button><button class="v4-roundbtn" title="Delete" data-pid="' + v4Esc(p.id || '') + '" onclick="v4PrivEmpDel218(this)">🗑</button></div>';
+  }).join('');
+  box.innerHTML = h;
+}
+function v4PrivEmpPlay218(btn){
+  const id = btn.getAttribute('data-pid');
+  let live = [];
+  if(window.PlayTubeApp && PlayTubeApp.phoneDlState){ try{ live = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){} }
+  const p = live.filter(function(x){ return x.id === id; })[0];
+  if(p && p.fileName && PlayTubeApp.playDownloaded){ try{ PlayTubeApp.playDownloaded(p.fileName, p.title || ''); return; }catch(e){} }
+  v4Toast('File nahi mili');
+}
+function v4PrivEmpDel218(btn){
+  const id = btn.getAttribute('data-pid');
+  if(id && window.PlayTubeApp && PlayTubeApp.phoneDlRemove){ try{ PlayTubeApp.phoneDlRemove(id); }catch(e){} }
+  setTimeout(function(){ try{ v4PrivEmpLiveRender218(); }catch(e){} }, 300);
 }
 async function v4PrivSetPin(){ const pin = v4$('v4-priv-newpin').value.trim(); const r = await v4Post('/api/private/set-pin', {pin:pin}); if(r.ok && r.data.success){ v4Toast('PIN ban gaya — folder khul gaya'); v4RenderPrivate(); } else v4Toast((r.data && r.data.error) || 'PIN nahi bana'); }
 async function v4PrivVerify(){ const pin = v4$('v4-priv-pin').value.trim(); const r = await v4Post('/api/private/verify', {pin:pin}); if(r.ok && r.data.success){ v4RenderPrivate(); } else v4Toast('Galat PIN'); }
@@ -12822,6 +13007,10 @@ async function v4RenderProfile(){
   const body = v4$('v4-profile-body'); if(!body) return;
   const r = await v4Fetch('/api/user-info');
   v4State.user = (r.ok && r.data) ? r.data.user : null;
+  /* Update 218: session zinda hai to app ko taza
+     login token bhi (purani APK se aye user ko
+     bhi pehli dafa hi mil jata hai). */
+  if(v4State.user) v4AuthTokenSave218(r.data && r.data.auth_token);
   const adm = await v4Fetch('/api/admin/session');
   const isAdmin = !!(adm.ok && adm.data && adm.data.admin);
   const adminRow = '<div class="v4-row" data-view="admin" onclick="v4Show(this.dataset.view)"><span>🛠️</span><div class="grow">' + (isAdmin ? 'Admin Panel' : 'Admin Login (Owner)') + '</div>' + (isAdmin ? '<span class="v4-badge2 owner">ON</span>' : '') + '<span>›</span></div>';
@@ -12848,7 +13037,7 @@ async function v4RenderProfile(){
   body.innerHTML = h;
   v4PrivProbe216();
 }
-async function v4Logout(){ await v4Post('/api/logout', {}); v4State.user = null; v4Toast('Logout ho gaya'); v4RenderProfile(); }
+async function v4Logout(){ await v4Post('/api/logout', {}); /* Update 218: app wala token bhi saaf — warna logout ke baad khamosh-restore login wapas le aye ga. Server taraf token revoke /api/logout ke andar ho chuka. */ try{ if(window.PlayTubeApp && PlayTubeApp.authTokenClear218) PlayTubeApp.authTokenClear218(); }catch(e){} v4State.user = null; v4Toast('Logout ho gaya'); v4RenderProfile(); }
 
 /* ---------- admin panel ---------- */
 async function v4RenderAdmin(){
@@ -13058,7 +13247,7 @@ function v4BackToSignup(){ v4AuthTab('signup'); }
 async function v4SignIn(e){
   e.preventDefault();
   const r = await v4Post('/api/login', {email: v4$('v4-li-email').value.trim(), password: v4$('v4-li-pass').value});
-  if(r.ok && r.data && r.data.success){ v4State.user = r.data.user; v4CloseAuth(); v4Toast('Welcome, ' + (r.data.user.username || '')); v4AfterAuth(); }
+  if(r.ok && r.data && r.data.success){ v4State.user = r.data.user; v4AuthTokenSave218(r.data.auth_token); v4CloseAuth(); v4Toast('Welcome, ' + (r.data.user.username || '')); v4AfterAuth(); }
   else v4AuthMsg((r.data && r.data.error) || 'Sign in nahi ho saka', 'err');
 }
 async function v4SignUpStart(e){
@@ -13081,7 +13270,7 @@ async function v4SignUpStart(e){
 async function v4SignUpVerify(e){
   e.preventDefault();
   const r = await v4Post('/api/signup-verify', {email: v4SignupEmail, code: v4CodeBoxesVal('v4-cb')});
-  if(r.ok && r.data && r.data.success){ v4State.user = r.data.user; v4CloseAuth(); v4Toast('Account ban gaya — Welcome, ' + (r.data.user.username || '')); v4AfterAuth(); }
+  if(r.ok && r.data && r.data.success){ v4State.user = r.data.user; v4AuthTokenSave218(r.data.auth_token); v4CloseAuth(); v4Toast('Account ban gaya — Welcome, ' + (r.data.user.username || '')); v4AfterAuth(); }
   else v4AuthMsg((r.data && r.data.error) || 'Code ghalat hai', 'err');
 }
 async function v4ForgotStart(e){
@@ -13977,6 +14166,182 @@ async function v4FullBackupRestore192(){
 })();
 
 
+/* ============================================================
+   Update 218 — (3) LOGIN TOKEN (page side), (4) HARDWARE
+   BACK depth, (5) VIEW STATE (scroll + content), (7b)
+   Empire prefetch.
+   (3) Token sirf APP ke paas rehta hai (bridge ->
+   SharedPreferences); page use kabhi store/print NAHI
+   karti — login/user-info ke jawab se seedha bridge ko.
+   (4) Asal step machinery 191 ki v4GoBack191 hai; 218
+   use ek saaf entry (v4AppBack218: 1 = step liya,
+   0 = root) aur native ko depth report deta hai.
+   (5) Har view ki scroll jagah + content ki pehchan
+   (signature) session mein mehfooz; Empire ki poori
+   list (grid HTML + pagination state) aur Downloads
+   ki scroll disk par bhi (localStorage, size-capped)
+   taake app band karke kholne par bhi wahi halat mile.
+   Home/YouTube/Shorts/Music/Social disk se WAPIS NAHI
+   ate — wo har launch par TAAZA load hote hain (user
+   ki hidayat: purani cheezein dohrayi na jayen);
+   session ke andar tab-switch par un ki scroll bhi
+   wapas milti hai.
+   ============================================================ */
+function v4AuthTokenSave218(tok){
+  try{ if(tok && window.PlayTubeApp && PlayTubeApp.authTokenSave218) PlayTubeApp.authTokenSave218(tok); }catch(e){}
+}
+function v4BackDepth218(){
+  try{
+    if(v4State.view === 'downloading' && v4ActSel.on) return 1;
+    if(v4State.view === 'downloads' && v4DlSel.on) return 1;
+    if(v4State.view === 'failed' && v4FailSel187.on) return 1;
+    const ids = ['v4-cmtwrap', 'v4-filterwrap', 'v4-dlmenuwrap', 'v4-sheetwrap', 'v4-searchwrap', 'v4-shorts', 'v4-playerwrap', 'v4-card-menu198'];
+    for(let i = 0; i < ids.length; i++){ const el = v4$(ids[i]); if(el && el.classList.contains('open')) return 1; }
+    if(v4State.view === 'home' && v4SearchState.q) return 1;
+    if(v4State.view === 'drama199' && v4Emp199.epsQ216) return 2;
+    if(v4State.view !== 'home') return 1;
+  }catch(e){}
+  return 0;
+}
+let v4BackDepthLast218 = -1;
+function v4BackDepthReport218(){
+  try{
+    const d = v4BackDepth218();
+    if(d === v4BackDepthLast218) return;
+    v4BackDepthLast218 = d;
+    if(window.PlayTubeApp && PlayTubeApp.backDepth218) PlayTubeApp.backDepth218(d);
+  }catch(e){}
+}
+window.v4AppBack218 = function(){
+  let r = 'home';
+  try{ r = v4GoBack191(); }catch(e){}
+  try{ v4BackDepthLast218 = -1; v4BackDepthReport218(); }catch(e){}
+  return (r === 'step') ? 1 : 0;
+};
+/* Depth ka watchdog: overlay khulna/band hona har
+   jagah se hota hai — 800ms par sirf TAB report jab
+   depth badli ho (bridge call tab hi, warna khamosh). */
+setInterval(function(){ try{ v4BackDepthReport218(); }catch(e){} }, 800);
+
+const v4VS218 = {views: {}, emp: null, t: null, loaded: false};
+function v4VSSig218(view){
+  try{
+    if(view === 'empire199'){
+      const g = v4$('v4-emp-grid199');
+      return 'e' + (g ? g.innerHTML.length : 0) + '|' + v4Emp199.cat + '|' + (v4Emp199.sec216 || '') + '|' + (v4Emp199.genre216 || '') + '|' + (v4Emp199.q || '') + '|' + (v4Emp199.page || 0);
+    }
+    if(view === 'downloads'){
+      const L = v4DlData.list || [];
+      return 'd' + L.length + '|' + (L.length ? (L[0].downloadId || '') + '~' + (L[L.length - 1].downloadId || '') : '');
+    }
+    if(view === 'drama199'){
+      const b = v4$('v4-drama-body199');
+      return 'g' + (b ? b.innerHTML.length : 0) + '|' + (v4Emp199.epsQ216 || '');
+    }
+    const box = v4$('v4-view-' + view);
+    return 'v' + (box ? box.innerHTML.length : 0);
+  }catch(e){ return ''; }
+}
+function v4VSLoad218(){
+  if(v4VS218.loaded) return;
+  v4VS218.loaded = true;
+  try{
+    const raw = localStorage.getItem('pt_vs218'); if(!raw) return;
+    const o = JSON.parse(raw); if(!o) return;
+    if(o.views) v4VS218.views = o.views;
+    if(o.emp) v4VS218.emp = o.emp;
+  }catch(e){}
+}
+function v4VSEmpSave218(){
+  try{
+    const g = v4$('v4-emp-grid199'); if(!g) return;
+    const ny = v4$('v4-emp-naye199'), tp = v4$('v4-emp-top199'), sh = v4$('v4-emp-shelves216');
+    v4VS218.emp = {t: Date.now(),
+      cat: v4Emp199.cat, sec216: v4Emp199.sec216 || '', genre216: v4Emp199.genre216 || '',
+      q: v4Emp199.q || '', page: v4Emp199.page || 0,
+      seen: Object.keys(v4Emp199.seen || {}),
+      grid: g.innerHTML,
+      naye: ny ? ny.innerHTML : '', top: tp ? tp.innerHTML : '', shelves: sh ? sh.innerHTML : ''};
+  }catch(e){}
+}
+function v4VSPersist218(){
+  if(v4VS218.t) return;
+  v4VS218.t = setTimeout(function(){
+    v4VS218.t = null;
+    try{
+      const out = {t: Date.now(), views: {}, emp: v4VS218.emp};
+      ['empire199', 'downloads'].forEach(function(k){ if(v4VS218.views[k]) out.views[k] = v4VS218.views[k]; });
+      let s = JSON.stringify(out);
+      /* Size cap (~3.5MB): pehle shelves/top/naye
+         (jo cache se foran ban jate hain) chhodo,
+         phir bhi bari ho to Empire snapshot hi
+         chhodo — kharab/bari snapshot se behtar
+         hai taaza load. */
+      if(s.length > 3500000 && out.emp){ out.emp = {t: out.emp.t, cat: out.emp.cat, sec216: out.emp.sec216, genre216: out.emp.genre216, q: out.emp.q, page: out.emp.page, seen: out.emp.seen, grid: out.emp.grid, naye: '', top: '', shelves: ''}; s = JSON.stringify(out); }
+      if(s.length > 3800000){ out.emp = null; s = JSON.stringify(out); }
+      localStorage.setItem('pt_vs218', s);
+    }catch(e){}
+  }, 400);
+}
+function v4VSSave218(view){
+  if(!view) return;
+  try{
+    v4VSLoad218();
+    v4VS218.views[view] = {y: window.scrollY || 0, sig: v4VSSig218(view), t: Date.now()};
+    if(view === 'empire199') v4VSEmpSave218();
+    v4VSPersist218();
+  }catch(e){}
+}
+function v4VSRestoreScroll218(view){
+  try{
+    const sv = v4VS218.views[view];
+    if(sv && sv.sig && sv.sig === v4VSSig218(view) && v4State.view === view) window.scrollTo(0, sv.y || 0);
+  }catch(e){}
+}
+function v4VSOnShow218(view){
+  try{ v4BackDepthReport218(); }catch(e){}
+  try{
+    v4VSLoad218();
+    if(view === 'home' && window._v4HomeReshow218){ window._v4HomeReshow218 = 0; return; }
+    setTimeout(function(){ v4VSRestoreScroll218(view); }, 30);
+    /* Downloads ki list peeche se paint hoti hai —
+       ek der-wali koshish bhi (pehchan usi waqt
+       mile gi jab list wahi ho). */
+    if(view === 'downloads' || view === 'downloading' || view === 'failed') setTimeout(function(){ v4VSRestoreScroll218(view); }, 350);
+  }catch(e){}
+}
+function v4EmpRestore218(cat){
+  try{
+    v4VSLoad218();
+    const snap = v4VS218.emp;
+    if(!snap || snap.cat !== cat) return false;
+    const g = v4$('v4-emp-grid199'); if(!g) return false;
+    v4Emp199.cat = snap.cat; v4Emp199.sec216 = snap.sec216 || ''; v4Emp199.genre216 = snap.genre216 || '';
+    v4Emp199.q = snap.q || ''; v4Emp199.page = snap.page || 0;
+    /* 'Aur dekho' ka raasta khula rakho — asal
+       aakhri page par list khali jawab de kar
+       khud band ho jata hai. */
+    v4Emp199.hasMore = !!(snap.grid && snap.grid.length);
+    v4Emp199.seen = {}; (snap.seen || []).forEach(function(id){ v4Emp199.seen[id] = 1; });
+    g.innerHTML = snap.grid || '';
+    const ny = v4$('v4-emp-naye199'); if(ny && snap.naye) ny.innerHTML = snap.naye;
+    const tp = v4$('v4-emp-top199'); if(tp && snap.top) tp.innerHTML = snap.top;
+    const sh = v4$('v4-emp-shelves216'); if(sh && snap.shelves) sh.innerHTML = snap.shelves;
+    return true;
+  }catch(e){ return false; }
+}
+/* Update 218 (Item 7b): Home par bethay bethay
+   Empire ka home payload ek dafa peeche se mangwa
+   lo — server cache garam, aur Empire khulte hi
+   shelves/naye foran. Sirf EK dafa, pehli Home
+   load ke baad. */
+let v4EmpPrefetched218 = false;
+function v4EmpPrefetch218(){
+  if(v4EmpPrefetched218) return;
+  v4EmpPrefetched218 = true;
+  setTimeout(function(){ try{ v4Fetch('/api/empire/home'); }catch(e){} }, 2500);
+}
+
 (function v4Init(){
   try{ const _th = localStorage.getItem('pt_theme'); if(_th) document.documentElement.setAttribute('data-theme', _th); }catch(e){}
   v4CodeBoxesWire('v4-cb'); v4CodeBoxesWire('v4-rb');
@@ -13987,7 +14352,26 @@ async function v4FullBackupRestore192(){
   setInterval(v4AiPrune, 60000);
   const _dpr = v4$('v4-set-dlpath-row'); if(_dpr && window.PlayTubeApp && window.PlayTubeApp.pickFolder){ _dpr.style.display = ''; v4DlPathLabel(); }
   v4LoadConfig();
-  v4Fetch('/api/user-info').then(function(r){ v4State.user = (r.ok && r.data) ? r.data.user : null; });
+  v4Fetch('/api/user-info').then(function(r){
+    v4State.user = (r.ok && r.data) ? r.data.user : null;
+    if(v4State.user){ v4AuthTokenSave218(r.data && r.data.auth_token); return; }
+    /* Update 218: cookie session nahi mila lekin
+       app ke paas mehfooz login token hai — khamoshi
+       se session wapas banao (APK update par login
+       urne ki shikayat ka asal ilaaj). Token ghalat/
+       purana ho to app se bhi saaf. */
+    try{
+      if(window.PlayTubeApp && PlayTubeApp.authTokenGet218){
+        const _tk218 = PlayTubeApp.authTokenGet218();
+        if(_tk218){
+          v4Post('/api/auth/token-login', {token: _tk218}).then(function(r2){
+            if(r2.ok && r2.data && r2.data.success){ v4State.user = r2.data.user; try{ v4RenderProfile(); }catch(e){} }
+            else { try{ PlayTubeApp.authTokenClear218(); }catch(e){} }
+          });
+        }
+      }
+    }catch(e){}
+  });
   /* Update 196 (Item 6c): Home ka aaghaz bilkul
      YouTube tab jaisa — wohi 'trending videos'
      recommended feed (recommendations + NEW wali
@@ -13996,6 +14380,9 @@ async function v4FullBackupRestore192(){
      blocklist laagu). Sath Home ki Shorts line. */
   v4LoadFeed('v4-home-feed', 'trending videos');
   try{ v4HomeShorts196(); }catch(e){} try{ v4EmpireShelf199(); }catch(e){}
+  /* Update 218 (Item 7b): pehli Home load ke baad
+     Empire payload ka halka prefetch. */
+  try{ v4EmpPrefetch218(); }catch(e){}
   const rb0 = v4$('v4-refresh-btn'); if(rb0) rb0.style.display = 'block';
   v4SyncThemeBtn();
   try{ const sr = parseInt(localStorage.getItem('pt_rating') || '0'); if(sr > 0) v4RateShow(sr); }catch(e){}
@@ -15168,13 +15555,16 @@ def api_feed():
                             break
                     if interests and interests[0] not in _tops:
                         _tops.insert(0, interests[0])
-                    _lists = []
-                    for _t in _tops[:3]:
-                        try:
-                            _lists.append(
-                                _shorts_feed_items(_t + ' shorts', 8))
-                        except Exception:
-                            _lists.append([])
+                    # Update 218 (Item 7a): ye teen topic
+                    # lists pehle EK KE BAAD EK ati theen —
+                    # thandi cache par feed ka jawab inhi
+                    # teen serial searches par latka rehta
+                    # tha (~4s x 3). Ab _parallel_lists se
+                    # EK SATH — tartib aur natija bilkul
+                    # wahi, sirf intezar ek search jitna.
+                    _lists = _parallel_lists(
+                        [_t + ' shorts' for _t in _tops[:3]],
+                        8, _shorts_feed_items)
                     _srow = []
                     _chc = {}
                     _idx = 0
@@ -16067,7 +16457,8 @@ def signup():
         session['user_id'] = user_id
         session['username'] = username
 
-        return jsonify({"success": True, "user": {"id": user_id, "username": username, "email": email}})
+        return jsonify({"success": True, "user": {"id": user_id, "username": username, "email": email},
+                        "auth_token": _auth218_issue(user_id)})
     except Exception as e:
         conn.close()
         return jsonify({"error": str(e)}), 500
@@ -16099,13 +16490,116 @@ def login():
     session['user_id'] = user['id']
     session['username'] = user['username']
 
-    return jsonify({"success": True, "user": {"id": user['id'], "username": user['username'], "email": user['email']}})
+    # Update 218: app ke liye login token bhi —
+    # cookie kabhi ur jaye to app is se session
+    # wapas bana leti hai (token sirf app rakhti
+    # hai, browser ke liye bekaar bojh nahi).
+    return jsonify({"success": True,
+                    "user": {"id": user['id'], "username": user['username'], "email": user['email']},
+                    "auth_token": _auth218_issue(user['id'])})
 
 
 @app.route('/api/logout', methods=['POST'])
 def logout():
+    # Update 218: logout par us user ke saare app
+    # tokens bhi revoke — sirf cookie saaf karna
+    # kaafi nahi, warna token se session wapas
+    # ban jata.
+    try:
+        _uid218 = session.get('user_id')
+        if _uid218:
+            _auth218_revoke_all(_uid218)
+    except Exception:
+        pass
     session.clear()
     return jsonify({"success": True})
+
+
+# ============ Update 218: APP LOGIN TOKEN ============
+# APK update par WebView ki session cookie ur jane
+# se user logout ho jata tha. Ab login par server
+# ek long-lived random token deta hai jo APP apne
+# SharedPreferences mein rakhti hai; cookie na ho
+# to app token dikha kar session khamoshi se wapas
+# bana leti hai. Token DB mein SIRF hash ki shakal
+# mein hai; asal token kisi log/UI/file mein NAHI.
+_AUTH218_TOKEN_DAYS = 365
+
+
+def _auth218_issue(user_id):
+    """User ke liye naya token banao (purane revoke —
+    ek waqt mein EK active token), asal token wapas
+    karo. Sirf hash DB mein jata hai."""
+    tok = secrets.token_urlsafe(32)
+    th = hashlib.sha256(tok.encode()).hexdigest()
+    now = time.time()
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute('DELETE FROM auth_tokens218 WHERE user_id = ?',
+                (user_id,))
+    cur.execute('INSERT INTO auth_tokens218'
+                ' (user_id, token_hash, created_at, expires_at)'
+                ' VALUES (?, ?, ?, ?)',
+                (user_id, th, now,
+                 now + _AUTH218_TOKEN_DAYS * 86400))
+    conn.commit()
+    conn.close()
+    return tok
+
+
+def _auth218_revoke_all(user_id):
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute('DELETE FROM auth_tokens218 WHERE user_id = ?',
+                (user_id,))
+    conn.commit()
+    conn.close()
+
+
+def _auth218_user_for_token(tok):
+    """Token -> user row (ya None). Expired token
+    saaf bhi ho jata hai."""
+    if not tok or not isinstance(tok, str) or len(tok) < 20:
+        return None
+    th = hashlib.sha256(tok.encode()).hexdigest()
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute('SELECT user_id, expires_at FROM auth_tokens218'
+               ' WHERE token_hash = ?', (th,))
+    row = cur.fetchone()
+    if not row:
+        conn.close()
+        return None
+    if row['expires_at'] < time.time():
+        cur.execute('DELETE FROM auth_tokens218'
+                    ' WHERE token_hash = ?', (th,))
+        conn.commit()
+        conn.close()
+        return None
+    cur.execute('SELECT id, username, email FROM users'
+                ' WHERE id = ?', (row['user_id'],))
+    user = cur.fetchone()
+    conn.close()
+    return user
+
+
+@app.route('/api/auth/token-login', methods=['POST'])
+def auth_token_login218():
+    data = request.json or {}
+    user = _auth218_user_for_token(data.get('token', ''))
+    if not user:
+        return jsonify({'error': 'Invalid token'}), 401
+    session.permanent = True
+    session['user_id'] = user['id']
+    session['username'] = user['username']
+    # Yahan rotation NAHI — jo token chala hai wahi
+    # chalta rehta hai (jawab gum ho jaye to bhi app
+    # ki copy zinda rehti hai). Rotation user-info
+    # par hoti hai jahan session pehle se zinda hai.
+    return jsonify({'success': True,
+                    'user': {'id': user['id'],
+                             'username': user['username'],
+                             'email': user['email']}})
     # ============ LEGAL PAGES ============
 
 
@@ -16323,7 +16817,13 @@ def user_info():
         conn.close()
 
         if user:
-            return jsonify({"user": {"id": user['id'], "username": user['username'], "email": user['email']}})
+            # Update 218: session zinda hai to app ko
+            # hamesha TAZA token — purani APK se is
+            # APK par aye user ko bhi pehli khulne
+            # par hi token mil jata hai, dobara login
+            # ki zaroorat nahi.
+            return jsonify({"user": {"id": user['id'], "username": user['username'], "email": user['email']},
+                            "auth_token": _auth218_issue(user['id'])})
 
     return jsonify({"user": None})
 
@@ -23776,18 +24276,37 @@ def _emp216_parse_detail(content_html):
                   'Director/Creator', 'Director', 'Stars', 'Cast',
                   'Episode Size', 'Quality', 'Format', 'Genres',
                   'Genre', 'Runtime', 'Audio', 'Storyline',
-                  'SCREENSHOTS')
+                  'SCREENSHOTS',
+                  # Update 218: sirf TERMINATOR labels — in
+                  # ki value info mein NAHI jati, lekin in
+                  # ke ane se pichli value (Director /
+                  # Original Language waghera) aage ke
+                  # khaane (Writer / Awards / Rated) mein
+                  # NAHI ghusti. Movie posts ke info block
+                  # mein ye aam hain.
+                  'Writer', 'Writers', 'Awards', 'Rated')
     _mi = max(txt.find('Series Info'), txt.find('Movie Info'))
     if _mi > 0:
         txt = txt[_mi:]
+    # Update 218: DOWNLOAD LINKS wala hissa info/story
+    # se pehle hi kaat do — koi value us section mein
+    # ghus kar lambi nahi ho sakti. Kaat sirf us
+    # occurrence par jo info block ke baad hai.
+    _dlm = re.search(r'download links', txt, re.I)
+    if _dlm and _dlm.start() > 0:
+        txt = txt[:_dlm.start()]
     spans = []
     for lab in _LABELS216:
-        pat = re.escape(lab) + r'\s*:?'
+        # Update 218: case-insensitive talaash (movie
+        # posts 'iMDB Rating' jaisi shaklein likhte
+        # hain) + lafz-hadd ka guard taake 'Cast'
+        # 'caste' jaise lafz ke andar na mile.
+        pat = re.escape(lab) + r'(?![A-Za-z])\s*:?'
         if lab == 'Language':
             pat = r'(?<!Original )' + pat
         if lab == 'Director':
             pat = r'(?<!Director/)' + pat
-        for m in re.finditer(pat, txt):
+        for m in re.finditer(pat, txt, re.I):
             spans.append((m.start(), m.end(), lab))
     spans.sort()
     vals = {}
@@ -23811,8 +24330,16 @@ def _emp216_parse_detail(content_html):
     sm = re.search(r'(\d+)', _v('Season'))
     info['season'] = sm.group(1) if sm else ''
     info['country'] = _v('Country')
-    info['olang'] = _v('Original Language')
-    info['language'] = _v('Language')
+
+    def _lang218(v):
+        # Update 218: movie posts Language ko aksar
+        # '[Hindi (Clean)] / ESubs' ki shakal mein
+        # likhte hain — asal zuban bracket ke andar
+        # hai, '/ ESubs' sirf subtitle ka note hai.
+        v = re.sub(r'\]\s*/\s*ESubs.*$', '', v or '')
+        return v.strip(' []')
+    info['olang'] = _lang218(_v('Original Language'))
+    info['language'] = _lang218(_v('Language'))
     ym = re.search(r'(\d{4})', _v('Released Year', 'Release Date'))
     info['year'] = ym.group(1) if ym else ''
     info['director'] = _v('Director/Creator', 'Director')
@@ -23825,8 +24352,28 @@ def _emp216_parse_detail(content_html):
     info['quality'] = _v('Quality')
     info['format'] = _v('Format')
     d['info'] = info
-    m = re.search(r'Storyline-?\s*(.+?)\s*(?:SCREENSHOTS|Download |$)', txt)
-    d['story'] = m.group(1).strip()[:900] if m else ''
+    # Update 218: story ki safai — Storyline ke baad
+    # ka hissa lo, lekin Screen-Shots / Screenshots /
+    # Official Trailer wale debris markers par kaat
+    # do (DOWNLOAD LINKS wala hissa txt se pehle hi
+    # kat chuka hai). Pehle ye kachra story mein leak
+    # hota tha (series par bhi, movies par bhi).
+    _sm = re.search(r'Storyline\s*:?-?\s*(.+)', txt, re.S)
+    _story = _sm.group(1) if _sm else ''
+    _cut = len(_story)
+    for _mk in ('screen-shots', 'screenshots',
+                'download links', 'official trailer'):
+        _i = _story.lower().find(_mk)
+        if _i >= 0:
+            _cut = min(_cut, _i)
+    _story = _story[:_cut].strip()
+    _story = re.sub(r'^[:\-–—\s]+', '', _story)
+    # Kaat ki jagah par latka emoji/viram bhi saaf
+    # (masalan '...before. 🖼️' — Screen-Shots wala
+    # emoji marker se pehle reh jata tha).
+    _story = re.sub(
+        r'[\s\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]+$', '', _story)
+    d['story'] = _story[:900]
     d['poster'] = _emp216_poster(content_html)
     shots = []
     for u in re.findall(r'<img[^>]+src="([^"]+)"', content_html):
@@ -23842,13 +24389,21 @@ def _emp216_parse_detail(content_html):
     # "[310MB/E]" se.
     quals = []
     byq = {}
+    bylabel218 = {}
     heads = [(m.start(), m.group(1).lower(), m.group(2))
              for m in re.finditer(
                  r'(\d{3,4}p)[^<>\[]{0,60}?\[(\d+(?:\.\d+)?\s*(?:MB|GB))/E\]',
                  content_html)]
-    for m in re.finditer(r'href="(https://mdrive\.lol/[^"]+)"[^>]*>([^<]*)<',
-                         content_html):
-        url, lab = m.group(1), html.unescape(m.group(2)).strip()
+    # Update 218: anchor ka label ab poora inner HTML
+    # strip karke nikala jata hai — movie posts label
+    # ko <strong> ke andar rakhte hain, purana regex
+    # (seedha text) wahan khali label deta tha aur
+    # movie ke saare blocks gum ho jate thay.
+    for m in re.finditer(r'href="(https://mdrive\.lol/[^"]+)"[^>]*>(.*?)</a>',
+                         content_html, re.S):
+        url = m.group(1)
+        lab = html.unescape(re.sub(r'<[^>]+>', ' ', m.group(2)))
+        lab = re.sub(r'\s+', ' ', lab).strip()
         qm = re.search(r'(\d{3,4}p)', lab)
         per_ep = ''
         if qm:
@@ -23869,6 +24424,46 @@ def _emp216_parse_detail(content_html):
             if cur is not None:
                 cur['zip'] = url
                 cur['zipSize'] = zm.group(1) if zm else ''
+        elif qm and re.search(r'\[\s*\d+(?:\.\d+)?\s*(?:MB|GB)\s*\]', lab):
+            # Update 218: MOVIE variant block — label hi
+            # poori pehchan hai ('720p 10BIT HEVC
+            # [1.13 GB]' aur '720p x264 [1.58 GB]' ALAG
+            # blocks hain, ek hi 720p nahi). Size
+            # bracket se, single = is variant ka
+            # archive URL.
+            szm = re.search(r'\[\s*(\d+(?:\.\d+)?\s*(?:MB|GB))\s*\]', lab)
+            size = szm.group(1) if szm else ''
+            head = re.sub(r'\[\s*\d+(?:\.\d+)?\s*(?:MB|GB)\s*\]',
+                          '', lab)
+            head = re.sub(r'\s+', ' ', head).strip()
+            if lab not in bylabel218:
+                bylabel218[lab] = {
+                    'q': qm.group(1).lower(), 'label': lab,
+                    'head': head, 'size': size,
+                    'sizeMB': _emp216_size_mb(size),
+                    'perEp': '', 'single': url,
+                    'zip': '', 'zipSize': '', 'movie': 1}
+                quals.append(bylabel218[lab])
+        elif re.fullmatch(r'\d{3,4}p', lab):
+            # Update 218: BARE-QUALITY anchor — kuch
+            # posts (khaas taur par complete-series /
+            # [18+] wale) par anchor ka text sirf
+            # '480p' / '720p' / '1080p' hota hai, na
+            # size bracket, na 'Single Episode'.
+            # Wahi asal quality block hai: single =
+            # usi archive URL; perEp sirf tab jab
+            # post ke apne heading mein us quality
+            # ka size likha ho (heads wala hisaab
+            # upar ho chuka hai), warna khali —
+            # episodes screen asal size archive
+            # page se dikhati hai.
+            q = lab.lower()
+            if q not in byq:
+                byq[q] = {'q': q, 'perEp': per_ep, 'single': url,
+                          'zip': '', 'zipSize': ''}
+                quals.append(byq[q])
+            else:
+                byq[q]['single'] = byq[q]['single'] or url
     if not info.get('epSizes'):
         info['epSizes'] = [q['perEp'] for q in quals if q['perEp']]
     d['qualities'] = quals
@@ -23951,6 +24546,50 @@ def _emp216_parse_archive(htmltxt):
         elif cur is not None:
             cur['hub' if kind == 'hub' else 'gd'] = val
     out['eps'].sort(key=lambda e: e['n'])
+    # Update 218: SINGLE-FILE (movie) archive — EP
+    # labels hi nahi hote; page par EK file hoti hai.
+    # Us ki pehchan entry-title wale label se (us
+    # mein asal size bracket mein likha hota hai),
+    # hub = pehla HubCloud anchor, gd = pehla
+    # GDFlix anchor (gdflix domain ya un ka
+    # only-apis.com/file redirector — dono asal
+    # GDFlix entry hain, device par sabit).
+    if not out['eps'] and not out['zip']:
+        _mt = re.search(r'<h1 class="entry-title">(.*?)</h1>',
+                        htmltxt, re.S)
+        _label = ''
+        if _mt:
+            _label = html.unescape(
+                re.sub(r'<[^>]+>', ' ', _mt.group(1)))
+            _label = re.sub(r'\s+', ' ', _label).strip()
+        _szs = re.findall(r'\[(\d+(?:\.\d+)?)\s*(MB|GB)\]', _label)
+        _sz = ('%s %s' % _szs[-1]) if _szs else ''
+        # Asal file size ka sab se precise zikr aksar
+        # 'Download – 480p [574.37 MB]' wali heading
+        # mein hota hai — ho to wahi lo (title wala
+        # bracket amuman goal-mol hota hai, 570MB).
+        _dm = re.search(
+            r'Download\s*[–—-]\s*\d{3,4}p\s*'
+            r'\[(\d+(?:\.\d+)?)\s*(MB|GB)\]',
+            html.unescape(htmltxt))
+        if _dm:
+            _sz = '%s %s' % (_dm.group(1), _dm.group(2))
+        _hub = ''
+        _gd = ''
+        for _mm in re.finditer(r'href="(https://[^"]+)"', body):
+            _u = _mm.group(1)
+            if not _hub and 'hubcloud' in _u:
+                _hub = _u
+            elif not _gd and ('gdflix' in _u
+                              or 'only-apis.com/file/' in _u):
+                _gd = _u
+        if _label and _sz and (_hub or _gd):
+            out['eps'] = [{'n': 1, 'size': _sz,
+                           'sizeMB': _emp216_size_mb(_sz),
+                           'hub': _hub, 'gd': _gd,
+                           'file': _label, 'movie': 1}]
+            out['movie'] = 1
+            out['title'] = _label
     return out
 
 
@@ -24013,21 +24652,47 @@ def _emp216_priv_gate():
 
 
 # ---------- Empire endpoints (LIVE) ----------
-@app.route('/api/empire/home')
-def api_empire_home216():
-    naye, _h = _emp216_pull('latest', '', 0, 12)
-    naye = [i for i in naye if i['type']]
-    sections = {}
-    for sec in ('kdrama', 'web', 'ott', 'movies', 'anime', '4k'):
-        items, _hm = _emp216_section_listing(sec, 0, 10)
-        sections[sec] = items
+def _emp218_home_payload():
+    """Update 218 (Item 7a): Empire home ka poora
+    payload EK cache entry mein (pehle har request
+    7-13 alag pulls jodti thi — koi ek bhi thanda
+    ho to jawab latak jata tha, ~13-21s). Sections
+    ab EK SATH (parallel) bante hain; garam halat
+    mein ye sirf ek dict lookup hai."""
+    hit = _emp216_cache_get(('home218',), _EMP216_TTL)
+    if hit is not None:
+        return hit
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _sec(sec):
+        try:
+            items, _hm = _emp216_section_listing(sec, 0, 10)
+            return sec, items
+        except Exception:
+            return sec, []
+
+    with ThreadPoolExecutor(max_workers=7) as ex:
+        _f0 = ex.submit(_emp216_pull, 'latest', '', 0, 12)
+        _fs = [ex.submit(_sec, s)
+               for s in ('kdrama', 'web', 'ott', 'movies',
+                         'anime', '4k')]
+        naye_raw = _f0.result()[0]
+        sections = dict(f.result() for f in _fs)
+    naye = [i for i in naye_raw if i['type']]
     ids = _emp216_cat_ids()
     genres = [{'slug': s, 'label': s.replace('-', ' ').title()}
               for s in _EMP216_GENRE_SLUGS if ids.get(s)]
-    return jsonify({'success': True, 'shelf': naye[:10], 'naye': naye,
-                    'top10': naye[:10], 'sections': sections,
-                    'genres': genres, 'total': len(naye),
-                    'syncing': False})
+    payload = {'success': True, 'shelf': naye[:10], 'naye': naye,
+               'top10': naye[:10], 'sections': sections,
+               'genres': genres, 'total': len(naye),
+               'syncing': False}
+    _emp216_cache_set(('home218',), payload)
+    return payload
+
+
+@app.route('/api/empire/home')
+def api_empire_home216():
+    return jsonify(_emp218_home_payload())
 
 
 @app.route('/api/empire/list')
@@ -24091,6 +24756,96 @@ def api_empire_episodes216():
         return jsonify({'success': False, 'error': 'Episodes nahi milein'})
     return jsonify({'success': True, 'title': out['title'],
                     'eps': out['eps'], 'zip': out['zip']})
+
+
+# ============================================================
+# Update 218 (Item 7a): EMPIRE WARMER — garam raaste
+# hamesha garam. Ek background thread server start
+# par foran aur phir TTL khatam hone se ~60s pehle
+# saari garam cache entries (home payload, latest,
+# sections, pehli list pages) peeche se taaza kar
+# deta hai — user ki request ko thanda upstream
+# fetch taqreeban kabhi nahi milta. Taaza karna =
+# purani entry hata kar WAHI builder dobara chalana
+# (natija hamesha asal live data hi hai; auto-sync
+# ka 5-minute usool barqarar). PT_EMPIRE_NO_BG=1
+# par band (tests ke liye).
+# ============================================================
+_EMP218_HOT_PULLS = [
+    ('latest', '', 0, 12), ('latest', '', 0, 24),
+    ('cat', 'k-drama', 0, 10), ('cat', 'k-drama', 0, 24),
+    ('cat', 'web', 0, 10), ('cat', 'anime', 0, 10),
+    ('cat', 'anime', 0, 24), ('cat', '2160p-4k', 0, 10),
+]
+
+
+def _emp218_hot_keys():
+    keys = [('pull',) + p for p in _EMP218_HOT_PULLS]
+    ids = _emp216['catids'] or {}
+    for s in _EMP216_OTT_SLUGS[:6]:
+        if ids.get(s):
+            keys.append(('pull', 'cat', s, 0, 10))
+    for s in _EMP216_MOVIE_CATS:
+        keys.append(('pull', 'cat', s, 0, 10))
+        keys.append(('pull', 'cat', s, 0, 24))
+    for t in _EMP216_SEARCH_FOR.values():
+        keys.append(('pull', 'search', t, 0, 50))
+    keys.append(('home218',))
+    return keys
+
+
+def _emp218_refresh_cycle():
+    _emp216_cat_ids()
+    with _emp216_lock:
+        for k in _emp218_hot_keys():
+            _emp216['cache'].pop(k, None)
+    try:
+        _emp216_pull('latest', '', 0, 12)
+    except Exception:
+        pass
+    for sec in ('kdrama', 'web', 'ott', 'movies', 'anime', '4k'):
+        try:
+            _emp216_section_listing(sec, 0, 10)
+        except Exception:
+            pass
+    for cat in ('all', 'korean', 'chinese', 'turkish',
+                'japanese', 'thai', 'anime', 'movies'):
+        try:
+            _emp216_cat_listing(cat, 0, 24)
+        except Exception:
+            pass
+    try:
+        _emp218_home_payload()
+    except Exception:
+        pass
+
+
+def _emp218_warmer():
+    try:
+        _emp218_refresh_cycle()
+    except Exception:
+        pass
+    while True:
+        time.sleep(30)
+        try:
+            now = int(time.time())
+            oldest = None
+            with _emp216_lock:
+                for k in _emp218_hot_keys():
+                    ent = _emp216['cache'].get(k)
+                    if ent is None:
+                        oldest = 0
+                        break
+                    if oldest is None or ent[0] < oldest:
+                        oldest = ent[0]
+            if oldest is None or now - oldest > _EMP216_TTL - 60:
+                _emp218_refresh_cycle()
+        except Exception:
+            pass
+
+
+if os.environ.get('PT_EMPIRE_NO_BG') != '1':
+    threading.Thread(target=_emp218_warmer, daemon=True).start()
 
 
 # ---------- Private endpoints (OWNER-ONLY, 404 baqi sab ko) ----------
