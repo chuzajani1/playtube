@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 130  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 131  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -2762,7 +2762,7 @@ function v4Show(view){
    mein bhi.
    ============================================================ */
 const V4_EMP199_COLORS = {sab:'#7c3aed', korean:'#2563eb', chinese:'#dc2626', turkish:'#0d9488', japanese:'#db2777', thai:'#ea580c', anime:'#16a34a', movies:'#d4a017'};
-let v4Emp199 = {cat:'all', q:'', page:0, hasMore:false, loading:false, seen:{}, drama:null, quality:'720p', links:{}, rows:{}, poll:null, sec216:'', genre216:'', priv216:false, epsQ216:''};
+let v4Emp199 = {cat:'all', q:'', page:0, hasMore:false, loading:false, seen:{}, drama:null, quality:'720p', links:{}, rows:{}, poll:null, sec216:'', genre216:'', priv216:false, epsQ216:'', posterBySlug:{}};
 
 function v4EmpEsc199(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function v4EmpMeta199(it){
@@ -2775,6 +2775,11 @@ function v4EmpMeta199(it){
   return bits.join(' · ');
 }
 function v4EmpCard199(it){
+  /* Update 220 (Item 5): catalog item ka poster
+     slug ke sath mehfooz — drama page par detail
+     se poster na mile to yehi fallback banta hai
+     (start kabhi khali poster ke sath na jaye). */
+  try{ if(it && it.slug && it.poster) v4Emp199.posterBySlug[it.slug] = it.poster; }catch(e){}
   const badge = it.is_new ? '<span class="v4-emp-new199">NEW</span>' : '';
   return '<div class="v4-emp-card199" onclick="v4EmpOpen216(&quot;' + it.slug + '&quot;,0)">'
     + '<div class="v4-emp-poster199">' + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '') + badge + '</div>'
@@ -2832,6 +2837,7 @@ async function v4EmpireHome199(){
     if(nbox) nbox.innerHTML = (d.naye || []).map(v4EmpCard199).join('') || '<p class="v4-muted">Abhi catalog load ho raha hai — thodi der mein dobara kholein.</p>';
     v4EmpShelves216(d);
     if(tbox) tbox.innerHTML = (d.top10 || []).map(function(it, i){
+      try{ if(it && it.slug && it.poster) v4Emp199.posterBySlug[it.slug] = it.poster; }catch(e){}
       return '<div class="v4-emp-toprow199" onclick="v4EmpOpen216(&quot;' + it.slug + '&quot;,0)"><span class="v4-emp-rank199">' + (i + 1) + '</span>'
         + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '')
         + '<span class="v4-emp-toptitle199">' + v4EmpEsc199(it.title) + '</span>'
@@ -2955,6 +2961,79 @@ function v4EmpSizeBytes203(txt){
   const mul = u === 'GB' ? 1073741824 : (u === 'MB' ? 1048576 : (u === 'KB' ? 1024 : 1));
   return Math.round(v * mul);
 }
+/* Update 220 (Item 5): poster ki zamanat aur
+   purani khali rows ki marammat ke helpers.
+   Usool: poster sirf asal catalog se — slug
+   match pehle, phir normalized-title ka exact
+   match; match na mile to khali hi rehta hai
+   (invent kabhi nahi). */
+function v4EmpNormTitle220(t){
+  return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function v4EmpPosterPick220(items, slug, title){
+  if(!items || !items.length) return '';
+  let i, it;
+  if(slug){
+    for(i = 0; i < items.length; i++){ it = items[i]; if(it && it.slug === slug && it.poster) return it.poster; }
+  }
+  const nt = v4EmpNormTitle220(title);
+  if(nt){
+    for(i = 0; i < items.length; i++){ it = items[i]; if(it && it.poster && v4EmpNormTitle220(it.title) === nt) return it.poster; }
+  }
+  return '';
+}
+async function v4EmpPosterFetch220(slug, title){
+  try{
+    const r = await v4Fetch('/api/empire/list?cat=all&q=' + encodeURIComponent(title || '') + '&page=0');
+    const d = (r && r.data) || {};
+    const p = v4EmpPosterPick220(d.items || [], slug, title);
+    if(p && v4Emp199.drama && v4Emp199.drama.title === title && !v4Emp199.drama.poster){
+      v4Emp199.drama.poster = p;
+    }
+  }catch(e){}
+}
+function v4EmpTitleFromRec220(s){
+  let t = String((s && s.title) || '').replace(/\s+Episode\s+\d+.*$/i, '').trim();
+  if(!t && s && s.fileName){
+    t = String(s.fileName).replace(/_\([^)]*\)\.[^.]+$/i, '').replace(/\s+Episode\s+\d+.*$/i, '').trim();
+  }
+  return t;
+}
+/* Downloads load par marammat: Empire (ya
+   Episode-pattern wali adopted) rows jin ka
+   poster khali hai — catalog se title-match
+   karke bhar do. Ek run mein zyada se zyada
+   5 titles; match na mile to koi tabdeeli
+   nahi. 2-minute throttle. */
+let _v4PosterRepair220At = 0;
+async function v4EmpPosterRepair220(){
+  const now = Date.now();
+  if(now - _v4PosterRepair220At < 120000) return;
+  _v4PosterRepair220At = now;
+  let stored = [];
+  try{ stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
+  const cand = stored.filter(function(s){
+    return s && !s.poster && (s.emp || / Episode \d+/i.test(s.fileName || '') || / Episode \d+/i.test(s.title || ''));
+  });
+  if(!cand.length) return;
+  const byTitle = {};
+  cand.forEach(function(s){ const t = v4EmpTitleFromRec220(s); if(t) (byTitle[t] = byTitle[t] || []).push(s); });
+  const titles = Object.keys(byTitle).slice(0, 5);
+  let changed = false;
+  for(let ti = 0; ti < titles.length; ti++){
+    const t = titles[ti];
+    try{
+      const r = await v4Fetch('/api/empire/list?cat=all&q=' + encodeURIComponent(t) + '&page=0');
+      const d = (r && r.data) || {};
+      const p = v4EmpPosterPick220(d.items || [], '', t);
+      if(p) byTitle[t].forEach(function(s){ if(!s.poster){ s.poster = p; s.emp = s.emp || 1; changed = true; } });
+    }catch(e){}
+  }
+  if(changed){
+    try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 300))); }catch(e){}
+    try{ v4PhoneDlRender(); }catch(e){}
+  }
+}
 async function v4OpenDrama199(slug){
   v4Show('drama199');
   const body = v4$('v4-drama-body199');
@@ -2969,6 +3048,17 @@ async function v4OpenDrama199(slug){
     const d = (r && r.data) || {};
     if(!d.success || !d.drama){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi mila — dobara try karein.</p>'; return; }
     v4Emp199.drama = d.drama; v4Emp199.links = {}; v4Emp199.rows = {};
+    /* Update 220 (Item 5): poster ki zamanat —
+       detail se na mile to (1) grid/catalog item
+       ka poster jo user ne tap kiya tha (stash),
+       (2) server catalog se slug/title match
+       (async — field bhar jaye to is visit ke
+       tamam start payloads wahi uthate hain). */
+    if(!v4Emp199.drama.poster){
+      const _sp220 = (v4Emp199.posterBySlug || {})[slug];
+      if(_sp220) v4Emp199.drama.poster = _sp220;
+      else v4EmpPosterFetch220(slug, v4Emp199.drama.title);
+    }
     v4Emp199.epsQ216 = '';
     v4EmpRenderDrama216();
   }catch(e){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi khula — connection check karke dobara try karein.</p>'; }
@@ -3593,6 +3683,7 @@ async function v4PrivList216(reset){
       v4Priv216.seen[it.slug] = 1; return true;
     });
     grid.insertAdjacentHTML('beforeend', items.map(function(it){
+      try{ if(it && it.slug && it.poster) v4Emp199.posterBySlug[it.slug] = it.poster; }catch(e){}
       const badge = it.is_new ? '<span class="v4-emp-new199">NEW</span>' : '';
       return '<div class="v4-emp-card199" onclick="v4EmpOpen216(&quot;' + it.slug + '&quot;,1)">'
         + '<div class="v4-emp-poster199">' + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '') + badge + '</div>'
@@ -7926,16 +8017,37 @@ function v4PlayStored(el){
   else v4Toast('Downloaded video sirf Playza app mein chalti hai');
 }
 function v4LocalPlayResult(ok){ if(!ok) v4Toast('Video ki file phone mein nahi mili — shayad delete ho gayi hai'); }
+/* Update 220 (Item 6): Downloads row ki date
+   line — "4 Dec ko download hui" (record ke ts
+   se; ts na ho ya samajh na aye to khali — ye
+   hissa bilkul nahi ata). */
+function v4DlDate220(ts){
+  const n = parseInt(ts || 0, 10);
+  if(!(n > 0)) return '';
+  const d = new Date(n);
+  if(isNaN(d.getTime())) return '';
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate() + ' ' + M[d.getMonth()] + ' ko download hui';
+}
 function v4PhoneStoredRow(s){
   /* Update 207: mukammal Empire item par bhi wahi
      asal poster jo download ke waqt record par
      mehfooz hua tha. */
   const th = (s.emp && s.poster) ? '<img loading="lazy" src="' + v4Esc(s.poster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="">' : (s.videoId ? v4Img(s.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>');
-  const meta = [s.quality || '', s.totalMB ? s.totalMB + ' MB' : '', (window._v4Converting && window._v4Converting[s.fileName]) ? '🔄 MP3 ban raha hai…' : '✓ Phone ke Playza folder mein hai'].filter(Boolean).join(' • ');
+  /* Update 220 (Item 6): '✓ Phone ke Playza
+     folder mein hai' wala default jumla khatam
+     (user ko fazool laga) — meta ka teesra hissa
+     ab download ki date hai ("4 Dec ko download
+     hui", ts se); converting chal raha ho to
+     wahi live halat date ki jagah leti hai. */
+  const meta = [s.quality || '', s.totalMB ? s.totalMB + ' MB' : '', (window._v4Converting && window._v4Converting[s.fileName]) ? '🔄 MP3 ban raha hai…' : v4DlDate220(s.ts)].filter(Boolean).join(' • ');
   /* Update 202: Empire convert fail hua ho to wajah row
      par, aur us ke neeche cdiag ki chhoti GREY line
      (sirf Empire convert wale records par hoti hai). */
-  const errHtml = s.empErr ? ('<div style="color:var(--v4danger);font-size:12.5px;margin-top:2px">' + v4Esc(s.empErr) + '</div>' + (s.empDiag ? '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(s.empDiag) + '</div>' : '')) : '';
+  /* Update 220 (Item 3): cdiag (empDiag) ki grey
+     line UI se khatam — raw diag sirf record mein
+     rehta hai; row par sirf saaf wajah (empErr). */
+  const errHtml = s.empErr ? ('<div style="color:var(--v4danger);font-size:12.5px;margin-top:2px">' + v4Esc(s.empErr) + '</div>') : '';
   const attrs = ' data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" onclick="v4PlayStored(this)"';
   /* Update 185 (Part 4): selection mode mein phone
      wali completed row bhi checkbox + toggle
@@ -8465,7 +8577,21 @@ function v4AdoptScan219(){
     stored.forEach(function(s){ if(s && s.fileName) have[s.fileName] = 1; });
     let added = 0;
     list.forEach(function(a){
-      if(!a || !a.fileName || have[a.fileName]) return;
+      if(!a || !a.fileName) return;
+      if(have[a.fileName]){
+        /* Update 220 (Item 5): file pehle se hai
+           lekin us ka size pehli scan mein na
+           mila ho (SAF size kabhi dair se deta
+           hai) aur ab mil gaya ho to purane
+           record ka khali size bhar do. */
+        if(a.totalMB){
+          for(let i = 0; i < stored.length; i++){
+            const s = stored[i];
+            if(s && s.fileName === a.fileName && !s.totalMB){ s.totalMB = a.totalMB; added++; break; }
+          }
+        }
+        return;
+      }
       have[a.fileName] = 1;
       stored.unshift({title: a.title || '', quality: a.quality || '', videoId: '', totalMB: a.totalMB || '', fileName: a.fileName, src: 'web', ts: a.ts || now, id: '', emp: 0, adopted: 1});
       added++;
@@ -8482,6 +8608,10 @@ function v4PhoneDlRender(){
   try{ v4StoredReconcile191(false); }catch(e){}
   /* Update 219 (Item 4): nayi copy hui files apnao. */
   try{ v4AdoptScan219(); }catch(e){}
+  /* Update 220 (Item 5): khali Empire posters
+     ki marammat (catalog title-match, async —
+     render ko rokti nahi). */
+  try{ v4EmpPosterRepair220(); }catch(e){}
   const boxA = v4$('v4-phone-active'); if(!boxA) return;
   const boxD = v4$('v4-phone-done'); if(!boxD) return;
   /* Update 145: scroll mehfooz — render ke baad wapis
@@ -9257,7 +9387,10 @@ function v4SaveFileName(it){
 function v4PhoneSave(it){
   if(!it || !it.downloadId) return false;
   if(window.PlayTubeApp && PlayTubeApp.saveNamed){
-    try{ PlayTubeApp.saveNamed(location.origin + '/api/download-file/' + it.downloadId, v4SaveFileName(it)); return true; }catch(e){}
+    /* Update 220 (Fix 2): native status check —
+       fail par false taake caller fallback le sake;
+       purana APK (void) par null = start mana. */
+    try{ const _r220 = PlayTubeApp.saveNamed(location.origin + '/api/download-file/' + it.downloadId, v4SaveFileName(it)); return (_r220 == null || _r220 === 'ok'); }catch(e){}
   }
   return false;
 }
@@ -12463,12 +12596,16 @@ function v4RenderYtAccount(){
      2026-11-29). Ab ek hi shared line dono
      branches mein jati hai — shakal hu-bahu wahi
      ek line wali. */
-  const _diag183 = '<p style="text-align:center;color:#8fa8c8;font-size:12px;margin:4px 0">' + (v4ShortsDiagText() ? 'Shorts aakhri error: ' + v4Esc(v4ShortsDiagText()) : 'Shorts: koi error nahi aya') + '</p>';
+  /* Update 220 (Item 3): Shorts diag line UI se
+     khatam — raw diag (proxy/code/id) user ko kabhi
+     nahi dikhta; record (pt_shorts_diag) andar
+     mehfooz rehta hai. */
+  const _diag183 = '';
   if(!v4YtLinked()){
     box.innerHTML =
       '<div style="text-align:center;padding:14px 6px"><div style="font-size:30px">▶️</div>' +
       '<div style="font-weight:800;font-size:16px;margin-top:6px">Get all YouTube features on Playza</div>' +
-      '<p class="v4-muted">Apna YouTube account link karein — phir aap ke YouTube home ki videos aur shorts Playza ke andar hi ayengi: Home par, YouTube tab mein aur Shorts mein. Bahir wala YouTube nahi khulega, sab kuchh sync ho kar yahin ayega.</p></div>' +
+      '<p class="v4-muted">Apna YouTube account link karein — aap ki videos aur shorts Playza ke andar ayengi.</p></div>' +
       '<div class="v4-row"><span>🏠</span><div class="grow">Home par aap ki apni videos</div></div>' +
       '<div class="v4-row"><span>🎬</span><div class="grow">YouTube tab mein bhi wahi sync</div></div>' +
       '<div class="v4-row"><span>⚡</span><div class="grow">Shorts bhi aap ke home se</div></div>' +
@@ -12480,8 +12617,8 @@ function v4RenderYtAccount(){
     '<div style="display:flex;flex-direction:column;align-items:center;padding:10px 0 12px"><div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff">Y</div>' +
     '<div style="font-weight:700;margin-top:8px">Mera YouTube account</div>' +
     '<div style="background:#123a34;border:1px solid #1f8a70;color:#4ade80;font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 12px;margin-top:8px">✓ Link hai</div></div>' +
-    '<p class="v4-muted" style="text-align:center;margin:2px 0 4px">Aap ke YouTube home ki videos aur shorts ab Playza ke <b>Home</b>, <b>YouTube</b> aur <b>Shorts</b> mein sync ho kar ati hain — har khulne par taza. Bahir wala YouTube yahan nahi khulta.</p>' +
-    (window._v4SyncErr ? '<p style="text-align:center;color:#f59e0b;font-size:12.5px;margin:4px 0">⚠ Sync ki aakhri koshish na-kamyab rahi (wajah: ' + (({no_cookies:'account ki login nahi mili — Sign out karke dobara link karein', no_data:'YouTube ne home wala page nahi diya', no_videos:'page mila lekin us mein videos nahi milen', exception:'page uthane mein kharabi ayi'})[window._v4SyncErr] || window._v4SyncErr) + ')<br>Home kholne par dobara koshish hogi.</p>' : '<p style="text-align:center;color:#4ade80;font-size:12.5px;margin:4px 0">✓ Sync tayyar hai — Home kholein, aap ki videos wahan hongi.</p>') +
+    '<p class="v4-muted" style="text-align:center;margin:2px 0 4px">Aap ki YouTube videos aur shorts Playza mein sync hoti hain.</p>' +
+    (window._v4SyncErr ? '<p style="text-align:center;color:#f59e0b;font-size:12.5px;margin:4px 0">Sync nahi hua — Home kholne par dobara hoga.</p>' : '<p style="text-align:center;color:#4ade80;font-size:12.5px;margin:4px 0">✓ Sync ho gaya hai</p>') +
     _diag183 +
     '<div style="margin-top:12px">' +
     '<div class="v4-row" data-url="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fwww.youtube.com%2F" onclick="v4YtOpenEl(this)"><span>🔄</span><div class="grow">Switch Account</div><span>›</span></div>' +
@@ -12890,8 +13027,14 @@ function v4SocialPhoneDl(){
   if(!media){ v4Toast('Download shuru nahi ho saka'); return; }
   let ext = '.mp4';
   if(v4SocialPhone.isImage){ const em = String(media).split('?')[0].match(/\.(jpg|jpeg|png|webp)$/i); ext = em ? ('.' + em[1].toLowerCase()) : '.jpg'; }
-  try{ PlayTubeApp.saveNamed(media, t + ext); v4Toast('Download shuru ho gaya — Downloads me dekhein'); }
-  catch(e){ v4Toast('Download shuru nahi ho saka'); }
+  /* Update 220 (Fix 2): saveNamed ab asal status
+     deta hai — success toast SIRF confirmed start
+     par; purana APK (void return) par purana
+     behavior (undefined = start mana jata hai). */
+  let _sr220 = 'err';
+  try{ _sr220 = (PlayTubeApp.saveNamedRef ? PlayTubeApp.saveNamedRef(media, t + ext, v4SocialPhone.url || '') : PlayTubeApp.saveNamed(media, t + ext)); }catch(e){ _sr220 = 'err'; }
+  if(_sr220 == null || _sr220 === 'ok') v4Toast('Download shuru ho gaya — Downloads me dekhein');
+  else v4Toast('Download shuru nahi ho saka');
 }
 async function v4SocialDownload(fmt){
   if(!v4SocialInfo) return;
