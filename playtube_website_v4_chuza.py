@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 124  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 125  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1642,7 +1642,6 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-frow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
   .v4-fact{font-size:11px;color:var(--v4teal)}
   .v4-fchip2{font-size:11px;background:var(--v4card);border:1px solid var(--v4border);color:var(--v4text);border-radius:999px;padding:6px 10px;cursor:pointer}
-  .v4-fchip2.on{background:linear-gradient(135deg,#7c5cff,#5a3ee0);color:#fff;border-color:transparent;font-weight:700}
   .v4-fgroup{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--v4muted);margin:12px 0 7px}
   .v4-dlfolder{border:1px solid var(--v4border);border-radius:14px;background:var(--v4card);overflow:hidden;margin-bottom:10px}
   .v4-dlf-head{display:flex;gap:10px;align-items:center;padding:10px;cursor:pointer}
@@ -1699,14 +1698,55 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   /* AI */
   .v4-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
   .v4-chip{font-size:11px;background:var(--v4card);border:1px solid var(--v4border);color:var(--v4text);border-radius:999px;padding:6px 10px;cursor:pointer}
-  .v4-fchip.on{background:linear-gradient(135deg,#7c5cff,#5a3ee0);color:#fff;border-color:transparent;font-weight:700}
+  /* Update 214: har option chip ka APNA pakka rang — ek hi
+     data-ck key system (frozen table: BUILD_REPORT_214).
+     Unselected = apne rang ki halki tint + rang border +
+     parha jane wala rang text; selected (.on) = solid apna
+     rang + ring. Jo option jahan bhi aye — rang wohi. */
+  .v4-chip[data-ck],.v4-fchip2[data-ck],.v4-shorts-qchip197[data-ck]{
+    --ckrgb:124,92,255;--ckd:#c4b5fd;--ckl:#5a3ee0;--ckon:#fff;
+    background:rgba(var(--ckrgb),.16);border:1px solid rgba(var(--ckrgb),.8);color:var(--ckd);
+  }
+  .v4-chip[data-ck].on,.v4-fchip2[data-ck].on,.v4-shorts-qchip197[data-ck].on{
+    background:rgb(var(--ckrgb));border-color:transparent;color:var(--ckon);font-weight:700;
+    box-shadow:0 0 0 2px rgba(255,255,255,.85) inset,0 2px 8px rgba(0,0,0,.35);
+  }
+  html[data-theme="light"] .v4-chip[data-ck],html[data-theme="light"] .v4-fchip2[data-ck]{
+    color:var(--ckl);border-color:rgba(var(--ckrgb),.85);
+  }
+  html[data-theme="light"] .v4-chip[data-ck].on,html[data-theme="light"] .v4-fchip2[data-ck].on{
+    color:var(--ckon);border-color:transparent;
+    box-shadow:0 0 0 2px rgba(0,0,0,.22) inset,0 2px 8px rgba(0,0,0,.18);
+  }
+  [data-ck="all"],[data-ck="sab"]{--ckrgb:124,58,237;--ckd:#c4b5fd;--ckl:#5b21b6;--ckon:#fff}
+  [data-ck="videos"],[data-ck="korean"],[data-ck="f4k"]{--ckrgb:37,99,235;--ckd:#93c5fd;--ckl:#1d4ed8;--ckon:#fff}
+  [data-ck="playlists"],[data-ck="480p"]{--ckrgb:22,163,74;--ckd:#86efac;--ckl:#15803d;--ckon:#fff}
+  [data-ck="shorts"],[data-ck="japanese"]{--ckrgb:219,39,119;--ckd:#f9a8d4;--ckl:#be185d;--ckon:#fff}
+  [data-ck="dramas"],[data-ck="turkish"],[data-ck="week"]{--ckrgb:13,148,136;--ckd:#5eead4;--ckl:#0f766e;--ckon:#fff}
+  [data-ck="movies"],[data-ck="thai"]{--ckrgb:234,88,12;--ckd:#fdba74;--ckl:#c2410c;--ckon:#fff}
+  [data-ck="kids"]{--ckrgb:234,179,8;--ckd:#fde047;--ckl:#a16207;--ckon:#111}
+  [data-ck="empire"],[data-ck="empmovies"],[data-ck="2160p"]{--ckrgb:212,160,23;--ckd:#fcd34d;--ckl:#a16207;--ckon:#111}
+  [data-ck="chinese"],[data-ck="english"],[data-ck="cocomelon"],[data-ck="live"],[data-ck="durlong"]{--ckrgb:220,38,38;--ckd:#fca5a5;--ckl:#b91c1c;--ckon:#fff}
+  [data-ck="mp3"],[data-ck="punjabi"],[data-ck="month"]{--ckrgb:192,38,211;--ckd:#f0abfc;--ckl:#a21caf;--ckon:#fff}
+  [data-ck="naat"],[data-ck="south"],[data-ck="year"],[data-ck="cc"]{--ckrgb:217,119,6;--ckd:#fcd34d;--ckl:#b45309;--ckon:#111}
+  [data-ck="pakistani"],[data-ck="durshort"]{--ckrgb:34,197,94;--ckd:#86efac;--ckl:#15803d;--ckon:#111}
+  [data-ck="indian"],[data-ck="motupatlu"]{--ckrgb:249,115,22;--ckd:#fdba74;--ckl:#c2410c;--ckon:#111}
+  [data-ck="dubbed"],[data-ck="doraemon"],[data-ck="today"],[data-ck="hd"]{--ckrgb:2,132,199;--ckd:#7dd3fc;--ckl:#0369a1;--ckon:#fff}
+  [data-ck="peppa"]{--ckrgb:236,72,153;--ckd:#f9a8d4;--ckl:#be185d;--ckon:#fff}
+  [data-ck="tomjerry"],[data-ck="durmid"]{--ckrgb:245,158,11;--ckd:#fcd34d;--ckl:#b45309;--ckon:#111}
+  [data-ck="pop"]{--ckrgb:225,29,72;--ckd:#fda4af;--ckl:#be123c;--ckon:#fff}
+  [data-ck="newest"]{--ckrgb:5,150,105;--ckd:#6ee7b7;--ckl:#047857;--ckon:#fff}
+  [data-ck="auto"]{--ckrgb:124,92,255;--ckd:#c4b5fd;--ckl:#5a3ee0;--ckon:#fff}
+  [data-ck="144p"]{--ckrgb:120,113,108;--ckd:#d6d3d1;--ckl:#57534e;--ckon:#fff}
+  [data-ck="240p"]{--ckrgb:180,83,9;--ckd:#fcd34d;--ckl:#92400e;--ckon:#fff}
+  [data-ck="360p"]{--ckrgb:101,163,13;--ckd:#bef264;--ckl:#4d7c0f;--ckon:#fff}
+  [data-ck="720p"]{--ckrgb:37,99,235;--ckd:#93c5fd;--ckl:#1d4ed8;--ckon:#fff}
+  [data-ck="1080p"]{--ckrgb:124,58,237;--ckd:#c4b5fd;--ckl:#5b21b6;--ckon:#fff}
   /* Update 199: Drama Empire — Update 200 (FIX 2): horizontal
      overflow band. Har flex/grid item par min-width:0, grid
      minmax(0,1fr), lambi na-tootne wali strings par break,
      Empire views par overflow-x:clip. Sirf Empire ki classes
      badli hain — koi doosra page nahi chhua gaya. */
-  .v4-chip.cc199.on{box-shadow:0 0 0 2px #fff inset,0 2px 8px rgba(0,0,0,.35);font-weight:700}
-  #v4-emp-chips199 .v4-chip.on{box-shadow:0 0 0 2px #fff inset,0 2px 8px rgba(0,0,0,.35);font-weight:700}
   #v4-view-empire199,#v4-view-drama199{overflow-x:clip;max-width:100%}
   #v4-empire-shelf199{max-width:100%;overflow:hidden}
   .v4-emp-shelfhead199{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;min-width:0}
@@ -1732,7 +1772,6 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-emp-dtitle199{font-size:18px;font-weight:800;color:var(--v4text);overflow-wrap:anywhere}
   .v4-emp-story199{font-size:11px;color:var(--v4muted,#9a94b8);margin-top:6px;line-height:1.5;overflow-wrap:anywhere;word-break:break-word}
   .v4-emp-qrow199{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12px}
-  .v4-emp-qchip199.on{background:#2563eb!important;color:#fff;font-weight:700}
   .v4-emp-allbtn199{background:#d4a017;color:#111;border:none;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;margin-left:auto}
   .v4-emp-eprow199{display:flex;justify-content:space-between;align-items:center;padding:9px 0 2px;border-top:1px solid var(--v4border);min-width:0;max-width:100%}
   .v4-emp-eptitle199{font-size:13px;font-weight:600;color:var(--v4text);min-width:0;overflow-wrap:anywhere}
@@ -1745,7 +1784,6 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-emp-epbar199>div{height:100%;background:var(--v4violet,#7c3aed);width:0%}
   .v4-emp-epmsg199{font-size:10px;color:var(--v4muted,#9a94b8);padding:2px 0 4px;overflow-wrap:anywhere}
 
-  .v4-dchip.on,.v4-mchip.on,.v4-kchip.on{background:linear-gradient(135deg,#7c5cff,#5a3ee0);color:#fff;border-color:transparent;font-weight:700}
   .v4-plbadge{position:absolute;left:8px;bottom:8px;background:rgba(124,92,255,.94);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px}
   .v4-bubble{max-width:88%;font-size:13px;border-radius:14px;padding:10px 12px;margin-bottom:10px;line-height:1.45}
   .v4-bubble.me{background:linear-gradient(135deg,var(--v4violet),#5a3ee0);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
@@ -1798,38 +1836,38 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-searchbtn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
       </form>
       <div class="v4-chips">
-        <button class="v4-chip v4-fchip cc199 on" data-w="home" data-t="all" style="background:#7c3aed;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">All</button>
-        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="videos" style="background:#2563eb;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">Videos</button>
-        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="playlists" style="background:#16a34a;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">Playlists</button>
-        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="shorts" style="background:#db2777;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">Shorts</button>
-        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="dramas" style="background:#0d9488;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">🎭 Dramas</button>
-        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="movies" style="background:#ea580c;color:#fff;border-color:transparent" onclick="v4SetFilter(this)">🎬 Movies</button>
-        <button class="v4-chip v4-fchip cc199" data-w="home" data-t="kids" style="background:#eab308;color:#111;border-color:transparent" onclick="v4SetFilter(this)">🧒 Kids</button>
+        <button class="v4-chip v4-fchip cc199 on" data-ck="all" data-w="home" data-t="all" onclick="v4SetFilter(this)">All</button>
+        <button class="v4-chip v4-fchip cc199" data-ck="videos" data-w="home" data-t="videos" onclick="v4SetFilter(this)">Videos</button>
+        <button class="v4-chip v4-fchip cc199" data-ck="playlists" data-w="home" data-t="playlists" onclick="v4SetFilter(this)">Playlists</button>
+        <button class="v4-chip v4-fchip cc199" data-ck="shorts" data-w="home" data-t="shorts" onclick="v4SetFilter(this)">Shorts</button>
+        <button class="v4-chip v4-fchip cc199" data-ck="dramas" data-w="home" data-t="dramas" onclick="v4SetFilter(this)">🎭 Dramas</button>
+        <button class="v4-chip v4-fchip cc199" data-ck="movies" data-w="home" data-t="movies" onclick="v4SetFilter(this)">🎬 Movies</button>
+        <button class="v4-chip v4-fchip cc199" data-ck="kids" data-w="home" data-t="kids" onclick="v4SetFilter(this)">🧒 Kids</button>
         <button class="v4-chip cc199" style="background:#d4a017;color:#111;border:2px solid #8a6d00;font-weight:700" onclick="v4OpenEmpire199('all')">👑 Drama Empire</button>
       </div>
       <div class="v4-chips" id="v4-sub-home" style="display:none">
-        <button class="v4-chip v4-dchip on" data-w="home" data-s="all" onclick="v4SetDramaSub(this)">All</button>
-        <button class="v4-chip v4-dchip" data-w="home" data-s="pakistani" onclick="v4SetDramaSub(this)">🇵🇰 Pakistani</button>
-        <button class="v4-chip v4-dchip" data-w="home" data-s="indian" onclick="v4SetDramaSub(this)">🇮🇳 Indian</button>
-        <button class="v4-chip v4-dchip" data-w="home" data-s="turkish" onclick="v4SetDramaSub(this)">🇹🇷 Turkish</button>
-        <button class="v4-chip v4-dchip" data-w="home" data-s="dubbed" onclick="v4SetDramaSub(this)">🌐 Dubbed</button>
+        <button class="v4-chip v4-dchip on" data-ck="all" data-w="home" data-s="all" onclick="v4SetDramaSub(this)">All</button>
+        <button class="v4-chip v4-dchip" data-ck="pakistani" data-w="home" data-s="pakistani" onclick="v4SetDramaSub(this)">🇵🇰 Pakistani</button>
+        <button class="v4-chip v4-dchip" data-ck="indian" data-w="home" data-s="indian" onclick="v4SetDramaSub(this)">🇮🇳 Indian</button>
+        <button class="v4-chip v4-dchip" data-ck="turkish" data-w="home" data-s="turkish" onclick="v4SetDramaSub(this)">🇹🇷 Turkish</button>
+        <button class="v4-chip v4-dchip" data-ck="dubbed" data-w="home" data-s="dubbed" onclick="v4SetDramaSub(this)">🌐 Dubbed</button>
       </div>
       <div class="v4-chips" id="v4-subm-home" style="display:none">
-        <button class="v4-chip v4-mchip on" data-w="home" data-s="all" onclick="v4SetMovieSub(this)">All</button>
-        <button class="v4-chip v4-mchip" data-w="home" data-s="indian" onclick="v4SetMovieSub(this)">🇮🇳 Indian</button>
-        <button class="v4-chip v4-mchip" data-w="home" data-s="pakistani" onclick="v4SetMovieSub(this)">🇵🇰 Pakistani</button>
-        <button class="v4-chip v4-mchip" data-w="home" data-s="punjabi" onclick="v4SetMovieSub(this)">🎬 Punjabi</button>
-        <button class="v4-chip v4-mchip" data-w="home" data-s="english" onclick="v4SetMovieSub(this)">🇬🇧 English Hindi Dubbed</button>
-        <button class="v4-chip v4-mchip" data-w="home" data-s="dubbed" onclick="v4SetMovieSub(this)">🎙️ Hindi Dubbed</button>
-        <button class="v4-chip v4-mchip" data-w="home" data-s="south" onclick="v4SetMovieSub(this)">🎬 South Indian</button>
+        <button class="v4-chip v4-mchip on" data-ck="all" data-w="home" data-s="all" onclick="v4SetMovieSub(this)">All</button>
+        <button class="v4-chip v4-mchip" data-ck="indian" data-w="home" data-s="indian" onclick="v4SetMovieSub(this)">🇮🇳 Indian</button>
+        <button class="v4-chip v4-mchip" data-ck="pakistani" data-w="home" data-s="pakistani" onclick="v4SetMovieSub(this)">🇵🇰 Pakistani</button>
+        <button class="v4-chip v4-mchip" data-ck="punjabi" data-w="home" data-s="punjabi" onclick="v4SetMovieSub(this)">🎬 Punjabi</button>
+        <button class="v4-chip v4-mchip" data-ck="english" data-w="home" data-s="english" onclick="v4SetMovieSub(this)">🇬🇧 English Hindi Dubbed</button>
+        <button class="v4-chip v4-mchip" data-ck="dubbed" data-w="home" data-s="dubbed" onclick="v4SetMovieSub(this)">🎙️ Hindi Dubbed</button>
+        <button class="v4-chip v4-mchip" data-ck="south" data-w="home" data-s="south" onclick="v4SetMovieSub(this)">🎬 South Indian</button>
       </div>
       <div class="v4-chips" id="v4-subk-home" style="display:none">
-        <button class="v4-chip v4-kchip on" data-w="home" data-s="all" onclick="v4SetKidsSub(this)">All</button>
-        <button class="v4-chip v4-kchip" data-w="home" data-s="motupatlu" onclick="v4SetKidsSub(this)">🧒 Motu Patlu</button>
-        <button class="v4-chip v4-kchip" data-w="home" data-s="cocomelon" onclick="v4SetKidsSub(this)">👶 Cocomelon</button>
-        <button class="v4-chip v4-kchip" data-w="home" data-s="doraemon" onclick="v4SetKidsSub(this)">🤖 Doraemon</button>
-        <button class="v4-chip v4-kchip" data-w="home" data-s="peppa" onclick="v4SetKidsSub(this)">🐷 Peppa Pig</button>
-        <button class="v4-chip v4-kchip" data-w="home" data-s="tomjerry" onclick="v4SetKidsSub(this)">🐱 Tom & Jerry</button>
+        <button class="v4-chip v4-kchip on" data-ck="all" data-w="home" data-s="all" onclick="v4SetKidsSub(this)">All</button>
+        <button class="v4-chip v4-kchip" data-ck="motupatlu" data-w="home" data-s="motupatlu" onclick="v4SetKidsSub(this)">🧒 Motu Patlu</button>
+        <button class="v4-chip v4-kchip" data-ck="cocomelon" data-w="home" data-s="cocomelon" onclick="v4SetKidsSub(this)">👶 Cocomelon</button>
+        <button class="v4-chip v4-kchip" data-ck="doraemon" data-w="home" data-s="doraemon" onclick="v4SetKidsSub(this)">🤖 Doraemon</button>
+        <button class="v4-chip v4-kchip" data-ck="peppa" data-w="home" data-s="peppa" onclick="v4SetKidsSub(this)">🐷 Peppa Pig</button>
+        <button class="v4-chip v4-kchip" data-ck="tomjerry" data-w="home" data-s="tomjerry" onclick="v4SetKidsSub(this)">🐱 Tom & Jerry</button>
       </div>
       <div class="v4-frow"><span class="v4-fact" id="v4-fact-home"></span><button class="v4-chip" style="margin-left:auto" onclick="v4OpenFilters('home')">⛃ Filters</button></div>
       <!-- Update 196 (Item 6a): 'Continue Watching' section
@@ -1854,37 +1892,37 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-searchbtn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
       </form>
       <div class="v4-chips">
-        <button class="v4-chip v4-fchip on" data-w="youtube" data-t="all" onclick="v4SetFilter(this)">All</button>
-        <button class="v4-chip v4-fchip" data-w="youtube" data-t="videos" onclick="v4SetFilter(this)">Videos</button>
-        <button class="v4-chip v4-fchip" data-w="youtube" data-t="playlists" onclick="v4SetFilter(this)">Playlists</button>
-        <button class="v4-chip v4-fchip" data-w="youtube" data-t="shorts" onclick="v4SetFilter(this)">Shorts</button>
-        <button class="v4-chip v4-fchip" data-w="youtube" data-t="dramas" onclick="v4SetFilter(this)">🎭 Dramas</button>
-        <button class="v4-chip v4-fchip" data-w="youtube" data-t="movies" onclick="v4SetFilter(this)">🎬 Movies</button>
-        <button class="v4-chip v4-fchip" data-w="youtube" data-t="kids" onclick="v4SetFilter(this)">🧒 Kids</button>
+        <button class="v4-chip v4-fchip on" data-ck="all" data-w="youtube" data-t="all" onclick="v4SetFilter(this)">All</button>
+        <button class="v4-chip v4-fchip" data-ck="videos" data-w="youtube" data-t="videos" onclick="v4SetFilter(this)">Videos</button>
+        <button class="v4-chip v4-fchip" data-ck="playlists" data-w="youtube" data-t="playlists" onclick="v4SetFilter(this)">Playlists</button>
+        <button class="v4-chip v4-fchip" data-ck="shorts" data-w="youtube" data-t="shorts" onclick="v4SetFilter(this)">Shorts</button>
+        <button class="v4-chip v4-fchip" data-ck="dramas" data-w="youtube" data-t="dramas" onclick="v4SetFilter(this)">🎭 Dramas</button>
+        <button class="v4-chip v4-fchip" data-ck="movies" data-w="youtube" data-t="movies" onclick="v4SetFilter(this)">🎬 Movies</button>
+        <button class="v4-chip v4-fchip" data-ck="kids" data-w="youtube" data-t="kids" onclick="v4SetFilter(this)">🧒 Kids</button>
       </div>
       <div class="v4-chips" id="v4-sub-youtube" style="display:none">
-        <button class="v4-chip v4-dchip on" data-w="youtube" data-s="all" onclick="v4SetDramaSub(this)">All</button>
-        <button class="v4-chip v4-dchip" data-w="youtube" data-s="pakistani" onclick="v4SetDramaSub(this)">🇵🇰 Pakistani</button>
-        <button class="v4-chip v4-dchip" data-w="youtube" data-s="indian" onclick="v4SetDramaSub(this)">🇮🇳 Indian</button>
-        <button class="v4-chip v4-dchip" data-w="youtube" data-s="turkish" onclick="v4SetDramaSub(this)">🇹🇷 Turkish</button>
-        <button class="v4-chip v4-dchip" data-w="youtube" data-s="dubbed" onclick="v4SetDramaSub(this)">🌐 Dubbed</button>
+        <button class="v4-chip v4-dchip on" data-ck="all" data-w="youtube" data-s="all" onclick="v4SetDramaSub(this)">All</button>
+        <button class="v4-chip v4-dchip" data-ck="pakistani" data-w="youtube" data-s="pakistani" onclick="v4SetDramaSub(this)">🇵🇰 Pakistani</button>
+        <button class="v4-chip v4-dchip" data-ck="indian" data-w="youtube" data-s="indian" onclick="v4SetDramaSub(this)">🇮🇳 Indian</button>
+        <button class="v4-chip v4-dchip" data-ck="turkish" data-w="youtube" data-s="turkish" onclick="v4SetDramaSub(this)">🇹🇷 Turkish</button>
+        <button class="v4-chip v4-dchip" data-ck="dubbed" data-w="youtube" data-s="dubbed" onclick="v4SetDramaSub(this)">🌐 Dubbed</button>
       </div>
       <div class="v4-chips" id="v4-subm-youtube" style="display:none">
-        <button class="v4-chip v4-mchip on" data-w="youtube" data-s="all" onclick="v4SetMovieSub(this)">All</button>
-        <button class="v4-chip v4-mchip" data-w="youtube" data-s="indian" onclick="v4SetMovieSub(this)">🇮🇳 Indian</button>
-        <button class="v4-chip v4-mchip" data-w="youtube" data-s="pakistani" onclick="v4SetMovieSub(this)">🇵🇰 Pakistani</button>
-        <button class="v4-chip v4-mchip" data-w="youtube" data-s="punjabi" onclick="v4SetMovieSub(this)">🎬 Punjabi</button>
-        <button class="v4-chip v4-mchip" data-w="youtube" data-s="english" onclick="v4SetMovieSub(this)">🇬🇧 English Hindi Dubbed</button>
-        <button class="v4-chip v4-mchip" data-w="youtube" data-s="dubbed" onclick="v4SetMovieSub(this)">🎙️ Hindi Dubbed</button>
-        <button class="v4-chip v4-mchip" data-w="youtube" data-s="south" onclick="v4SetMovieSub(this)">🎬 South Indian</button>
+        <button class="v4-chip v4-mchip on" data-ck="all" data-w="youtube" data-s="all" onclick="v4SetMovieSub(this)">All</button>
+        <button class="v4-chip v4-mchip" data-ck="indian" data-w="youtube" data-s="indian" onclick="v4SetMovieSub(this)">🇮🇳 Indian</button>
+        <button class="v4-chip v4-mchip" data-ck="pakistani" data-w="youtube" data-s="pakistani" onclick="v4SetMovieSub(this)">🇵🇰 Pakistani</button>
+        <button class="v4-chip v4-mchip" data-ck="punjabi" data-w="youtube" data-s="punjabi" onclick="v4SetMovieSub(this)">🎬 Punjabi</button>
+        <button class="v4-chip v4-mchip" data-ck="english" data-w="youtube" data-s="english" onclick="v4SetMovieSub(this)">🇬🇧 English Hindi Dubbed</button>
+        <button class="v4-chip v4-mchip" data-ck="dubbed" data-w="youtube" data-s="dubbed" onclick="v4SetMovieSub(this)">🎙️ Hindi Dubbed</button>
+        <button class="v4-chip v4-mchip" data-ck="south" data-w="youtube" data-s="south" onclick="v4SetMovieSub(this)">🎬 South Indian</button>
       </div>
       <div class="v4-chips" id="v4-subk-youtube" style="display:none">
-        <button class="v4-chip v4-kchip on" data-w="youtube" data-s="all" onclick="v4SetKidsSub(this)">All</button>
-        <button class="v4-chip v4-kchip" data-w="youtube" data-s="motupatlu" onclick="v4SetKidsSub(this)">🧒 Motu Patlu</button>
-        <button class="v4-chip v4-kchip" data-w="youtube" data-s="cocomelon" onclick="v4SetKidsSub(this)">👶 Cocomelon</button>
-        <button class="v4-chip v4-kchip" data-w="youtube" data-s="doraemon" onclick="v4SetKidsSub(this)">🤖 Doraemon</button>
-        <button class="v4-chip v4-kchip" data-w="youtube" data-s="peppa" onclick="v4SetKidsSub(this)">🐷 Peppa Pig</button>
-        <button class="v4-chip v4-kchip" data-w="youtube" data-s="tomjerry" onclick="v4SetKidsSub(this)">🐱 Tom & Jerry</button>
+        <button class="v4-chip v4-kchip on" data-ck="all" data-w="youtube" data-s="all" onclick="v4SetKidsSub(this)">All</button>
+        <button class="v4-chip v4-kchip" data-ck="motupatlu" data-w="youtube" data-s="motupatlu" onclick="v4SetKidsSub(this)">🧒 Motu Patlu</button>
+        <button class="v4-chip v4-kchip" data-ck="cocomelon" data-w="youtube" data-s="cocomelon" onclick="v4SetKidsSub(this)">👶 Cocomelon</button>
+        <button class="v4-chip v4-kchip" data-ck="doraemon" data-w="youtube" data-s="doraemon" onclick="v4SetKidsSub(this)">🤖 Doraemon</button>
+        <button class="v4-chip v4-kchip" data-ck="peppa" data-w="youtube" data-s="peppa" onclick="v4SetKidsSub(this)">🐷 Peppa Pig</button>
+        <button class="v4-chip v4-kchip" data-ck="tomjerry" data-w="youtube" data-s="tomjerry" onclick="v4SetKidsSub(this)">🐱 Tom & Jerry</button>
       </div>
       <div class="v4-frow"><span class="v4-fact" id="v4-fact-youtube"></span><button class="v4-chip" style="margin-left:auto" onclick="v4OpenFilters('youtube')">⛃ Filters</button></div>
       <div class="v4-h">YouTube Videos</div>
@@ -1897,11 +1935,11 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-searchbtn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
       </form>
       <div class="v4-chips">
-        <button class="v4-chip v4-fchip on" data-w="music" data-t="all" onclick="v4SetFilter(this)">All</button>
-        <button class="v4-chip v4-fchip" data-w="music" data-t="videos" onclick="v4SetFilter(this)">Videos</button>
-        <button class="v4-chip v4-fchip" data-w="music" data-t="mp3" onclick="v4SetFilter(this)">🎵 MP3</button>
-        <button class="v4-chip v4-fchip" data-w="music" data-t="playlists" onclick="v4SetFilter(this)">Playlists</button>
-        <button class="v4-chip v4-fchip" data-w="music" data-t="naat" onclick="v4SetFilter(this)">🌙 Naat</button>
+        <button class="v4-chip v4-fchip on" data-ck="all" data-w="music" data-t="all" onclick="v4SetFilter(this)">All</button>
+        <button class="v4-chip v4-fchip" data-ck="videos" data-w="music" data-t="videos" onclick="v4SetFilter(this)">Videos</button>
+        <button class="v4-chip v4-fchip" data-ck="mp3" data-w="music" data-t="mp3" onclick="v4SetFilter(this)">🎵 MP3</button>
+        <button class="v4-chip v4-fchip" data-ck="playlists" data-w="music" data-t="playlists" onclick="v4SetFilter(this)">Playlists</button>
+        <button class="v4-chip v4-fchip" data-ck="naat" data-w="music" data-t="naat" onclick="v4SetFilter(this)">🌙 Naat</button>
       </div>
       <div class="v4-frow"><span class="v4-fact" id="v4-fact-music"></span><button class="v4-chip" style="margin-left:auto" onclick="v4OpenFilters('music')">⛃ Filters</button></div>
       <div class="v4-h">Music</div>
@@ -1938,7 +1976,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">124</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">125</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2044,13 +2082,13 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-searchbtn" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
       </div>
       <div class="v4-chips" id="v4-emp-chips199">
-        <button class="v4-chip on" data-ec="all" style="background:#7c3aed;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Sab</button>
-        <button class="v4-chip" data-ec="korean" style="background:#2563eb;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Korean</button>
-        <button class="v4-chip" data-ec="chinese" style="background:#dc2626;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Chinese</button>
-        <button class="v4-chip" data-ec="turkish" style="background:#0d9488;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Turkish</button>
-        <button class="v4-chip" data-ec="japanese" style="background:#db2777;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Japanese</button>
-        <button class="v4-chip" data-ec="thai" style="background:#ea580c;color:#fff;border-color:transparent" onclick="v4EmpireChip199(this)">Thai</button>
-        <button class="v4-chip" data-ec="movies" style="background:#d4a017;color:#111;border-color:transparent" onclick="v4EmpireChip199(this)">Movies</button>
+        <button class="v4-chip on" data-ck="sab" data-ec="all" onclick="v4EmpireChip199(this)">Sab</button>
+        <button class="v4-chip" data-ck="korean" data-ec="korean" onclick="v4EmpireChip199(this)">Korean</button>
+        <button class="v4-chip" data-ck="chinese" data-ec="chinese" onclick="v4EmpireChip199(this)">Chinese</button>
+        <button class="v4-chip" data-ck="turkish" data-ec="turkish" onclick="v4EmpireChip199(this)">Turkish</button>
+        <button class="v4-chip" data-ck="japanese" data-ec="japanese" onclick="v4EmpireChip199(this)">Japanese</button>
+        <button class="v4-chip" data-ck="thai" data-ec="thai" onclick="v4EmpireChip199(this)">Thai</button>
+        <button class="v4-chip" data-ck="empmovies" data-ec="movies" onclick="v4EmpireChip199(this)">Movies</button>
       </div>
       <div class="v4-h" id="v4-emp-nayeh199">Naye Dramas</div>
       <div class="v4-emp-grid199" id="v4-emp-naye199"></div>
@@ -2326,39 +2364,39 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     <div class="v4-h" style="margin-top:0">Filters</div>
     <div class="v4-fgroup">Type</div>
     <div class="v4-chips" style="margin-bottom:0">
-      <button class="v4-fchip2" data-fg="type" data-fv="all" onclick="v4FilterPick(this)">All</button>
-      <button class="v4-fchip2" data-fg="type" data-fv="videos" onclick="v4FilterPick(this)">Videos</button>
-      <button class="v4-fchip2" data-fg="type" data-fv="shorts" onclick="v4FilterPick(this)">Shorts</button>
-      <button class="v4-fchip2" data-fg="type" data-fv="playlists" onclick="v4FilterPick(this)">Playlists</button>
-      <button class="v4-fchip2" data-fg="type" data-fv="movies" onclick="v4FilterPick(this)">Movies</button>
+      <button class="v4-fchip2" data-ck="all" data-fg="type" data-fv="all" onclick="v4FilterPick(this)">All</button>
+      <button class="v4-fchip2" data-ck="videos" data-fg="type" data-fv="videos" onclick="v4FilterPick(this)">Videos</button>
+      <button class="v4-fchip2" data-ck="shorts" data-fg="type" data-fv="shorts" onclick="v4FilterPick(this)">Shorts</button>
+      <button class="v4-fchip2" data-ck="playlists" data-fg="type" data-fv="playlists" onclick="v4FilterPick(this)">Playlists</button>
+      <button class="v4-fchip2" data-ck="movies" data-fg="type" data-fv="movies" onclick="v4FilterPick(this)">Movies</button>
     </div>
     <div class="v4-fgroup">Upload date</div>
     <div class="v4-chips" style="margin-bottom:0">
-      <button class="v4-fchip2" data-fg="date" data-fv="any" onclick="v4FilterPick(this)">Anytime</button>
-      <button class="v4-fchip2" data-fg="date" data-fv="today" onclick="v4FilterPick(this)">Today</button>
-      <button class="v4-fchip2" data-fg="date" data-fv="week" onclick="v4FilterPick(this)">This week</button>
-      <button class="v4-fchip2" data-fg="date" data-fv="month" onclick="v4FilterPick(this)">This month</button>
-      <button class="v4-fchip2" data-fg="date" data-fv="year" onclick="v4FilterPick(this)">This year</button>
+      <button class="v4-fchip2" data-ck="all" data-fg="date" data-fv="any" onclick="v4FilterPick(this)">Anytime</button>
+      <button class="v4-fchip2" data-ck="today" data-fg="date" data-fv="today" onclick="v4FilterPick(this)">Today</button>
+      <button class="v4-fchip2" data-ck="week" data-fg="date" data-fv="week" onclick="v4FilterPick(this)">This week</button>
+      <button class="v4-fchip2" data-ck="month" data-fg="date" data-fv="month" onclick="v4FilterPick(this)">This month</button>
+      <button class="v4-fchip2" data-ck="year" data-fg="date" data-fv="year" onclick="v4FilterPick(this)">This year</button>
     </div>
     <div class="v4-fgroup">Duration</div>
     <div class="v4-chips" style="margin-bottom:0">
-      <button class="v4-fchip2" data-fg="dur" data-fv="any" onclick="v4FilterPick(this)">Any</button>
-      <button class="v4-fchip2" data-fg="dur" data-fv="short" onclick="v4FilterPick(this)">Under 3 min</button>
-      <button class="v4-fchip2" data-fg="dur" data-fv="mid" onclick="v4FilterPick(this)">3–20 min</button>
-      <button class="v4-fchip2" data-fg="dur" data-fv="long" onclick="v4FilterPick(this)">Over 20 min</button>
+      <button class="v4-fchip2" data-ck="all" data-fg="dur" data-fv="any" onclick="v4FilterPick(this)">Any</button>
+      <button class="v4-fchip2" data-ck="durshort" data-fg="dur" data-fv="short" onclick="v4FilterPick(this)">Under 3 min</button>
+      <button class="v4-fchip2" data-ck="durmid" data-fg="dur" data-fv="mid" onclick="v4FilterPick(this)">3–20 min</button>
+      <button class="v4-fchip2" data-ck="durlong" data-fg="dur" data-fv="long" onclick="v4FilterPick(this)">Over 20 min</button>
     </div>
     <div class="v4-fgroup">Sort by</div>
     <div class="v4-chips" style="margin-bottom:0">
-      <button class="v4-fchip2" data-fg="sort" data-fv="rel" onclick="v4FilterPick(this)">Relevance</button>
-      <button class="v4-fchip2" data-fg="sort" data-fv="pop" onclick="v4FilterPick(this)">Popularity</button>
-      <button class="v4-fchip2" data-fg="sort" data-fv="new" onclick="v4FilterPick(this)">Newest</button>
+      <button class="v4-fchip2" data-ck="all" data-fg="sort" data-fv="rel" onclick="v4FilterPick(this)">Relevance</button>
+      <button class="v4-fchip2" data-ck="pop" data-fg="sort" data-fv="pop" onclick="v4FilterPick(this)">Popularity</button>
+      <button class="v4-fchip2" data-ck="newest" data-fg="sort" data-fv="new" onclick="v4FilterPick(this)">Newest</button>
     </div>
     <div class="v4-fgroup">Features</div>
     <div class="v4-chips" style="margin-bottom:0">
-      <button class="v4-fchip2" data-fg="feat" data-fv="live" onclick="v4FilterPick(this)">Live</button>
-      <button class="v4-fchip2" data-fg="feat" data-fv="4k" onclick="v4FilterPick(this)">4K</button>
-      <button class="v4-fchip2" data-fg="feat" data-fv="hd" onclick="v4FilterPick(this)">HD</button>
-      <button class="v4-fchip2" data-fg="feat" data-fv="cc" onclick="v4FilterPick(this)">Subtitles</button>
+      <button class="v4-fchip2" data-ck="live" data-fg="feat" data-fv="live" onclick="v4FilterPick(this)">Live</button>
+      <button class="v4-fchip2" data-ck="f4k" data-fg="feat" data-fv="4k" onclick="v4FilterPick(this)">4K</button>
+      <button class="v4-fchip2" data-ck="hd" data-fg="feat" data-fv="hd" onclick="v4FilterPick(this)">HD</button>
+      <button class="v4-fchip2" data-ck="cc" data-fg="feat" data-fv="cc" onclick="v4FilterPick(this)">Subtitles</button>
     </div>
     <div style="display:flex;gap:8px;margin-top:16px">
       <button class="v4-btn2" style="flex:1" onclick="v4FilterClear()">Clear</button>
@@ -2437,11 +2475,11 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     <button class="v4-shorts-row197" onclick="v4ShortsMenuAct197('chanblock')">📺 Channel phir na aye<span>Is channel ki videos na ayen</span></button>
     <button class="v4-shorts-row197" onclick="v4ShortsMenuAct197('quality')">⚙ Quality — <span id="v4-shorts-q197" style="display:inline;font-size:13px;color:#a78bfa">Auto</span></button>
     <div id="v4-shorts-qrow197" style="display:none;padding:4px 14px 10px;gap:6px;flex-wrap:wrap">
-      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('')">Auto</button>
-      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('360')">360p</button>
-      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('480')">480p</button>
-      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('720')">720p</button>
-      <button class="v4-shorts-qchip197" onclick="v4ShortsSetQ197('1080')">1080p</button>
+      <button class="v4-shorts-qchip197" data-qv="" data-ck="auto" onclick="v4ShortsSetQ197('')">Auto</button>
+      <button class="v4-shorts-qchip197" data-qv="360" data-ck="360p" onclick="v4ShortsSetQ197('360')">360p</button>
+      <button class="v4-shorts-qchip197" data-qv="480" data-ck="480p" onclick="v4ShortsSetQ197('480')">480p</button>
+      <button class="v4-shorts-qchip197" data-qv="720" data-ck="720p" onclick="v4ShortsSetQ197('720')">720p</button>
+      <button class="v4-shorts-qchip197" data-qv="1080" data-ck="1080p" onclick="v4ShortsSetQ197('1080')">1080p</button>
     </div>
     <button class="v4-shorts-row197" style="color:#ff7b7b" onclick="v4ShortsMenuClose197()">✕ Band karein</button>
   </div>
@@ -2845,7 +2883,7 @@ function v4EmpRenderDrama199(){
     + (dr.story ? '<div class="v4-emp-story199">' + v4EmpEsc199(dr.story) + '</div>' : '') + '</div></div>'
     + '<div class="v4-emp-qrow199"><span>Quality:</span>'
     + v4EmpQuals213(dr).map(function(qq){
-        return '<button class="v4-chip v4-emp-qchip199' + (q === qq.q ? ' on' : '') + '" onclick="v4EmpSetQ199(\\'' + qq.q + '\\')">' + qq.q + '</button>';
+        return '<button class="v4-chip v4-emp-qchip199' + (q === qq.q ? ' on' : '') + '" data-ck="' + qq.q + '" onclick="v4EmpSetQ199(\\'' + qq.q + '\\')">' + qq.q + '</button>';
       }).join('')
     + '<button class="v4-emp-allbtn199" onclick="v4EmpDlAll199()">Sab Episodes Download</button></div>'
     + '<div class="v4-h" style="margin-top:8px">Episodes — ' + total + '</div>' + rows;
@@ -5175,6 +5213,13 @@ function v4ShortsPauseSync198(sec){
   if(mi){ const mm = v ? !!v.muted : v4ShortsMuted; mi.textContent = mm ? '🔇' : '🔊'; }
 }
 function v4ShortsQLabel197(){ let q = ''; try{ q = localStorage.getItem('pt_shorts_q197') || ''; }catch(e){} return q ? (q + 'p') : 'Auto'; }
+/* Update 214: Shorts quality chips par maujooda selection
+   ka rang paint — selection logic wahi (localStorage),
+   sirf .on ab chip par bhi dikhta hai. */
+function v4ShortsQPaint197(){
+  let q = ''; try{ q = localStorage.getItem('pt_shorts_q197') || ''; }catch(e){}
+  document.querySelectorAll('.v4-shorts-qchip197').forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-qv') || '') === q); });
+}
 function v4ShortsSetQ197(q){
   try{ if(q) localStorage.setItem('pt_shorts_q197', q); else localStorage.removeItem('pt_shorts_q197'); }catch(e){}
   const el = v4$('v4-shorts-q197'); if(el) el.textContent = v4ShortsQLabel197();
@@ -5188,7 +5233,7 @@ function v4ShortsMenuOpen197(){
 }
 function v4ShortsMenuClose197(){ const m = v4$('v4-shorts-menu197'); if(m) m.classList.remove('open'); const r = v4$('v4-shorts-qrow197'); if(r) r.style.display = 'none'; }
 function v4ShortsMenuAct197(act){
-  if(act === 'quality'){ const r = v4$('v4-shorts-qrow197'); if(r) r.style.display = (r.style.display === 'flex') ? 'none' : 'flex'; return; }
+  if(act === 'quality'){ const r = v4$('v4-shorts-qrow197'); if(r){ r.style.display = (r.style.display === 'flex') ? 'none' : 'flex'; if(r.style.display === 'flex') v4ShortsQPaint197(); } return; }
   const vid = window._v4ShortsActiveVid185 || '';
   const it = vid ? v4ShortsItems[vid] : null;
   const chan = (it && it.snippet && it.snippet.channelTitle) || '';
