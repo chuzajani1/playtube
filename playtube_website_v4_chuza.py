@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 123  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 124  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">123</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">124</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2714,11 +2714,40 @@ function v4EmpApplyCat200(){
 }
 let v4EmpSearchT199 = null;
 function v4EmpireSearch199(v){
+  /* Update 213: likhte hi LIVE filter — pehle
+     sirf debounce ke baad server call jati thi
+     aur agar us lamhe list load ho rahi ho to
+     v4EmpireList199 ki loading-guard darkhwast
+     khamoshi se gira deti thi (device: "Study
+     group" likha, grid minutes tak unfiltered
+     raha). Ab har input par mojooda cards fauran
+     filter hote hain; server wali taaza list
+     debounce ke baad — loading ho to darkhwast
+     pend213 mein mehfooz, khatam hote hi chalti
+     hai (gum nahi hoti). */
+  v4EmpApplyQ213(v);
   clearTimeout(v4EmpSearchT199);
   v4EmpSearchT199 = setTimeout(function(){ v4Emp199.q = (v || '').trim(); v4EmpireList199(true); }, 350);
 }
+/* Update 213: grid ke mojooda cards ko q se
+   fauran chhupao/dikhao (title match) — server
+   ka intezar nahi. */
+function v4EmpApplyQ213(v){
+  const grid = v4$('v4-emp-grid199'); if(!grid) return;
+  const q = String(v == null ? (v4Emp199.q || '') : v).trim().toLowerCase();
+  const cards = grid.querySelectorAll('.v4-emp-card199');
+  for(let i = 0; i < cards.length; i++){
+    const t = cards[i].querySelector('.v4-emp-ctitle199');
+    const title = t ? (t.textContent || '').toLowerCase() : '';
+    cards[i].style.display = (!q || title.indexOf(q) >= 0) ? '' : 'none';
+  }
+}
 async function v4EmpireList199(reset){
-  if(v4Emp199.loading) return;
+  /* Update 213: reset ki darkhwast loading ke
+     darmiyan GUM nahi hoti — pend213 mein reh
+     kar maujooda load ke khatam hote hi chalti
+     hai (search ka device masla yahi tha). */
+  if(v4Emp199.loading){ if(reset) v4Emp199.pend213 = true; return; }
   const grid = v4$('v4-emp-grid199'), more = v4$('v4-emp-more199');
   if(!grid) return;
   if(reset){ v4Emp199.page = 0; v4Emp199.seen = {}; grid.innerHTML = ''; }
@@ -2739,6 +2768,11 @@ async function v4EmpireList199(reset){
     if(v4Emp199.hasMore) v4Emp199.page++;
   }catch(e){}
   v4Emp199.loading = false;
+  /* Update 213: naye cards par bhi chalta query
+     fauran lagu + pending reset (jo loading ki
+     wajah se ruka tha) ab chalao. */
+  v4EmpApplyQ213(v4Emp199.q);
+  if(v4Emp199.pend213){ v4Emp199.pend213 = false; v4EmpireList199(true); }
 }
 function v4EmpFile199(title, n, q){
   let base = String(title || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -2772,8 +2806,21 @@ async function v4OpenDrama199(slug){
     const d = (r && r.data) || {};
     if(!d.success || !d.drama){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi mila — dobara try karein.</p>'; return; }
     v4Emp199.drama = d.drama; v4Emp199.links = {}; v4Emp199.rows = {};
+    /* Update 213: chuni quality is drama par
+       mojood hi na ho (masalan pehle drama ki
+       1080p, is par sirf 720p/480p) to source ki
+       pehli quality — 720p ho to wahi. */
+    (function(){
+      const qs = v4EmpQuals213(d.drama).map(function(x){ return x.q; });
+      if(qs.indexOf(v4Emp199.quality) < 0)
+        v4Emp199.quality = qs.indexOf('720p') >= 0 ? '720p' : qs[0];
+    })();
     v4EmpRenderDrama199();
     v4EmpLinksAsk199();
+    /* Update 213: mehfooz verified entries fauran
+       paint + peeche verifier ki line chalao. */
+    v4EmpVerifiedAsk213();
+    v4EmpVerifyKick213();
     v4EmpStartPoll199();
   }catch(e){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi khula — connection check karke dobara try karein.</p>'; }
 }
@@ -2785,7 +2832,7 @@ function v4EmpRenderDrama199(){
   const total = dr.episodes || 0;
   for(let n = 1; n <= total; n++){
     rows += '<div class="v4-emp-eprow199" id="v4-emp-ep' + n + '">'
-      + '<span class="v4-emp-eptitle199">Episode ' + n + ' <span class="v4-emp-epsize199" id="v4-emp-size' + n + '"></span></span>'
+      + '<span class="v4-emp-eptitle199">Episode ' + n + ' <span class="v4-emp-epsize199" id="v4-emp-size' + n + '">' + v4EmpSizeTxt213(n) + '</span></span>'
       + '<span class="v4-emp-epact199" id="v4-emp-act' + n + '"><button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button></span></div>'
       + '<div class="v4-emp-epbar199" id="v4-emp-bar' + n + '" style="display:none"><div id="v4-emp-barf' + n + '"></div></div>'
       + '<div class="v4-emp-epmsg199" id="v4-emp-msg' + n + '"></div>';
@@ -2797,8 +2844,9 @@ function v4EmpRenderDrama199(){
     + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(dr)) + (dr.country ? ' · ' + v4EmpEsc199(dr.country) : '') + '</div>'
     + (dr.story ? '<div class="v4-emp-story199">' + v4EmpEsc199(dr.story) + '</div>' : '') + '</div></div>'
     + '<div class="v4-emp-qrow199"><span>Quality:</span>'
-    + '<button class="v4-chip v4-emp-qchip199' + (q === '720p' ? ' on' : '') + '" onclick="v4EmpSetQ199(\\'720p\\')">720p</button>'
-    + '<button class="v4-chip v4-emp-qchip199' + (q === '1080p' ? ' on' : '') + '" onclick="v4EmpSetQ199(\\'1080p\\')">1080p</button>'
+    + v4EmpQuals213(dr).map(function(qq){
+        return '<button class="v4-chip v4-emp-qchip199' + (q === qq.q ? ' on' : '') + '" onclick="v4EmpSetQ199(\\'' + qq.q + '\\')">' + qq.q + '</button>';
+      }).join('')
     + '<button class="v4-emp-allbtn199" onclick="v4EmpDlAll199()">Sab Episodes Download</button></div>'
     + '<div class="v4-h" style="margin-top:8px">Episodes — ' + total + '</div>' + rows;
   v4EmpPreResolve201();
@@ -2811,7 +2859,7 @@ function v4EmpSetQ199(q){
 }
 function v4EmpLinksAsk199(){
   const dr = v4Emp199.drama; if(!dr) return;
-  const url = v4Emp199.quality === '1080p' ? dr.r1080 : dr.r720;
+  const url = v4EmpQUrl213(v4Emp199.quality);
   if(!url) return;
   if(!(window.PlayTubeApp && PlayTubeApp.empireLinks)) return;
   try{ PlayTubeApp.empireLinks(url); }catch(e){}
@@ -2826,7 +2874,7 @@ let v4EmpPre201 = {token:''};
 function v4EmpPreResolve201(){
   const dr = v4Emp199.drama; if(!dr) return;
   if(!(window.PlayTubeApp && PlayTubeApp.empirePreResolve)) return;
-  const links = v4Emp199.quality === '1080p' ? (dr.r1080 || '') : (dr.r720 || '');
+  const links = v4EmpQUrl213(v4Emp199.quality);
   if(!links) return;
   const total = dr.episodes || 0; if(!total) return;
   v4EmpPreCancel201();
@@ -2835,7 +2883,7 @@ function v4EmpPreResolve201(){
   const eps = [];
   for(let n = 1; n <= total; n++) eps.push(n);
   const payload = {token: token, links: links,
-    linksAlt: v4Emp199.quality === '1080p' ? (dr.r720 || '') : (dr.r1080 || ''),
+    linksAlt: v4EmpQAlt213(v4Emp199.quality),
     eps: eps};
   try{ PlayTubeApp.empirePreResolve(JSON.stringify(payload)); }catch(e){}
 }
@@ -2846,6 +2894,114 @@ function v4EmpPreCancel201(){
     try{ PlayTubeApp.empirePreResolveCancel(t); }catch(e){}
   }
 }
+/* ============================================================
+   Update 213 — PER-DRAMA QUALITIES + BACKGROUND VERIFIER
+   (client). Quality list SOURCE se ati hai: drama ke
+   apne page par jitne "Single Episode" buttons hain
+   (server detail mein qlinks) — chips wohi, usi tartib
+   mein; jo quality source par nahi, wo chip bhi nahi.
+   Verifier (native) har episode × har quality ki ASAL
+   size + asal link peeche se pakki karta hai; natija
+   yahan v4Emp213V mein rehta hai (kunji = links URL +
+   episode — links URL hi drama+quality ki pehchan hai)
+   aur verified figure hamesha catalog/harvest figure
+   ko hata kar dikhta hai.
+   ============================================================ */
+function v4EmpQuals213(dr){
+  dr = dr || v4Emp199.drama;
+  const out = [];
+  if(dr && dr.qlinks && dr.qlinks.length){
+    dr.qlinks.forEach(function(x){
+      if(x && x.q && x.url) out.push({q: String(x.q), url: String(x.url)});
+    });
+  }
+  if(!out.length && dr){
+    if(dr.r720) out.push({q:'720p', url: String(dr.r720)});
+    if(dr.r1080) out.push({q:'1080p', url: String(dr.r1080)});
+  }
+  if(!out.length) out.push({q:'720p', url:''});
+  return out;
+}
+function v4EmpQUrl213(q){
+  const qs = v4EmpQuals213();
+  for(let i = 0; i < qs.length; i++) if(qs[i].q === q) return qs[i].url;
+  return '';
+}
+function v4EmpQAlt213(q){
+  const qs = v4EmpQuals213();
+  for(let i = 0; i < qs.length; i++) if(qs[i].q !== q && qs[i].url) return qs[i].url;
+  return '';
+}
+function v4EmpQNum213(){
+  const n = parseInt(v4Emp199.quality, 10);
+  return n > 0 ? n : 720;
+}
+let v4Emp213V = {};
+function v4EmpVerified213(n){
+  const url = v4EmpQUrl213(v4Emp199.quality);
+  if(!url) return null;
+  return v4Emp213V[url + '#' + n] || null;
+}
+function v4EmpFmtBytes213(b){
+  if(!(b > 0)) return '';
+  if(b >= 1073741824) return (Math.round(b / 10737418.24) / 100) + ' GB';
+  if(b >= 1048576) return (Math.round(b / 10485.76) / 100) + ' MB';
+  if(b >= 1024) return Math.round(b / 1024) + ' KB';
+  return b + ' B';
+}
+function v4EmpSizeTxt213(n){
+  const ve = v4EmpVerified213(n);
+  if(ve){
+    if(ve.nolink) return '';
+    if(ve.size > 0) return '· ' + v4EmpFmtBytes213(ve.size);
+  }
+  const lk = v4Emp199.links[n] || {};
+  return lk.size ? ('· ' + lk.size) : '';
+}
+function v4EmpSizePaint213(n){
+  const sz = v4$('v4-emp-size' + n);
+  if(sz) sz.textContent = v4EmpSizeTxt213(n);
+}
+window.__emp213VerifiedCb = function(json){
+  try{
+    const d = JSON.parse(json || '{}');
+    const arr = (d && d.entries) || [];
+    arr.forEach(function(e){
+      if(!e || !e.links || !e.ep) return;
+      v4Emp213V[e.links + '#' + e.ep] = {
+        size: e.size || 0, url: e.url || '', fol: e.fol ? 1 : 0,
+        nolink: e.nolink ? 1 : 0, ts: e.ts || 0
+      };
+    });
+    /* Khule drama ki rows fauran nayi verified
+       maloomat se rang do (size in place update). */
+    const dr = v4Emp199.drama;
+    if(dr && dr.episodes){
+      for(let n = 1; n <= dr.episodes; n++) v4EmpSizePaint213(n);
+    }
+  }catch(e){}
+};
+function v4EmpVerifyKick213(){
+  const dr = v4Emp199.drama; if(!dr) return;
+  if(!(window.PlayTubeApp && PlayTubeApp.empireVerify)) return;
+  const total = dr.episodes || 0; if(!total) return;
+  const payload = {
+    slug: dr.slug || '',
+    qualities: v4EmpQuals213(dr).filter(function(x){ return !!x.url; }),
+    eps: total
+  };
+  if(!payload.qualities.length) return;
+  try{ PlayTubeApp.empireVerify(JSON.stringify(payload)); }catch(e){}
+}
+function v4EmpVerifiedAsk213(){
+  if(!(window.PlayTubeApp && PlayTubeApp.empireVerified)) return;
+  const urls = v4EmpQuals213().map(function(x){ return x.url; }).filter(Boolean);
+  if(!urls.length) return;
+  try{
+    const out = PlayTubeApp.empireVerified(JSON.stringify(urls));
+    if(out) window.__emp213VerifiedCb(out);
+  }catch(e){}
+}
 window.__emp199LinksCb = function(json){
   try{
     const d = JSON.parse(json || '{}');
@@ -2853,16 +3009,43 @@ window.__emp199LinksCb = function(json){
     d.episodes.forEach(function(e){
       if(!e || !e.n) return;
       v4Emp199.links[e.n] = e;
-      const sz = v4$('v4-emp-size' + e.n);
-      if(sz && e.size) sz.textContent = '· ' + e.size;
+      /* Update 213: size paint ek hi jagah se —
+         verified figure ho to wahi jeet-ta hai,
+         warna harvest wali figure. */
+      v4EmpSizePaint213(e.n);
     });
   }catch(e){}
 };
+/* Update 213: GUEST LIMIT — Empire par bhi WOHI
+   usool jo aam phone downloads par hai (Update
+   122): bina account, kul ginati (default 10,
+   admin ki setting) tak downloads; us ke baad
+   download start NAHI hota — wahi login/create
+   wala prompt (v4OpenAuth 'limit') jo aam
+   download par ata hai. Faisla v4GuestGate ka
+   hai (ek hi shared ginati: local mukammal
+   downloads + server par web wali ginati);
+   yahan sirf Empire ke start par wahi check
+   lagana hai. Chalti / line mein khari items
+   ko ye check NAHI chhuta — sirf NAYA start
+   rukta hai. Login ho to gate hamesha khula. */
+function v4EmpGuestBlock213(n){
+  if(v4GuestGate()) return false;
+  v4OpenAuth('signin', false, 'limit');
+  v4Toast('Guest limit khatam — pehle account banayein');
+  if(n) v4EmpRowMsg199(n, 'Guest limit khatam — pehle account banayein');
+  return true;
+}
 function v4EmpDl199(n){
   const dr = v4Emp199.drama; if(!dr) return;
   if(!(window.PlayTubeApp && PlayTubeApp.empireDownload)){
     v4Toast('Ye download sirf Playza app mein hota hai'); return;
   }
+  /* Update 213: guest limit ka check sab se
+     pehle — limit puri ho to na record banta
+     hai, na resolve chalta hai; prompt wahi
+     jo aam download par ata hai. */
+  if(v4EmpGuestBlock213(n)) return;
   const lk = v4Emp199.links[n] || {};
   const payload = {
     title: dr.title, ep: n, quality: v4Emp199.quality,
@@ -2872,11 +3055,24 @@ function v4EmpDl199(n){
     poster: dr.poster || '',
     lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
     gf: lk.gf || '',
-    links: v4Emp199.quality === '1080p' ? (dr.r1080 || '') : (dr.r720 || ''),
-    linksAlt: v4Emp199.quality === '1080p' ? (dr.r720 || '') : (dr.r1080 || ''),
-    sizeBytes: v4EmpSizeBytes203(lk.size),
-    file: v4EmpFile199(dr.title, n, v4Emp199.quality === '1080p' ? 1080 : 720)
+    links: v4EmpQUrl213(v4Emp199.quality),
+    linksAlt: v4EmpQAlt213(v4Emp199.quality),
+    /* Update 213: verified entry ho to asal size
+       wahi — catalog/harvest figure kabhi nahi. */
+    sizeBytes: (function(){
+      const _ve213 = v4EmpVerified213(n);
+      return (_ve213 && _ve213.size > 0) ? _ve213.size : v4EmpSizeBytes203(lk.size);
+    })(),
+    /* Update 213: native ko ishara — apne verified
+       store se seed lo (asal link + size wahi se). */
+    vrf: v4EmpVerified213(n) ? 1 : 0,
+    file: v4EmpFile199(dr.title, n, v4EmpQNum213())
   };
+  /* Update 213: verifier ne is quality par is
+     episode ko NO-LINK likha hai — imaandar ek
+     line, koi jhooti start nahi. */
+  const _vn213 = v4EmpVerified213(n);
+  if(_vn213 && _vn213.nolink){ v4EmpRowMsg199(n, 'Is episode ka link nahi mila'); return; }
   if(!payload.gf && !payload.links){ v4EmpRowMsg199(n, 'Is episode ka link nahi mila'); return; }
   try{
     const id = PlayTubeApp.empireDownload(JSON.stringify(payload));
@@ -2886,6 +3082,11 @@ function v4EmpDl199(n){
 }
 function v4EmpDlAll199(){
   const dr = v4Emp199.drama; if(!dr || !dr.episodes) return;
+  /* Update 213: batch bhi EK start hai (aam AI
+     job ki tarah) — guest limit ka prompt pure
+     batch par EK dafa, har episode par alag
+     nahi. */
+  if(v4EmpGuestBlock213(0)) return;
   let i = 0;
   for(let n = 1; n <= dr.episodes; n++){
     (function(nn, delay){ setTimeout(function(){ v4EmpDl199(nn); }, delay); })(n, i * 250);
@@ -2932,7 +3133,7 @@ function v4EmpPollTick199(){
   if(_dr207 && _dr207.episodes){
     for(let _n207 = 1; _n207 <= _dr207.episodes; _n207++){
       if(!v4Emp199.rows[_n207]){
-        const _f207 = v4EmpFile199(_dr207.title, _n207, v4Emp199.quality === '1080p' ? 1080 : 720);
+        const _f207 = v4EmpFile199(_dr207.title, _n207, v4EmpQNum213());
         if(byFile[_f207]) v4Emp199.rows[_n207] = {id: byFile[_f207].id, file: _f207};
       }
     }
@@ -2958,7 +3159,7 @@ function v4EmpPollTick199(){
   if(_dr207 && _dr207.episodes){
     for(let _n208 = 1; _n208 <= _dr207.episodes; _n208++){
       if(!v4Emp199.rows[_n208]){
-        const _f208 = v4EmpFile199(_dr207.title, _n208, v4Emp199.quality === '1080p' ? 1080 : 720);
+        const _f208 = v4EmpFile199(_dr207.title, _n208, v4EmpQNum213());
         if(_stored208[_f208]) v4Emp199.rows[_n208] = {id:'', file:_f208, stored208:true};
       }
     }
@@ -6097,6 +6298,17 @@ function v4FriendlyDlErr196(e){
   const s = String(e || '');
   if(!s) return 'Download fail ho gaya — ↻ se dobara try karein';
   if(/not available in client'?s country|available in your country|geo/i.test(s)) return 'Ye video is mulk mein available nahi hai — dobara try karein, page wale raste se koshish hogi';
+  /* Update 213: Empire ki baked error ("saaf text |
+     diag") mein diag hissa yahan se HATA do — wo
+     renderer ki grey line mein EK dafa ayega. 212
+     mein friendly is poori string ko 110 chars par
+     KAAT deta tha; kaata hua text diag ko aadha
+     dikhata tha aur grey line poori diag dobara
+     jod deti thi — device par wajah DOHRI ayi.
+     Ab saaf text alag, diag alag — har surface par
+     wajah exactly ek dafa. */
+  const _pipe213 = s.indexOf(' | ');
+  if(_pipe213 > 0 && /(gate-failed|dm-failed|emp-guard|emp-dl|wrong-file)/.test(s.slice(_pipe213 + 3))) return s.slice(0, _pipe213);
   if(/formats nahi mile/i.test(s)) return 'Video ke formats nahi mile — video unavailable ya private ho sakti hai, dobara try karein';
   if(/sign in to confirm|not a bot|bot-check/i.test(s)) return 'YouTube ne phone ko kuch der ke liye roka hai — thodi der baad dobara try karein';
   if(/HTTP 403/.test(s)) return 'YouTube ne download wala link band kar diya — dobara try karein, naya link banega';
@@ -7682,7 +7894,7 @@ function v4PhoneDlRender(){
          callback se ata tha — app mar jaye to
          convert ka koi nishan hi nahi bachta tha. */
       if(_ex202 && p.emp && p.error && !_ex202.empErr){ _ex202.empErr = p.error; _ex202.empDiag = p.cdiag || ''; changed = true; }
-      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || ''}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; if(!p.already) v4GuestPhoneDone(p.videoId || ''); }
+      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || ''}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; /* Update 213: Empire ki mukammal download bhi USI guest ginati mein — is ki videoId nahi hoti, is liye fileName hi is ki pakki pehchan hai (har drama+episode+quality ki alag file). Pehle '' jata tha aur v4GuestPhoneDone fauran wapas ho jati thi — Empire ki ginati kabhi lagti hi nahi thi. */ if(!p.already) v4GuestPhoneDone(p.videoId || (p.emp ? (p.fileName || '') : '')); }
     }
   });
   if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 50))); }catch(e){} }
@@ -22879,6 +23091,26 @@ def _emp199_parse_detail(htmltxt):
             d['r720'] = url
         elif '1080p' in lab:
             d['r1080'] = url
+    # Update 213: QUALITIES PER-DRAMA — source page par
+    # jitni qualities ke "Single Episode" button hain
+    # WOHI asal list hai (480p bhi ho sakta hai, kisi
+    # drama par 1080p na bhi ho). Page ki tartib mein,
+    # har quality ek dafa. Yehi list app ke quality
+    # chips aur verifier ki bunyad hai — jo quality
+    # source par NAHI, wo app mein bhi NAHI ayegi.
+    ql = []
+    qseen = set()
+    for url, lab in re.findall(r'href="([^"]+)"[^>]*>\s*([^<]*Single Episode[^<]*)<',
+                               htmltxt):
+        qm = re.search(r'(\d{3,4}p)', lab)
+        if not qm:
+            continue
+        q = qm.group(1).lower()
+        if q in qseen:
+            continue
+        qseen.add(q)
+        ql.append({'q': q, 'url': url})
+    d['qlinks'] = ql
     return d
 
 
@@ -23010,7 +23242,12 @@ def _emp199_detail(slug, force=False):
     if it is None:
         return None
     now = int(time.time())
-    if force or not it.get('detail_ts') or now - it.get('detail_ts', 0) > 7 * 86400:
+    # Update 213: purani cache wali item jis ke pas
+    # links hain magar qlinks (per-drama qualities)
+    # nahi — detail dobara lo taake quality list
+    # source se durust ho jaye.
+    if force or not it.get('detail_ts') or now - it.get('detail_ts', 0) > 7 * 86400 \
+            or ((it.get('r720') or it.get('r1080')) and not it.get('qlinks')):
         h = _emp199_fetch(_EMP199_BASE + '/' + slug + '/')
         if h:
             d = _emp199_parse_detail(h)
@@ -23039,6 +23276,11 @@ def _emp199_detail(slug, force=False):
             for k in ('r720', 'r1080'):
                 if d.get(k):
                     it[k] = d[k]
+            # Update 213: per-drama quality list bhi
+            # item par (drama page ke chips isi se
+            # bante hain).
+            if d.get('qlinks'):
+                it['qlinks'] = d['qlinks']
             it['detail_ts'] = now
             _emp199_save()
     return it
@@ -23149,6 +23391,11 @@ def api_empire_drama199(slug):
     d['quality'] = it.get('quality') or ''
     d['r720'] = it.get('r720') or ''
     d['r1080'] = it.get('r1080') or ''
+    # Update 213: per-drama qualities (source page ki
+    # tartib mein) — chips + verifier isi se chalte
+    # hain. Khali ho to JS purane r720/r1080 rawaj par
+    # girta hai (detail harvest land hote hi durust).
+    d['qlinks'] = it.get('qlinks') or []
     return jsonify({'success': True, 'drama': d})
 
 
