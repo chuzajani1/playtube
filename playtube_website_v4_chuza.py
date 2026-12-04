@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 126  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 127  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1734,6 +1734,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   [data-ck="shorts"],[data-ck="japanese"]{--ckrgb:219,39,119;--ckd:#f9a8d4;--ckl:#be185d;--ckon:#fff}
   [data-ck="dramas"],[data-ck="turkish"],[data-ck="week"]{--ckrgb:13,148,136;--ckd:#5eead4;--ckl:#0f766e;--ckon:#fff}
   [data-ck="movies"],[data-ck="thai"]{--ckrgb:234,88,12;--ckd:#fdba74;--ckl:#c2410c;--ckon:#fff}
+  [data-ck="anime"]{--ckrgb:22,163,74;--ckd:#86efac;--ckl:#15803d;--ckon:#fff}
   [data-ck="kids"]{--ckrgb:234,179,8;--ckd:#fde047;--ckl:#a16207;--ckon:#111}
   [data-ck="empire"],[data-ck="empmovies"],[data-ck="2160p"]{--ckrgb:212,160,23;--ckd:#fcd34d;--ckl:#a16207;--ckon:#111}
   [data-ck="chinese"],[data-ck="english"],[data-ck="cocomelon"],[data-ck="live"],[data-ck="durlong"]{--ckrgb:220,38,38;--ckd:#fca5a5;--ckl:#b91c1c;--ckon:#fff}
@@ -1793,6 +1794,38 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-emp-epbar199{height:7px;border-radius:99px;background:var(--v4card);overflow:hidden;margin-top:6px}
   .v4-emp-epbar199>div{height:100%;background:var(--v4violet,#7c3aed);width:0%}
   .v4-emp-epmsg199{font-size:10px;color:var(--v4muted,#9a94b8);padding:2px 0 4px;overflow-wrap:anywhere}
+  /* Update 216: Empire drama page — naya source wala
+     apna style: dark navy page, purple-pink gradient
+     buttons (source site ki apni pehchan jaisa rang,
+     layout Playza ka). Sirf Empire/Private ke andar. */
+  .emp216-wrap{background:#0b0b18;color:#eef0ff;border-radius:14px;padding:12px;margin:0 -4px}
+  .emp216-hero{width:100%;border-radius:12px;display:block}
+  .emp216-title{font-size:20px;font-weight:800;margin:10px 0 2px}
+  .emp216-meta{color:#a5a3c7;font-size:12px}
+  .emp216-sect{font-size:13px;font-weight:700;margin:14px 0 6px;color:#c9c6f5}
+  .emp216-info{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px}
+  .emp216-info b{color:#8f8cb8;font-weight:600;display:block;font-size:11px}
+  .emp216-story{font-size:13px;line-height:1.55;color:#d8d6f2}
+  .emp216-shots{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .emp216-shots img{height:74px;border-radius:8px;flex:none}
+  .emp216-qblock{background:#14142a;border:1px solid #26264a;border-radius:12px;padding:12px;margin-bottom:10px}
+  .emp216-qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .emp216-qhead b{font-size:15px}
+  .emp216-qhead span{color:#a5a3c7;font-size:12px}
+  .emp216-btnrow{display:flex;gap:8px}
+  .emp216-grad{flex:1;background:linear-gradient(90deg,#6a5cff,#e052c0);color:#fff;border:none;font-weight:700;padding:11px 0;border-radius:10px;font-size:13px}
+  .emp216-outl{flex:1;background:transparent;border:1.5px solid #e052c0;color:#f0a8dd;font-weight:700;padding:11px 0;border-radius:10px;font-size:13px}
+  .emp216-trailer{position:relative;border-radius:12px;overflow:hidden;background:#000}
+  .emp216-trailer img{width:100%;display:block;opacity:.85}
+  .emp216-trailer .emp216-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;text-shadow:0 2px 10px #000}
+  .emp216-shelf{margin:10px 0}
+  .emp216-shelfhead{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px}
+  .emp216-shelfhead b{font-size:15px}
+  .emp216-shelfrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+  .emp216-shelfrow .v4-emp-card199{flex:0 0 108px;width:108px}
+  .emp216-gpills{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+  .emp216-gpill{flex:none;border:1px solid var(--v4border);background:var(--v4card);color:inherit;border-radius:20px;padding:5px 12px;font-size:12px}
+  .emp216-gpill.on{background:linear-gradient(90deg,#6a5cff,#e052c0);color:#fff;border-color:transparent}
 
   .v4-plbadge{position:absolute;left:8px;bottom:8px;background:rgba(124,92,255,.94);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px}
   .v4-bubble{max-width:88%;font-size:13px;border-radius:14px;padding:10px 12px;margin-bottom:10px;line-height:1.45}
@@ -2098,8 +2131,11 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-chip" data-ck="turkish" data-ec="turkish" onclick="v4EmpireChip199(this)">Turkish</button>
         <button class="v4-chip" data-ck="japanese" data-ec="japanese" onclick="v4EmpireChip199(this)">Japanese</button>
         <button class="v4-chip" data-ck="thai" data-ec="thai" onclick="v4EmpireChip199(this)">Thai</button>
+        <button class="v4-chip" data-ck="anime" data-ec="anime" onclick="v4EmpireChip199(this)">Anime</button>
         <button class="v4-chip" data-ck="empmovies" data-ec="movies" onclick="v4EmpireChip199(this)">Movies</button>
       </div>
+      <div class="emp216-gpills" id="v4-emp-genres216" style="display:none"></div>
+      <div id="v4-emp-shelves216"></div>
       <div class="v4-h" id="v4-emp-nayeh199">Naye Dramas</div>
       <div class="v4-emp-grid199" id="v4-emp-naye199"></div>
       <div class="v4-h" id="v4-emp-toph199" style="margin-top:14px">Top 10</div>
@@ -2110,8 +2146,20 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     </section>
 
     <section id="v4-view-drama199" class="v4-view">
-      <button class="v4-btn2" onclick="v4Show('empire199')">← Drama Empire</button>
+      <button class="v4-btn2" onclick="v4EmpBack216()">← Wapas</button>
       <div id="v4-drama-body199"></div>
+    </section>
+
+    <section id="v4-view-private216" class="v4-view">
+      <button class="v4-btn2" onclick="v4Show('profile')">← Profile</button>
+      <div class="v4-h" style="margin-top:10px">🔒 Private</div>
+      <div class="v4-searchrow" style="margin-top:6px">
+        <input id="v4-priv-q216" placeholder="Search karo..." autocomplete="off" oninput="v4PrivSearch216(this.value)">
+        <button class="v4-searchbtn" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+      <div id="v4-priv-body216" style="margin-top:10px"></div>
+      <div class="v4-emp-grid199" id="v4-priv-grid216"></div>
+      <button class="v4-btn2" id="v4-priv-more216" style="display:none;margin-top:12px" onclick="v4PrivList216(false)">Aur dekho</button>
     </section>
 
     <section id="v4-view-ai" class="v4-view">
@@ -2592,7 +2640,8 @@ function v4GoBack191(){
     if(v4State.view === 'watch'){ v4Back(); return 'step'; }
     if(v4State.view === 'downloading'){ v4Show('downloads'); return 'step'; }
     if(v4State.view === 'failed'){ v4Show('downloads'); return 'step'; }
-    if(v4State.view === 'drama199'){ v4Show('empire199'); return 'step'; }
+    if(v4State.view === 'drama199'){ v4Show(v4Emp199.priv216 ? 'private216' : 'empire199'); return 'step'; }
+    if(v4State.view === 'private216'){ v4Show('profile'); return 'step'; }
     if(v4State.view === 'empire199'){ v4Show('home'); return 'step'; }
     if(v4State.view !== 'home'){ v4Show((v4PrevView && v4PrevView !== v4State.view) ? v4PrevView : 'home'); return 'step'; }
   }catch(e){}
@@ -2674,8 +2723,8 @@ function v4Show(view){
    jata hai — progress episode wali row par bhi, Downloads
    mein bhi.
    ============================================================ */
-const V4_EMP199_COLORS = {sab:'#7c3aed', korean:'#2563eb', chinese:'#dc2626', turkish:'#0d9488', japanese:'#db2777', thai:'#ea580c', movies:'#d4a017'};
-let v4Emp199 = {cat:'all', q:'', page:0, hasMore:false, loading:false, seen:{}, drama:null, quality:'720p', links:{}, rows:{}, poll:null};
+const V4_EMP199_COLORS = {sab:'#7c3aed', korean:'#2563eb', chinese:'#dc2626', turkish:'#0d9488', japanese:'#db2777', thai:'#ea580c', anime:'#16a34a', movies:'#d4a017'};
+let v4Emp199 = {cat:'all', q:'', page:0, hasMore:false, loading:false, seen:{}, drama:null, quality:'720p', links:{}, rows:{}, poll:null, sec216:'', genre216:'', priv216:false, epsQ216:''};
 
 function v4EmpEsc199(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function v4EmpMeta199(it){
@@ -2689,7 +2738,7 @@ function v4EmpMeta199(it){
 }
 function v4EmpCard199(it){
   const badge = it.is_new ? '<span class="v4-emp-new199">NEW</span>' : '';
-  return '<div class="v4-emp-card199" onclick="v4OpenDrama199(\\'' + it.slug + '\\')">'
+  return '<div class="v4-emp-card199" onclick="v4EmpOpen216(\\'' + it.slug + '\\',0)">'
     + '<div class="v4-emp-poster199">' + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '') + badge + '</div>'
     + '<div class="v4-emp-ctitle199">' + v4EmpEsc199(it.title) + '</div>'
     + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</div></div>';
@@ -2709,6 +2758,7 @@ async function v4EmpireShelf199(){
   }catch(e){ box.innerHTML = ''; box.style.display = 'none'; }
 }
 function v4OpenEmpire199(cat){
+  v4Emp199.priv216 = false;
   v4Emp199.cat = cat || 'all'; v4Emp199.q = ''; v4Emp199.page = 0; v4Emp199.seen = {};
   v4Show('empire199');
   document.querySelectorAll('#v4-emp-chips199 .v4-chip').forEach(function(b){
@@ -2725,8 +2775,9 @@ async function v4EmpireHome199(){
     const r = await v4Fetch('/api/empire/home');
     const d = (r && r.data) || {};
     if(nbox) nbox.innerHTML = (d.naye || []).map(v4EmpCard199).join('') || '<p class="v4-muted">Abhi catalog load ho raha hai — thodi der mein dobara kholein.</p>';
+    v4EmpShelves216(d);
     if(tbox) tbox.innerHTML = (d.top10 || []).map(function(it, i){
-      return '<div class="v4-emp-toprow199" onclick="v4OpenDrama199(\\'' + it.slug + '\\')"><span class="v4-emp-rank199">' + (i + 1) + '</span>'
+      return '<div class="v4-emp-toprow199" onclick="v4EmpOpen216(\\'' + it.slug + '\\',0)"><span class="v4-emp-rank199">' + (i + 1) + '</span>'
         + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '')
         + '<span class="v4-emp-toptitle199">' + v4EmpEsc199(it.title) + '</span>'
         + '<span class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</span></div>';
@@ -2735,6 +2786,9 @@ async function v4EmpireHome199(){
 }
 function v4EmpireChip199(btn){
   v4Emp199.cat = btn.getAttribute('data-ec') || 'all';
+  v4Emp199.sec216 = ''; v4Emp199.genre216 = '';
+  document.querySelectorAll('#v4-emp-genres216 .emp216-gpill').forEach(function(b){ b.classList.remove('on'); });
+  v4EmpApplyMode216();
   document.querySelectorAll('#v4-emp-chips199 .v4-chip').forEach(function(b){ b.classList.toggle('on', b === btn); });
   v4EmpApplyCat200();
   v4EmpireList199(true);
@@ -2802,7 +2856,9 @@ async function v4EmpireList199(reset){
   v4Emp199.loading = true;
   try{
     const url = '/api/empire/list?cat=' + encodeURIComponent(v4Emp199.cat)
-      + '&q=' + encodeURIComponent(v4Emp199.q) + '&page=' + v4Emp199.page;
+      + '&q=' + encodeURIComponent(v4Emp199.q) + '&page=' + v4Emp199.page
+      + '&sec=' + encodeURIComponent(v4Emp199.sec216 || '')
+      + '&genre=' + encodeURIComponent(v4Emp199.genre216 || '');
     const r = await v4Fetch(url);
     const d = (r && r.data) || {};
     const items = (d.items || []).filter(function(it){
@@ -2850,26 +2906,16 @@ async function v4OpenDrama199(slug){
   if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama khul raha hai…</p>';
   v4EmpStopPoll199();
   try{
-    const r = await v4Fetch('/api/empire/drama/' + encodeURIComponent(slug));
+    /* Update 216: detail LIVE source se (server ki
+       chhoti cache ke sath). Private mode mein wahi
+       page owner-only endpoint se ata hai. */
+    const base = v4Emp199.priv216 ? '/api/private/drama/' : '/api/empire/drama/';
+    const r = await v4Fetch(base + encodeURIComponent(slug));
     const d = (r && r.data) || {};
     if(!d.success || !d.drama){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi mila — dobara try karein.</p>'; return; }
     v4Emp199.drama = d.drama; v4Emp199.links = {}; v4Emp199.rows = {};
-    /* Update 213: chuni quality is drama par
-       mojood hi na ho (masalan pehle drama ki
-       1080p, is par sirf 720p/480p) to source ki
-       pehli quality — 720p ho to wahi. */
-    (function(){
-      const qs = v4EmpQuals213(d.drama).map(function(x){ return x.q; });
-      if(qs.indexOf(v4Emp199.quality) < 0)
-        v4Emp199.quality = qs.indexOf('720p') >= 0 ? '720p' : qs[0];
-    })();
-    v4EmpRenderDrama199();
-    v4EmpLinksAsk199();
-    /* Update 213: mehfooz verified entries fauran
-       paint + peeche verifier ki line chalao. */
-    v4EmpVerifiedAsk213();
-    v4EmpVerifyKick213();
-    v4EmpStartPoll199();
+    v4Emp199.epsQ216 = '';
+    v4EmpRenderDrama216();
   }catch(e){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi khula — connection check karke dobara try karein.</p>'; }
 }
 function v4EmpRenderDrama199(){
@@ -3095,6 +3141,27 @@ function v4EmpDl199(n){
      jo aam download par ata hai. */
   if(v4EmpGuestBlock213(n)) return;
   const lk = v4Emp199.links[n] || {};
+  /* Update 216: naye source ki entry — hub (asal
+     file page) + gd (backup mirror) record par jate
+     hain; asal seedha link phone par tap ke waqt
+     banta hai (EmpireMdResolve216). Naam/quality/
+     size sab asal. */
+  if(lk.hub || lk.gd){
+    const mdPayload = {
+      title: dr.title, ep: n, quality: v4Emp199.quality,
+      poster: dr.poster || '',
+      lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
+      md: 1, hub: lk.hub || '', gd: lk.gd || '', zip: 0,
+      sizeBytes: v4EmpSizeBytes203(lk.size),
+      file: v4EmpFile199(dr.title, n, v4EmpQNum213())
+    };
+    try{
+      const mid = PlayTubeApp.empireDownload(JSON.stringify(mdPayload));
+      if(mid){ v4Emp199.rows[n] = {id: mid, file: mdPayload.file}; v4EmpRowMsg199(n, 'Line mein hai…'); try{ v4EmpPollTick199(); }catch(e){} }
+      else v4EmpRowMsg199(n, 'Download start nahi ho saka');
+    }catch(e){ v4EmpRowMsg199(n, 'Download start nahi ho saka'); }
+    return;
+  }
   const payload = {
     title: dr.title, ep: n, quality: v4Emp199.quality,
     /* Update 207: drama ka catalog poster bhi
@@ -3141,6 +3208,265 @@ function v4EmpDlAll199(){
     i++;
   }
   v4Toast('Sab episodes download line mein lag gaye hain');
+}
+/* ============================================================
+   Update 216 — EMPIRE (naya LIVE source) client.
+   Drama page ki nayi tartib (user-approved): poster ->
+   info -> storyline -> screenshots -> har quality ka
+   block (Single Episode + Zip, sirf jo asal mein hai)
+   -> trailer. Episode list alag screen (usi drama view
+   ke andar) — rows purani 199 wali hi hain taake poll /
+   adoption / controls ka saara proven machinery waisa
+   hi chale. Asal seedha link hamesha tap ke waqt
+   phone par banta hai (EmpireMdResolve216).
+   ============================================================ */
+function v4EmpOpen216(slug, priv){
+  v4Emp199.priv216 = !!priv;
+  v4OpenDrama199(slug);
+}
+function v4EmpBack216(){
+  if(v4Emp199.epsQ216){ v4Emp199.epsQ216 = ''; v4EmpStopPoll199(); v4EmpRenderDrama216(); return; }
+  v4Show(v4Emp199.priv216 ? 'private216' : 'empire199');
+}
+function v4EmpApplyMode216(){
+  const sec = v4Emp199.sec216, gen = v4Emp199.genre216;
+  const filt = (v4Emp199.cat !== 'all') || !!sec || !!gen;
+  const sh = v4$('v4-emp-shelves216');
+  if(sh) sh.style.display = (!sec && !gen && v4Emp199.cat === 'all' && !v4Emp199.q) ? '' : 'none';
+  const gh = v4$('v4-emp-gridh199');
+  if(gh){
+    if(sec) gh.textContent = v4EmpSecName216(sec);
+    else if(gen) gh.textContent = gen.replace(/-/g, ' ').replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+  }
+}
+const V4_EMP216_SECS = [['kdrama','K-Drama'],['web','Web-Series'],['ott','OTT'],['movies','Movies'],['anime','Anime'],['4k','4K']];
+function v4EmpSecName216(sec){
+  for(let i = 0; i < V4_EMP216_SECS.length; i++) if(V4_EMP216_SECS[i][0] === sec) return V4_EMP216_SECS[i][1];
+  return 'Section';
+}
+function v4EmpShelves216(d){
+  const box = v4$('v4-emp-shelves216'); if(!box) return;
+  const secs = (d && d.sections) || {};
+  let h = '';
+  V4_EMP216_SECS.forEach(function(pair){
+    const items = (secs[pair[0]] || []).filter(function(x){ return x && x.slug; });
+    if(!items.length) return;
+    h += '<div class="emp216-shelf"><div class="emp216-shelfhead"><b>' + pair[1] + '</b>'
+      + '<button class="v4-emp-seeall199" onclick="v4EmpSec216(\'' + pair[0] + '\')">Sab dekho</button></div>'
+      + '<div class="emp216-shelfrow">' + items.map(v4EmpCard199).join('') + '</div></div>';
+  });
+  box.innerHTML = h;
+  const gb = v4$('v4-emp-genres216');
+  if(gb){
+    const gs = (d && d.genres) || [];
+    if(gs.length){
+      gb.style.display = '';
+      gb.innerHTML = gs.map(function(g){
+        return '<button class="emp216-gpill' + (v4Emp199.genre216 === g.slug ? ' on' : '') + '" onclick="v4EmpGenre216(\'' + g.slug + '\', this)">' + v4EmpEsc199(g.label) + '</button>';
+      }).join('');
+    } else gb.style.display = 'none';
+  }
+  v4EmpApplyMode216();
+}
+function v4EmpSec216(sec){
+  v4Emp199.sec216 = sec; v4Emp199.genre216 = '';
+  document.querySelectorAll('#v4-emp-genres216 .emp216-gpill').forEach(function(b){ b.classList.remove('on'); });
+  v4EmpApplyMode216();
+  v4EmpireList199(true);
+  const gh = v4$('v4-emp-gridh199'); if(gh) gh.scrollIntoView({block:'start'});
+}
+function v4EmpGenre216(slug, btn){
+  if(v4Emp199.genre216 === slug){ v4Emp199.genre216 = ''; if(btn) btn.classList.remove('on'); }
+  else {
+    v4Emp199.genre216 = slug;
+    document.querySelectorAll('#v4-emp-genres216 .emp216-gpill').forEach(function(b){ b.classList.toggle('on', b === btn); });
+  }
+  v4EmpApplyMode216();
+  v4EmpireList199(true);
+}
+function v4EmpRenderDrama216(){
+  const dr = v4Emp199.drama, body = v4$('v4-drama-body199');
+  if(!dr || !body) return;
+  const inf = dr.info || {};
+  const meta = [];
+  if(inf.country) meta.push(inf.country);
+  if(inf.language || dr.lang) meta.push(inf.language || dr.lang);
+  if(inf.year) meta.push(inf.year);
+  if(inf.season) meta.push('Season ' + inf.season);
+  let h = '<div class="emp216-wrap">';
+  if(dr.poster) h += '<img class="emp216-hero" src="' + v4EmpEsc199(dr.poster) + '" alt="">';
+  h += '<div class="emp216-title">' + v4EmpEsc199(inf.name || dr.title) + '</div>';
+  if(meta.length) h += '<div class="emp216-meta">' + v4EmpEsc199(meta.join(' · ')) + '</div>';
+  const rows216 = [];
+  if(inf.country) rows216.push(['Country', inf.country]);
+  if(inf.olang) rows216.push(['Original Language', inf.olang]);
+  if(inf.language) rows216.push(['Language', inf.language]);
+  if(inf.director) rows216.push(['Director', inf.director]);
+  if(inf.stars) rows216.push(['Stars', inf.stars]);
+  if(inf.imdb && parseFloat(inf.imdb) > 0) rows216.push(['IMDb', inf.imdb + '/10']);
+  if(inf.format) rows216.push(['Format', inf.format]);
+  if(rows216.length){
+    h += '<div class="emp216-sect">Series Info</div><div class="emp216-info">'
+      + rows216.map(function(r){ return '<div><b>' + v4EmpEsc199(r[0]) + '</b>' + v4EmpEsc199(r[1]) + '</div>'; }).join('') + '</div>';
+  }
+  if(dr.story) h += '<div class="emp216-sect">Storyline</div><div class="emp216-story">' + v4EmpEsc199(dr.story) + '</div>';
+  if(dr.shots && dr.shots.length){
+    h += '<div class="emp216-sect">Screenshots</div><div class="emp216-shots">'
+      + dr.shots.map(function(u){ return '<img loading="lazy" src="' + v4EmpEsc199(u) + '" alt="">'; }).join('') + '</div>';
+  }
+  const qs = dr.qualities || [];
+  if(qs.length){
+    h += '<div class="emp216-sect">Download</div>';
+    qs.forEach(function(qq, qi){
+      h += '<div class="emp216-qblock"><div class="emp216-qhead"><b>' + v4EmpEsc199(qq.q) + '</b>'
+        + (qq.perEp ? '<span>' + v4EmpEsc199(qq.perEp) + ' / Episode</span>' : '') + '</div>'
+        + '<div class="emp216-btnrow">'
+        + (qq.single ? '<button class="emp216-grad" onclick="v4EmpOpenEps216(\'' + v4EmpEsc199(qq.q) + '\')">Single Episode</button>' : '')
+        + (qq.zip ? '<button class="emp216-outl" onclick="v4EmpZip216(' + qi + ', this)">Zip [' + v4EmpEsc199(qq.zipSize || '') + ']</button>' : '')
+        + '</div><div class="v4-emp-epmsg199" id="v4-emp-zipmsg' + qi + '"></div></div>';
+    });
+  } else {
+    h += '<p class="v4-muted" style="margin-top:12px">Is drama ke download links abhi nahi mile.</p>';
+  }
+  if(dr.trailer){
+    h += '<div class="emp216-sect">Official Trailer</div><div class="emp216-trailer" id="v4-emp-trailer216">'
+      + '<img src="https://i.ytimg.com/vi/' + v4EmpEsc199(dr.trailer) + '/hqdefault.jpg" alt="">'
+      + '<div class="emp216-play" onclick="v4EmpTrailer216(\'' + v4EmpEsc199(dr.trailer) + '\')">▶</div></div>';
+  }
+  h += '</div>';
+  body.innerHTML = h;
+}
+function v4EmpTrailer216(yt){
+  const box = v4$('v4-emp-trailer216'); if(!box) return;
+  box.innerHTML = '<iframe width="100%" height="210" src="https://www.youtube.com/embed/' + yt + '?autoplay=1" frameborder="0" allowfullscreen></iframe>';
+}
+async function v4EmpOpenEps216(q){
+  const dr = v4Emp199.drama; if(!dr) return;
+  const qs = dr.qualities || [];
+  let qq = null;
+  qs.forEach(function(x){ if(x.q === q) qq = x; });
+  if(!qq || !qq.single) return;
+  v4Emp199.quality = q; v4Emp199.epsQ216 = q;
+  const body = v4$('v4-drama-body199');
+  if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes load ho rahi hain…</p>';
+  try{
+    const r = await v4Fetch('/api/empire/episodes?u=' + encodeURIComponent(qq.single));
+    const d = (r && r.data) || {};
+    if(!d.success || !d.eps || !d.eps.length){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi milein — dobara try karein.</p>'; return; }
+    v4Emp199.links = {}; v4Emp199.rows = {};
+    d.eps.forEach(function(e){ v4Emp199.links[e.n] = {size: e.size || '', hub: e.hub || '', gd: e.gd || ''}; });
+    dr.episodes = d.eps.length;
+    let rows = '';
+    d.eps.forEach(function(e){
+      const n = e.n;
+      rows += '<div class="v4-emp-eprow199" id="v4-emp-ep' + n + '">'
+        + '<span class="v4-emp-eptitle199">Episode ' + n + ' <span class="v4-emp-epsize199" id="v4-emp-size' + n + '">' + (e.size ? '· ' + v4EmpEsc199(e.size) : '') + '</span></span>'
+        + '<span class="v4-emp-epact199" id="v4-emp-act' + n + '"><button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button></span></div>'
+        + '<div class="v4-emp-epbar199" id="v4-emp-bar' + n + '" style="display:none"><div id="v4-emp-barf' + n + '"></div></div>'
+        + '<div class="v4-emp-epmsg199" id="v4-emp-msg' + n + '"></div>';
+    });
+    body.innerHTML = '<div class="emp216-wrap">'
+      + '<button class="v4-btn2" onclick="v4EmpBack216()">← Drama page</button>'
+      + '<div class="emp216-title" style="font-size:17px">' + v4EmpEsc199((dr.info && dr.info.name) || dr.title) + ' — ' + v4EmpEsc199(q) + '</div>'
+      + '<div class="emp216-meta">' + d.eps.length + ' Episodes' + (qq.perEp ? ' · ' + v4EmpEsc199(qq.perEp) + ' / Episode' : '') + '</div>'
+      + '<button class="v4-emp-allbtn199" style="margin:10px 0" onclick="v4EmpDlAll199()">Sab Episodes Download</button>'
+      + rows + '</div>';
+    v4EmpStartPoll199();
+  }catch(e){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi khulein — connection check karein.</p>'; }
+}
+function v4EmpZipFile216(title, season, q){
+  let base = String(title || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  base = (base + ' Season ' + (season || 1) + ' Complete').slice(0, 80).trim();
+  return base + '_(' + q + ').zip';
+}
+async function v4EmpZip216(qi, btn){
+  const dr = v4Emp199.drama; if(!dr) return;
+  const qq = (dr.qualities || [])[qi]; if(!qq || !qq.zip) return;
+  if(!(window.PlayTubeApp && PlayTubeApp.empireDownload)){ v4Toast('Ye download sirf Playza app mein hota hai'); return; }
+  if(v4EmpGuestBlock213(0)) return;
+  const msg = v4$('v4-emp-zipmsg' + qi);
+  if(msg) msg.textContent = 'Link ban raha hai…';
+  try{
+    const r = await v4Fetch('/api/empire/episodes?u=' + encodeURIComponent(qq.zip));
+    const d = (r && r.data) || {};
+    if(!d.success || !d.zip || !(d.zip.hub || d.zip.gd)){ if(msg) msg.textContent = 'Zip ka link nahi mila — dobara try karein'; return; }
+    const payload = {
+      title: dr.title, ep: 0, quality: qq.q, poster: dr.poster || '',
+      lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
+      md: 1, hub: d.zip.hub || '', gd: d.zip.gd || '', zip: 1,
+      sizeBytes: Math.round((d.zip.sizeMB || 0) * 1048576),
+      file: v4EmpZipFile216(dr.title, (dr.info && dr.info.season) || 1, qq.q)
+    };
+    const id = PlayTubeApp.empireDownload(JSON.stringify(payload));
+    if(msg) msg.textContent = id ? 'Line mein hai — Downloads mein dekhein' : 'Download start nahi ho saka';
+    if(id) v4Toast('Season pack download line mein lag gaya hai');
+  }catch(e){ if(msg) msg.textContent = 'Zip start nahi ho saka — dobara try karein'; }
+}
+/* ---------- Update 216: PRIVATE (owner-only) ---------- */
+let v4Priv216 = {page:0, hasMore:false, loading:false, seen:{}, q:'', confirmed:false};
+async function v4PrivProbe216(){
+  const slot = v4$('v4-priv-row216'); if(!slot) return;
+  try{
+    const r = await v4Fetch('/api/private/ping216');
+    if(r.ok && r.data && r.data.success){
+      v4Priv216.confirmed = !!r.data.confirmed;
+      slot.innerHTML = '<div class="v4-row" onclick="v4OpenPrivate216()"><span>🔒</span><div class="grow">Private</div><span>›</span></div>';
+    }
+  }catch(e){}
+}
+function v4OpenPrivate216(){
+  v4Show('private216');
+  const body = v4$('v4-priv-body216'), grid = v4$('v4-priv-grid216');
+  if(!v4Priv216.confirmed){
+    if(grid) grid.innerHTML = '';
+    if(body) body.innerHTML = '<div class="v4-vcard" style="padding:16px;text-align:center">'
+      + '<div style="font-size:34px">🔞</div><div class="v4-h">18+ Content</div>'
+      + '<p class="v4-muted">Ye section sirf baron (18+) ke liye hai. Aage barhne se aap tasdeeq karte hain ke aap ki umar 18 saal ya zyada hai.</p>'
+      + '<button class="v4-bigbtn" onclick="v4PrivConfirm216()">Main 18+ hoon — Aage barhein</button></div>';
+    return;
+  }
+  if(body) body.innerHTML = '';
+  v4PrivList216(true);
+}
+async function v4PrivConfirm216(){
+  try{
+    const r = await v4Fetch('/api/private/confirm216', {method:'POST'});
+    if(r.ok && r.data && r.data.success){ v4Priv216.confirmed = true; v4OpenPrivate216(); }
+    else v4Toast('Confirm nahi ho saka');
+  }catch(e){ v4Toast('Confirm nahi ho saka'); }
+}
+let v4PrivSearchT216 = null;
+function v4PrivSearch216(v){
+  if(v4PrivSearchT216) clearTimeout(v4PrivSearchT216);
+  v4PrivSearchT216 = setTimeout(function(){ v4Priv216.q = (v || '').trim(); v4PrivList216(true); }, 350);
+}
+async function v4PrivList216(reset){
+  if(v4Priv216.loading) return;
+  const grid = v4$('v4-priv-grid216'), more = v4$('v4-priv-more216');
+  if(!grid) return;
+  if(reset){ v4Priv216.page = 0; v4Priv216.seen = {}; grid.innerHTML = ''; }
+  v4Priv216.loading = true;
+  try{
+    const url = '/api/private/list?page=' + v4Priv216.page + '&q=' + encodeURIComponent(v4Priv216.q);
+    const r = await v4Fetch(url);
+    const d = (r && r.data) || {};
+    const items = (d.items || []).filter(function(it){
+      if(!it || !it.slug || v4Priv216.seen[it.slug]) return false;
+      v4Priv216.seen[it.slug] = 1; return true;
+    });
+    grid.insertAdjacentHTML('beforeend', items.map(function(it){
+      const badge = it.is_new ? '<span class="v4-emp-new199">NEW</span>' : '';
+      return '<div class="v4-emp-card199" onclick="v4EmpOpen216(\'' + it.slug + '\',1)">'
+        + '<div class="v4-emp-poster199">' + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '') + badge + '</div>'
+        + '<div class="v4-emp-ctitle199">' + v4EmpEsc199(it.title) + '</div>'
+        + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</div></div>';
+    }).join(''));
+    if(reset && !items.length) grid.innerHTML = '<p class="v4-muted">Abhi kuch nahi hai.</p>';
+    v4Priv216.hasMore = !!d.has_more;
+    if(more) more.style.display = v4Priv216.hasMore ? '' : 'none';
+    if(v4Priv216.hasMore) v4Priv216.page++;
+  }catch(e){}
+  v4Priv216.loading = false;
 }
 function v4EmpRowMsg199(n, msg){
   const m = v4$('v4-emp-msg' + n); if(m) m.textContent = msg || '';
@@ -12517,8 +12843,10 @@ async function v4RenderProfile(){
   h += '<div class="v4-row" data-view="downloads" onclick="v4Show(this.dataset.view)"><span>⬇️</span><div class="grow">Mere Downloads</div><span>›</span></div>';
   h += '<div class="v4-row" data-view="favorites" onclick="v4Show(this.dataset.view)"><span>⭐</span><div class="grow">Favorites</div><span>›</span></div>';
   h += '<div class="v4-row" onclick="v4OpenAuthForgot()"><span>🔒</span><div class="grow">Password badlein</div><span>›</span></div>';
+  h += '<div id="v4-priv-row216"></div>';
   h += '<div class="v4-row" onclick="v4Logout()"><span>🚪</span><div class="grow" style="color:var(--v4danger)">Logout</div></div>';
   body.innerHTML = h;
+  v4PrivProbe216();
 }
 async function v4Logout(){ await v4Post('/api/logout', {}); v4State.user = null; v4Toast('Logout ho gaya'); v4RenderProfile(); }
 
@@ -23040,471 +23368,817 @@ def _v4_admin_guard():
 
 
 # ============================================================
-# Update 199 — DRAMA EMPIRE (server catalog)
-# Catalog ek public drama-listing site se sync hota hai.
+# Update 216 — DRAMA EMPIRE (LIVE catalog, naya source)
+# Source ab ek aur listing site hai (MoviesDrive family).
 # US SITE KA NAAM / US KE LINKS USER KO KABHI NAHI DIKHTE —
-# sirf andar ka transport hai (device resolver ke liye).
-# List pages Cloudflare-gated NAHI hain (server fetch OK);
-# episode links wale pages gated hain — wo sirf PHONE par
-# khulte hain, is liye episode size/link catalog mein NAHI,
-# device par tap ke waqt resolve hote hain.
+# sirf andar ka transport hai.
+#
+# AUTO-SYNC (user ki shart 2026-12-04): catalog koi
+# snapshot NAHI — har listing/search/home darkhwast
+# LIVE source se ati hai, sirf 5 minute ki chhoti
+# cache ke sath (_EMP216_TTL). Nayi post source par
+# ate hi (cache ke baad) Empire mein khud nazar ati
+# hai — na app update, na manual step. Detail aur
+# episode-list ki cache 10 minute (_EMP216_DETAIL_TTL).
+# Domain is family mein rotate hota rehta hai — base
+# URL EK hi config constant mein hai aur har fetch ke
+# redirect ko follow karke khud taaza ho jata hai.
+#
+# Adult (18+) posts is catalog mein KABHI shamil NAHI
+# hote — na grid, na shelf, na search, na genre. Wo
+# sirf alag OWNER-ONLY Private section mein hain
+# (neeche /api/private/* — har endpoint par owner
+# check, baqi sab ko 404).
 # ============================================================
-_EMP199_BASE = 'https://katdrama.org'
-_EMP199_CATS = [
-    ('korean', 'Korean Drama', '/category/korean-drama-hindi-dubbed/'),
-    ('chinese', 'Chinese Drama', '/category/chinese-drama-hindi-dubbed/'),
-    ('japanese', 'Japanese Drama', '/category/japanese-drama/'),
-    ('thai', 'Thai Drama', '/category/thai-drama-hindi-dubbed/'),
-    ('turkish', 'Turkish Drama', '/category/turkish-drama-hindi-dubbed/'),
-    ('movies', 'Movies', '/category/movies/'),
-]
-_EMP199_FILE = os.path.join(DATA_DIR, 'empire199_catalog.json')
-_emp199 = {'items': {}, 'order': [], 'top10': [], 'ts': 0,
-           'syncing': False, 'synced_full': False}
-_emp199_lock = threading.Lock()
-_EMP199_UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+_EMP216_BASE0 = 'https://new5.moviesdrive.cyou'
+_EMP216_TTL = 300
+_EMP216_DETAIL_TTL = 600
+_EMP216_UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
               'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+_emp216 = {'base': _EMP216_BASE0, 'catids': None, 'catids_ts': 0,
+           'cache': {}, 'priv_urls': set(), 'priv_confirmed': None}
+_emp216_lock = threading.Lock()
+_EMP216_TYPE_LABELS = {
+    'korean': 'Korean Drama', 'chinese': 'Chinese Drama',
+    'turkish': 'Turkish Drama', 'japanese': 'Japanese Drama',
+    'thai': 'Thai Drama', 'anime': 'Anime', 'movies': 'Movies'}
+_EMP216_COUNTRY_TYPE = (
+    ('south korea', 'korean'), ('korea', 'korean'),
+    ('china', 'chinese'), ('chinese', 'chinese'),
+    ('turkey', 'turkish'), ('turkish', 'turkish'),
+    ('japan', 'japanese'),
+    ('thailand', 'thai'), ('thai', 'thai'))
+_EMP216_MOVIE_CATS = ('bollywood', 'hollywood', 'movies', 'south')
+_EMP216_OTT_SLUGS = ('netflix', 'amzn-prime-video', 'hotstar',
+                     'apple-tv', 'disney', 'disney-plus', 'hbo',
+                     'hbo-max', 'jiohotstar', 'zee5', 'sonyliv',
+                     'mx-player', 'altbalaji', 'voot', 'television')
+_EMP216_GENRE_SLUGS = ('action', 'adventure', 'comedy', 'crime',
+                       'documentary', 'drama', 'family', 'fantasy',
+                       'fight', 'history', 'horror', 'mystery',
+                       'romance', 'sifi', 'triller', 'war')
+_EMP216_SEARCH_FOR = {
+    'chinese': 'Chinese Drama', 'turkish': 'Turkish Drama',
+    'japanese': 'Japanese Drama', 'thai': 'Thai Drama'}
 
 
-def _emp199_clean_title(full):
-    """Listing title -> (saaf title, type key, type label, lang, note).
-    'Nine to Six [Korean Drama] Hindi Dubbed [Ep04 Added]' jaisi
-    string se UI ke kaam ke hisse alag karta hai."""
-    s = (full or '').strip()
+def _emp216_fetch(url, timeout=25):
+    """GET -> (text, final_url) ya (None, url). Redirect
+    follow hota hai; base domain badal jaye to stored
+    base khud taaza (family rotation ka khud-ilaaj)."""
+    try:
+        r = requests.get(url, headers=_EMP216_UA, timeout=timeout)
+        if r.status_code == 200 and r.text:
+            fu = r.url or url
+            m = re.match(r'(https?://[^/]+)', fu)
+            mb = re.match(r'(https?://[^/]+)', _emp216['base'])
+            if m and mb and m.group(1) != mb.group(1) \
+                    and 'moviesdrive' in m.group(1):
+                _emp216['base'] = m.group(1)
+            return r.text, fu
+    except Exception:
+        pass
+    return None, url
+
+
+def _emp216_cat_ids():
+    now = int(time.time())
+    if _emp216['catids'] is not None and now - _emp216['catids_ts'] < 3600:
+        return _emp216['catids']
+    ids = {}
+    txt, _fu = _emp216_fetch(
+        _emp216['base'] + '/wp-json/wp/v2/categories'
+        '?per_page=100&hide_empty=false&_fields=id,slug')
+    if txt:
+        try:
+            for c in json.loads(txt):
+                ids[c.get('slug') or ''] = c.get('id')
+        except Exception:
+            ids = {}
+    if ids:
+        _emp216['catids'] = ids
+        _emp216['catids_ts'] = now
+    return ids or (_emp216['catids'] or {})
+
+
+def _emp216_adult_id():
+    return _emp216_cat_ids().get('18')
+
+
+def _emp216_wp_posts(params):
+    """WP REST posts -> (list, total). params dict."""
+    q = '&'.join('%s=%s' % (k, requests.utils.quote(str(v)))
+                 for k, v in params.items())
+    txt, _fu = _emp216_fetch(
+        _emp216['base'] + '/wp-json/wp/v2/posts?' + q)
+    if not txt:
+        return [], 0
+    try:
+        d = json.loads(txt)
+        return (d if isinstance(d, list) else []), 0
+    except Exception:
+        return [], 0
+
+
+def _emp216_cache_get(key, ttl):
+    with _emp216_lock:
+        ent = _emp216['cache'].get(key)
+        if ent and int(time.time()) - ent[0] < ttl:
+            return ent[1]
+    return None
+
+
+def _emp216_cache_set(key, val):
+    with _emp216_lock:
+        _emp216['cache'][key] = (int(time.time()), val)
+        if len(_emp216['cache']) > 400:
+            _emp216['cache'].clear()
+
+
+def _emp216_text(htmltxt):
+    t = re.sub(r'<script.*?</script>', ' ', htmltxt or '', flags=re.S)
+    t = re.sub(r'<style.*?</style>', ' ', t, flags=re.S)
+    t = html.unescape(re.sub(r'<[^>]+>', ' ', t))
+    return re.sub(r'\s+', ' ', t)
+
+
+def _emp216_clean_title(full):
+    s = html.unescape(full or '').strip()
     note = ''
-    m = re.search(r'Ep\s?(\d+)\s*Added', s, re.I)
+    m = re.search(r'\(?S0?(\d+)\s*Ep\s?(\d+)\s*Added\)?', s, re.I)
     if m:
-        note = 'Ep%02d Added' % int(m.group(1))
-    elif re.search(r'\bComplete\b', s):
+        note = 'Ep%02d Added' % int(m.group(2))
+    elif re.search(r'\bComplete\b', s, re.I):
         note = 'Complete'
-    typ, tlabel = '', ''
-    m = re.search(r'\[(Korean|Chinese|Japanese|Thai|Turkish)\s+(Drama|Movie)\]', s, re.I)
-    if m:
-        typ = m.group(1).lower()
-        tlabel = '%s %s' % (m.group(1).title(), m.group(2).title())
-        if m.group(2).lower() == 'movie':
-            typ = 'movies'
     lang = ''
-    if re.search(r'Hindi\s*&\s*English\s+Dubbed', s, re.I):
-        lang = 'Hindi & English Dubbed'
-    elif re.search(r'English\s+Dubbed', s, re.I):
-        lang = 'English Dubbed'
+    m = re.search(r'\[\s*Hindi\s*[–&-]\s*([^\]]+)\]', s, re.I)
+    if m:
+        lang = 'Hindi – ' + m.group(1).strip()
     elif re.search(r'Hindi\s+Dubbed', s, re.I):
         lang = 'Hindi Dubbed'
-    elif re.search(r'Eng\s?Sub', s, re.I):
-        lang = 'Eng Sub'
     t = re.sub(r'\[[^\]]*\]', ' ', s)
-    t = re.sub(r'\|\s*Complete.*$', '', t, flags=re.I)
-    t = re.sub(r'\(\s*Eng\s?Sub\s*\)', ' ', t, flags=re.I)
-    t = re.sub(r'Hindi\s*&\s*English\s+Dubbed', ' ', t, flags=re.I)
-    t = re.sub(r'(Hindi|English)\s+Dubbed', ' ', t, flags=re.I)
-    t = re.sub(r'\s+', ' ', t).strip(' -|')
-    return t, typ, tlabel, lang, note
+    t = t.split('|')[0]
+    t = re.sub(r'^Download\s+', '', t, flags=re.I)
+    t = re.sub(r'\([^)]*(Added|Ep\s?\d+)[^)]*\)', ' ', t, flags=re.I)
+    t = re.sub(r'\(\s*20\d\d\s*\)', ' ', t)
+    t = re.sub(r'\b(480p|720p|1080p|2160p|4K|WEB-DL|BluRay|HDRip|'
+               r'x264|x265|HEVC|ESubs?|DD5\.1|Hindi Dubbed|'
+               r'Full Movie|Complete Series|Complete)\b',
+               ' ', t, flags=re.I)
+    t = re.sub(r'\b(Disney\+?|Netflix|Amazon Prime Video|Prime Video|'
+               r'Hotstar|HBO Max|Apple TV\+?|Zee5|SonyLIV|MX Player)\b',
+               ' ', t, flags=re.I)
+    t = re.sub(r'\s\+\s', ' ', t)
+    t = re.sub(r'[\s\-\u2013\u2014]+$', '', t)
+    t = re.sub(r'\s+(Korean|Chinese|Turkish|Japanese|Thai|Hindi|'
+               r'English|South Indian)\s+(Drama|Movie|Series|'
+               r'Web Series)\s*$', '', t, flags=re.I)
+    t = re.sub(r'\s+20\d\d\s*$', '', t)
+    t = re.sub(r'[\s\-\u2013\u2014]+$', '', t)
+    t = re.sub(r'\s+(Korean|Chinese|Turkish|Japanese|Thai|Hindi|'
+               r'English|South Indian)\s+(Drama|Movie|Series|'
+               r'Web Series)\s*$', '', t, flags=re.I)
+    t = re.sub(r'\s+20\d\d\s*$', '', t)
+    t = re.sub(r'\s+', ' ', t).strip(' -|–—+')
+    return t, lang, note
 
 
-def _emp199_slug(url):
-    m = re.search(r'katdrama\.org/([^/]+)/?$', url or '')
-    return m.group(1) if m else ''
-
-
-def _emp199_parse_cards(htmltxt):
-    """latest-card blocks -> list items (slug, full title, poster)."""
-    out = []
-    if not htmltxt:
-        return out
-    pat = re.compile(
-        r'<a href="([^"]+)" class="latest-poster-link">\s*'
-        r'<div class="latest-poster">\s*<img[^>]+src="([^"]+)"[^>]+alt="([^"]*)"', re.S)
-    for url, poster, alt in pat.findall(htmltxt):
-        slug = _emp199_slug(url)
-        if not slug:
+def _emp216_poster(content_html):
+    if not content_html:
+        return ''
+    for u in re.findall(r'<img[^>]+src="([^"]+)"', content_html):
+        if 'image.tmdb.org' in u:
+            return u
+    for u in re.findall(r'<img[^>]+src="([^"]+)"', content_html):
+        low = u.lower()
+        if any(b in low for b in ('log.png', 'logo', 'placeholder',
+                                  '/t.jpg', 'emoji')):
             continue
-        alt = html.unescape(alt)
-        title, typ, tlabel, lang, note = _emp199_clean_title(alt)
-        out.append({'slug': slug, 'title': title or alt, 'poster': poster,
-                    'type': typ, 'typeLabel': tlabel, 'lang': lang,
-                    'note': note})
-    return out
+        return u if u.startswith('http') else _emp216['base'] + u
+    return ''
 
 
-def _emp199_parse_trending(htmltxt):
-    out = []
-    if not htmltxt:
-        return out
-    pat = re.compile(
-        r'trending-rank">\s*(\d+)\s*</div>\s*<a href="([^"]+)"[^>]*>\s*'
-        r'<div class="trending-poster">\s*<img[^>]+src="([^"]+)"[^>]+alt="([^"]*)"[^>]*>\s*'
-        r'<div class="trending-rating">\s*([\d.]+)', re.S)
-    for rank, url, poster, alt, rating in pat.findall(htmltxt):
-        slug = _emp199_slug(url)
-        if not slug:
+def _emp216_country(content_html):
+    if not content_html:
+        return ''
+    txt = _emp216_text(content_html)
+    m = re.search(r'Country:\s*([A-Za-z ]+?)\s*(?:Original Language|'
+                  r'Language|Released|Director|Stars|Episode Size|'
+                  r'Quality|Format|Season|$)', txt)
+    return m.group(1).strip() if m else ''
+
+
+def _emp216_classify(post):
+    """post (REST dict) -> Empire type key, 'adult', ya ''.
+    Tartib: adult sab se pehle (hifazat), phir Country
+    (post ki apni metadata — sab se pakki), phir site
+    category, phir title ka ishara (search pulls ke
+    liye)."""
+    cats = post.get('categories') or []
+    ids = _emp216_cat_ids()
+    adult = ids.get('18')
+    if adult is not None and adult in cats:
+        return 'adult'
+    # Anime category site ki apni pakki filing hai —
+    # bracket/country se pehle (Japanese anime drama
+    # chip mein nahi, Anime mein jayega).
+    _rev0 = {}
+    for _sl, _ci in ids.items():
+        _rev0[_ci] = _sl
+    if 'anime' in set(_rev0.get(c) for c in cats):
+        return 'anime'
+    title0 = html.unescape((post.get('title') or {}).get('rendered') or '')
+    # Title ke bracket mein asal zuban (masalan
+    # "[Hindi – Chinese]") — series posts par ye
+    # sab se pakka ishara hai.
+    for grp in re.findall(r'\[([^\]]+)\]', title0):
+        if 'Hindi' in grp:
+            for w, k in (('Chinese', 'chinese'), ('Korean', 'korean'),
+                         ('Turkish', 'turkish'), ('Japanese', 'japanese'),
+                         ('Thai', 'thai')):
+                if w in grp:
+                    return k
+    content = ((post.get('content') or {}).get('rendered')) or ''
+    country = _emp216_country(content).lower()
+    for w, k in _EMP216_COUNTRY_TYPE:
+        if w in country:
+            return k
+    rev = {}
+    for slug, cid in ids.items():
+        rev[cid] = slug
+    slugs = set(rev.get(c) for c in cats)
+    if 'k-drama' in slugs:
+        return 'korean'
+    if 'anime' in slugs:
+        return 'anime'
+    if slugs.intersection(_EMP216_MOVIE_CATS):
+        return 'movies'
+    title = html.unescape((post.get('title') or {}).get('rendered') or '')
+    for w, k in (('Chinese', 'chinese'), ('Turkish', 'turkish'),
+                 ('Japanese', 'japanese'), ('Thai', 'thai'),
+                 ('Korean', 'korean')):
+        if re.search(w + r'\s+(Drama|Movie|Series)', title, re.I):
+            return k
+    return ''
+
+
+def _emp216_slim(post):
+    title_raw = (post.get('title') or {}).get('rendered') or ''
+    title, lang, note = _emp216_clean_title(title_raw)
+    content = ((post.get('content') or {}).get('rendered')) or ''
+    pub = 0
+    try:
+        pub = int(time.mktime(time.strptime(
+            (post.get('date_gmt') or post.get('date') or '')[:19],
+            '%Y-%m-%dT%H:%M:%S')))
+    except Exception:
+        pub = 0
+    now = int(time.time())
+    ym = re.search(r'\b(20\d\d)\b', title_raw)
+    return {'slug': post.get('slug') or '', 'title': title,
+            'poster': _emp216_poster(content),
+            'type': '', 'typeLabel': '', 'lang': lang,
+            'episodes': 0, 'note': note, 'pub': pub,
+            'rating': '', 'year': ym.group(1) if ym else '',
+            'is_new': 1 if pub and now - pub < 7 * 86400 else 0}
+
+
+_EMP216_FIELDS = 'slug,title,date,date_gmt,categories,content'
+
+
+def _emp216_pull(kind, key, page, per=24):
+    """LIVE pull (5-min cache): kind 'cat' (key = comma
+    slugs), 'search' (key = query), 'latest'. Har post
+    classify hota hai; adult HAR haal mein bahar;
+    slug se dedupe. Returns (items, has_more) — items
+    slim dicts type ke sath."""
+    ck = ('pull', kind, key, page, per)
+    hit = _emp216_cache_get(ck, _EMP216_TTL)
+    if hit is not None:
+        return hit
+    ids = _emp216_cat_ids()
+    params = {'per_page': per, 'page': page + 1,
+              '_fields': _EMP216_FIELDS, 'orderby': 'date',
+              'order': 'desc'}
+    if kind == 'cat':
+        cids = [ids[s] for s in key.split(',') if ids.get(s)]
+        if not cids:
+            out = ([], False)
+            _emp216_cache_set(ck, out)
+            return out
+        params['categories'] = ','.join(str(c) for c in cids)
+    elif kind == 'search':
+        params['search'] = key
+    posts, _tot = _emp216_wp_posts(params)
+    items, seen = [], set()
+    for p in posts:
+        slug = p.get('slug') or ''
+        if not slug or slug in seen:
             continue
-        alt = html.unescape(alt)
-        title, typ, tlabel, lang, note = _emp199_clean_title(alt)
-        out.append({'slug': slug, 'title': title or alt, 'poster': poster,
-                    'type': typ, 'typeLabel': tlabel, 'lang': lang,
-                    'note': note, 'rating': rating, 'rank': int(rank)})
-    out.sort(key=lambda x: x['rank'])
+        seen.add(slug)
+        typ = _emp216_classify(p)
+        if typ == 'adult':
+            continue
+        it = _emp216_slim(p)
+        it['type'] = typ
+        it['typeLabel'] = _EMP216_TYPE_LABELS.get(typ, '')
+        items.append(it)
+    out = (items, len(posts) >= per)
+    _emp216_cache_set(ck, out)
     return out
 
 
-def _emp199_parse_hero(htmltxt):
-    out = []
-    if not htmltxt:
-        return out
-    pat = re.compile(
-        r'hero-slide" style="background-image: url\(\'([^\']+)\'\);">.*?'
-        r'hero-title">\s*([^<]+?)\s*</h2>\s*<div class="hero-meta">\s*'
-        r'<span class="hero-rating">★\s*([\d.]+)</span>\s*'
-        r'<span class="hero-year">(\d{4})</span>.*?<a href="([^"]+)"', re.S)
-    for poster, title, rating, year, url in pat.findall(htmltxt):
-        slug = _emp199_slug(url)
-        if slug:
-            out.append({'slug': slug, 'title': html.unescape(title.strip()),
-                        'poster': poster, 'rating': rating, 'year': year})
-    return out
+def _emp216_cat_listing(cat, page, per=24):
+    """Chip wali category ki LIVE listing."""
+    if cat == 'all':
+        items, hm = _emp216_pull('latest', '', page, per)
+        return [i for i in items if i['type']], hm
+    if cat == 'korean':
+        return _emp216_pull('cat', 'k-drama', page, per)
+    if cat == 'anime':
+        return _emp216_pull('cat', 'anime', page, per)
+    if cat == 'movies':
+        items, hm = [], False
+        for slug in _EMP216_MOVIE_CATS:
+            part, h = _emp216_pull('cat', slug, page, per)
+            items.extend(part)
+            hm = hm or h
+        seen, out = set(), []
+        for i in sorted(items, key=lambda x: -(x.get('pub') or 0)):
+            if i['slug'] not in seen:
+                seen.add(i['slug'])
+                out.append(i)
+        return out[:per], hm
+    if cat in _EMP216_SEARCH_FOR:
+        # Search ke natije shore bhare hote hain — ek
+        # bari LIVE pull (50) classify karke phir page
+        # ka hissa. Classification title-bracket /
+        # Country se hoti hai (post ki apni metadata).
+        pool, _hm = _emp216_pull('search', _EMP216_SEARCH_FOR[cat],
+                                 0, 50)
+        items = [i for i in pool if i['type'] == cat]
+        part = items[page * per:(page + 1) * per]
+        return part, (page + 1) * per < len(items)
+    return [], False
 
 
-def _emp199_parse_detail(htmltxt):
-    """Drama page -> detail dict. Links (r720/r1080) sirf
-    andar ke transport ke liye — UI inhen kabhi nahi dikhata."""
-    d = {}
-    if not htmltxt:
+def _emp216_section_listing(sec, page, per=24):
+    """Empire home ki shelves / view-all listings —
+    site ke apne menu sections ka aina, wahi live
+    catalog, slug se dedupe."""
+    ids = _emp216_cat_ids()
+    if sec == 'kdrama':
+        return _emp216_pull('cat', 'k-drama', page, per)
+    if sec == 'web':
+        return _emp216_pull('cat', 'web', page, per)
+    if sec == 'anime':
+        return _emp216_pull('cat', 'anime', page, per)
+    if sec == 'movies':
+        return _emp216_cat_listing('movies', page, per)
+    if sec == '4k':
+        return _emp216_pull('cat', '2160p-4k', page, per)
+    if sec == 'ott':
+        slugs = [s for s in _EMP216_OTT_SLUGS if ids.get(s)]
+        items, hm = [], False
+        for slug in slugs[:6]:
+            part, h = _emp216_pull('cat', slug, page, per)
+            items.extend(part)
+            hm = hm or h
+        seen, out = set(), []
+        for i in sorted(items, key=lambda x: -(x.get('pub') or 0)):
+            if i['slug'] not in seen:
+                seen.add(i['slug'])
+                out.append(i)
+        return out[:per], hm
+    return [], False
+
+
+def _emp216_parse_detail(content_html):
+    """Post content -> detail dict (info / story / shots /
+    quality blocks). Quality blocks WAHI jo post deta
+    hai — Single Episode + Zip, har quality (2160p bhi
+    ho to wohi). Transport URLs (mdrive) sirf andar ke
+    istemal ke liye hain, UI inhen kabhi nahi dikhata."""
+    d = {'info': {}, 'story': '', 'poster': '', 'shots': [],
+         'trailer': '', 'qualities': []}
+    if not content_html:
         return d
-    t = re.sub(r'<script.*?</script>', ' ', htmltxt, flags=re.S)
-    t = re.sub(r'<style.*?</style>', ' ', t, flags=re.S)
-    txt = html.unescape(re.sub(r'<[^>]+>', ' ', t))
-    txt = re.sub(r'\s+', ' ', txt)
+    txt = _emp216_text(content_html)
+    info = {}
+    # Label tokenizer: har maloom label ki jagah dhoondho,
+    # value = us label ke baad se agle label tak ka text.
+    # (Post ke text mein labels ke darmiyan emoji hote
+    # hain — regex-terminator wala purana tareeqa wahan
+    # nakam tha.)
+    _LABELS216 = ('IMDb Rating', 'Series Name', 'Movie Name',
+                  'Season', 'Country', 'Original Language',
+                  'Language', 'Released Year', 'Release Date',
+                  'Director/Creator', 'Director', 'Stars', 'Cast',
+                  'Episode Size', 'Quality', 'Format', 'Genres',
+                  'Genre', 'Runtime', 'Audio', 'Storyline',
+                  'SCREENSHOTS')
+    _mi = max(txt.find('Series Info'), txt.find('Movie Info'))
+    if _mi > 0:
+        txt = txt[_mi:]
+    spans = []
+    for lab in _LABELS216:
+        pat = re.escape(lab) + r'\s*:?'
+        if lab == 'Language':
+            pat = r'(?<!Original )' + pat
+        if lab == 'Director':
+            pat = r'(?<!Director/)' + pat
+        for m in re.finditer(pat, txt):
+            spans.append((m.start(), m.end(), lab))
+    spans.sort()
+    vals = {}
+    for i, (st, en, lab) in enumerate(spans):
+        if lab in vals:
+            continue
+        nxt = spans[i + 1][0] if i + 1 < len(spans) else len(txt)
+        v = txt[en:nxt].strip(' :-–—')
+        v = re.sub(r'[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]', '', v)
+        v = re.sub(r'^[^\w(]+', '', v)
+        v = re.sub(r'[^\w)\].,]+$', '', v).strip()
+        if v:
+            vals[lab] = v
 
-    def _f(label, pat):
-        m = re.search(label + r'\s*:?\s*' + pat, txt)
-        return m.group(1).strip() if m else ''
-    d['fullName'] = _f('Full Name', r'(.+?)\s+Rating')
-    d['rating'] = _f('Rating', r'★?\s*([\d.]+)')
-    d['year'] = _f('Released', r'(\d{4})')
-    d['country'] = _f('Country', r'(.+?)\s+Seasons')
-    ep = _f('Episodes', r'(\d+)')
-    d['episodes'] = int(ep) if ep.isdigit() else 0
-    d['language'] = _f('Language', r'(.+?)\s+Genres')
-    d['quality'] = _f('Quality', r'(.+?)\s+Storyline')
-    m = re.search(r'Storyline:\s*(.+?)\s*(?::\s*SCREENSHOTS|HOW TO DOWNLOAD|$)', txt)
-    d['story'] = m.group(1).strip()[:600] if m else ''
-    m = re.search(r'(https://image\.tmdb\.org/t/p/w342/[^"\s]+)', htmltxt)
-    d['poster'] = m.group(1) if m else ''
-    for url, lab in re.findall(r'href="([^"]+)"[^>]*>\s*([^<]*Single Episode[^<]*)<',
-                               htmltxt):
-        if '720p' in lab:
-            d['r720'] = url
-        elif '1080p' in lab:
-            d['r1080'] = url
-    # Update 213: QUALITIES PER-DRAMA — source page par
-    # jitni qualities ke "Single Episode" button hain
-    # WOHI asal list hai (480p bhi ho sakta hai, kisi
-    # drama par 1080p na bhi ho). Page ki tartib mein,
-    # har quality ek dafa. Yehi list app ke quality
-    # chips aur verifier ki bunyad hai — jo quality
-    # source par NAHI, wo app mein bhi NAHI ayegi.
-    ql = []
-    qseen = set()
-    for url, lab in re.findall(r'href="([^"]+)"[^>]*>\s*([^<]*Single Episode[^<]*)<',
-                               htmltxt):
+    def _v(*labs):
+        for lab in labs:
+            if vals.get(lab):
+                return vals[lab]
+        return ''
+    info['name'] = _v('Series Name', 'Movie Name')
+    sm = re.search(r'(\d+)', _v('Season'))
+    info['season'] = sm.group(1) if sm else ''
+    info['country'] = _v('Country')
+    info['olang'] = _v('Original Language')
+    info['language'] = _v('Language')
+    ym = re.search(r'(\d{4})', _v('Released Year', 'Release Date'))
+    info['year'] = ym.group(1) if ym else ''
+    info['director'] = _v('Director/Creator', 'Director')
+    info['stars'] = _v('Stars', 'Cast')
+    im = re.search(r'([\d.]+)', _v('IMDb Rating'))
+    info['imdb'] = im.group(1) if im else ''
+    esz = re.sub(r'[–—-]?\s*Each Episode\s*$', '', _v('Episode Size'))
+    info['epSizes'] = [x.strip() for x in esz.split('||') if x.strip()] \
+        if esz else []
+    info['quality'] = _v('Quality')
+    info['format'] = _v('Format')
+    d['info'] = info
+    m = re.search(r'Storyline-?\s*(.+?)\s*(?:SCREENSHOTS|Download |$)', txt)
+    d['story'] = m.group(1).strip()[:900] if m else ''
+    d['poster'] = _emp216_poster(content_html)
+    shots = []
+    for u in re.findall(r'<img[^>]+src="([^"]+)"', content_html):
+        if 'catimages.org' in u and u not in shots:
+            shots.append(u)
+        if len(shots) >= 8:
+            break
+    d['shots'] = shots
+    m = re.search(r'youtube\.com/embed/([\w-]+)', content_html)
+    d['trailer'] = m.group(1) if m else ''
+    # Quality blocks: mdrive anchors tartib mein; har
+    # block ka per-episode size us se pehle wale heading
+    # "[310MB/E]" se.
+    quals = []
+    byq = {}
+    heads = [(m.start(), m.group(1).lower(), m.group(2))
+             for m in re.finditer(
+                 r'(\d{3,4}p)[^<>\[]{0,60}?\[(\d+(?:\.\d+)?\s*(?:MB|GB))/E\]',
+                 content_html)]
+    for m in re.finditer(r'href="(https://mdrive\.lol/[^"]+)"[^>]*>([^<]*)<',
+                         content_html):
+        url, lab = m.group(1), html.unescape(m.group(2)).strip()
         qm = re.search(r'(\d{3,4}p)', lab)
-        if not qm:
-            continue
-        q = qm.group(1).lower()
-        if q in qseen:
-            continue
-        qseen.add(q)
-        ql.append({'q': q, 'url': url})
-    d['qlinks'] = ql
+        per_ep = ''
+        if qm:
+            for pos, hq, hs in heads:
+                if pos < m.start() and hq == qm.group(1).lower():
+                    per_ep = hs
+        if 'Single Episode' in lab and qm:
+            q = qm.group(1).lower()
+            if q not in byq:
+                byq[q] = {'q': q, 'perEp': per_ep, 'single': url,
+                          'zip': '', 'zipSize': ''}
+                quals.append(byq[q])
+            else:
+                byq[q]['single'] = byq[q]['single'] or url
+        elif lab.lower().startswith('zip'):
+            zm = re.search(r'\[\s*(\d+(?:\.\d+)?\s*(?:GB|MB))\s*\]', lab)
+            cur = quals[-1] if quals else None
+            if cur is not None:
+                cur['zip'] = url
+                cur['zipSize'] = zm.group(1) if zm else ''
+    if not info.get('epSizes'):
+        info['epSizes'] = [q['perEp'] for q in quals if q['perEp']]
+    d['qualities'] = quals
     return d
 
 
-def _emp199_fetch(url, timeout=20):
+def _emp216_detail(slug, private=False):
+    ck = ('detail', 'p' if private else 'e', slug)
+    hit = _emp216_cache_get(ck, _EMP216_DETAIL_TTL)
+    if hit is not None:
+        return hit
+    posts, _t = _emp216_wp_posts(
+        {'slug': slug, '_fields': _EMP216_FIELDS, 'per_page': 1})
+    out = None
+    if posts:
+        p = posts[0]
+        typ = _emp216_classify(p)
+        if (typ == 'adult') == bool(private):
+            content = ((p.get('content') or {}).get('rendered')) or ''
+            d = _emp216_parse_detail(content)
+            slim = _emp216_slim(p)
+            slim['type'] = typ if typ != 'adult' else ''
+            slim['typeLabel'] = _EMP216_TYPE_LABELS.get(slim['type'], '')
+            d['slim'] = slim
+            if private:
+                for q in d['qualities']:
+                    for kk in ('single', 'zip'):
+                        if q.get(kk):
+                            _emp216['priv_urls'].add(q[kk])
+            out = d
+    _emp216_cache_set(ck, out)
+    return out
+
+
+def _emp216_size_mb(s):
+    m = re.search(r'(\d+(?:\.\d+)?)\s*(GB|MB)', s or '', re.I)
+    if not m:
+        return 0
+    v = float(m.group(1))
+    return round(v * 1024, 2) if m.group(2).upper() == 'GB' else v
+
+
+def _emp216_parse_archive(htmltxt):
+    """mdrive archive page -> {title, eps[], zip}.
+    Tartib: label (EP01 – 720p [314.54 MB] / Zip File)
+    ke baad wale HubCloud/GDFlix anchors usi entry ke
+    hain. Sizes page par likhe ASAL size hain."""
+    out = {'title': '', 'eps': [], 'zip': None}
+    if not htmltxt:
+        return out
+    m = re.search(r'<h1[^>]*>(.*?)</h1>', htmltxt, re.S)
+    if m:
+        out['title'] = html.unescape(
+            re.sub(r'<[^>]+>', ' ', m.group(1))).strip()
+    body = html.unescape(htmltxt)
+    evs = []
+    for m in re.finditer(
+            r'(EP\s?(\d+)\s*[–—-]\s*\d{3,4}p\s*\[(\d+(?:\.\d+)?)\s*(MB|GB)\])'
+            r'|(Zip File\s*[–—-]\s*\d{3,4}p\s*\[(\d+(?:\.\d+)?)\s*(MB|GB)\])'
+            r'|(href="(https://(?:hubcloud|gdflix)[^"]+)")',
+            body):
+        if m.group(2):
+            evs.append(('ep', int(m.group(2)),
+                        '%s %s' % (m.group(3), m.group(4))))
+        elif m.group(5):
+            evs.append(('zip', 0, '%s %s' % (m.group(6), m.group(7))))
+        elif m.group(9):
+            evs.append(('hub' if 'hubcloud' in m.group(9) else 'gd',
+                        0, m.group(9)))
+    cur = None
+    for kind, n, val in evs:
+        if kind == 'ep':
+            cur = {'n': n, 'size': val, 'sizeMB': _emp216_size_mb(val),
+                   'hub': '', 'gd': ''}
+            out['eps'].append(cur)
+        elif kind == 'zip':
+            cur = {'n': 0, 'size': val, 'sizeMB': _emp216_size_mb(val),
+                   'hub': '', 'gd': ''}
+            out['zip'] = cur
+        elif cur is not None:
+            cur['hub' if kind == 'hub' else 'gd'] = val
+    out['eps'].sort(key=lambda e: e['n'])
+    return out
+
+
+def _emp216_archive(url):
+    if not re.match(r'https://mdrive\.lol/', url or ''):
+        return None
+    ck = ('arch', url)
+    hit = _emp216_cache_get(ck, _EMP216_DETAIL_TTL)
+    if hit is not None:
+        return hit
+    txt, _fu = _emp216_fetch(url)
+    out = _emp216_parse_archive(txt) if txt else None
+    if out and url in _emp216['priv_urls']:
+        for e in out['eps'] + ([out['zip']] if out['zip'] else []):
+            for kk in ('hub', 'gd'):
+                if e.get(kk):
+                    _emp216['priv_urls'].add(e[kk])
+    _emp216_cache_set(ck, out)
+    return out
+
+
+# ---------- Private (owner-only) helpers ----------
+_EMP216_PRIV_FILE = os.path.join(DATA_DIR, 'private216_confirmed.json')
+
+
+def _emp216_priv_confirmed_map():
+    if _emp216['priv_confirmed'] is None:
+        try:
+            with open(_EMP216_PRIV_FILE) as f:
+                _emp216['priv_confirmed'] = json.load(f)
+        except Exception:
+            _emp216['priv_confirmed'] = {}
+    return _emp216['priv_confirmed']
+
+
+def _emp216_owner_uid():
     try:
-        r = requests.get(url, headers=_EMP199_UA, timeout=timeout)
-        if r.status_code == 200 and r.text:
-            return r.text
+        uid = session.get('user_id')
+        if not uid:
+            return None
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute('SELECT email FROM users WHERE id = ?', (uid,))
+        row = cur.fetchone()
+        conn.close()
+        if row and (row['email'] or '').strip().lower() == OWNER_EMAIL:
+            return uid
     except Exception:
         pass
     return None
 
 
-def _emp199_merge(cards, seen_order):
-    now = int(time.time())
-    for c in cards:
-        slug = c['slug']
-        it = _emp199['items'].get(slug)
-        if it is None:
-            it = {'slug': slug, 'first_seen': now}
-            _emp199['items'][slug] = it
-            _emp199['order'].append(slug)
-        for k in ('title', 'poster', 'lang', 'note'):
-            if c.get(k):
-                it[k] = c[k]
-        # Update 200 (FIX 3): type sirf do surton mein
-        # likha jata hai — (a) category page se aya
-        # authoritative card (har dafa, purana guess
-        # hata kar), ya (b) item abhi tak untyped ho.
-        # Home ke listing-title wale guess kisi tay
-        # shuda type ko dobara NAHI badalte.
-        if c.get('_auth'):
-            if c.get('type'):
-                it['type'] = c['type']
-                if c.get('typeLabel'):
-                    it['typeLabel'] = c['typeLabel']
-        elif c.get('type') and not it.get('type'):
-            it['type'] = c['type']
-            if c.get('typeLabel'):
-                it['typeLabel'] = c['typeLabel']
-        for k in ('rating', 'year'):
-            if c.get(k) and not it.get(k):
-                it[k] = c[k]
-        if slug not in seen_order:
-            seen_order.append(slug)
+def _emp216_priv_gate():
+    """Owner NAHI to None ki jagah 404 — section ka
+    wajood hi zahir nahi hota."""
+    uid = _emp216_owner_uid()
+    if uid is None:
+        return None, (jsonify({'success': False}), 404)
+    return uid, None
 
 
-def _emp199_save():
-    try:
-        with open(_EMP199_FILE, 'w') as f:
-            json.dump({'items': _emp199['items'], 'order': _emp199['order'],
-                       'top10': _emp199['top10'], 'ts': _emp199['ts'],
-                       'synced_full': _emp199['synced_full']}, f)
-    except Exception:
-        pass
-
-
-def _emp199_load():
-    try:
-        if os.path.exists(_EMP199_FILE):
-            with open(_EMP199_FILE) as f:
-                d = json.load(f)
-            _emp199['items'] = d.get('items') or {}
-            _emp199['order'] = d.get('order') or []
-            _emp199['top10'] = d.get('top10') or []
-            _emp199['ts'] = d.get('ts') or 0
-            _emp199['synced_full'] = bool(d.get('synced_full'))
-    except Exception:
-        pass
-
-
-def _emp199_sync(full):
-    with _emp199_lock:
-        if _emp199['syncing']:
-            return
-        _emp199['syncing'] = True
-    try:
-        seen_order = []
-        home = _emp199_fetch(_EMP199_BASE + '/')
-        if home:
-            _emp199_merge(_emp199_parse_hero(home), seen_order)
-            tr = _emp199_parse_trending(home)
-            if tr:
-                _emp199['top10'] = [x['slug'] for x in tr]
-                _emp199_merge(tr, seen_order)
-            _emp199_merge(_emp199_parse_cards(home), seen_order)
-        max_pages = 60 if full else 2
-        for key, _label, path in _EMP199_CATS:
-            for pg in range(1, max_pages + 1):
-                url = _EMP199_BASE + path if pg == 1 else \
-                    _EMP199_BASE + path + 'page/%d/' % pg
-                h = _emp199_fetch(url)
-                if not h:
-                    break
-                cards = _emp199_parse_cards(h)
-                if not cards:
-                    break
-                for c in cards:
-                    # Update 200 (FIX 3): category page
-                    # apni category ki pakki pehchan hai —
-                    # title-bracket ke guess par nahi, page
-                    # par bharosa. Sirf 'movies' is se
-                    # bahar hai: film jis page par bhi ho,
-                    # film hi rehti hai (Movies chip).
-                    if c.get('type') != 'movies':
-                        c['type'] = key
-                        c['typeLabel'] = _label
-                    c['_auth'] = 1
-                _emp199_merge(cards, seen_order)
-                if len(cards) < 10:
-                    break
-                time.sleep(0.4)
-        # Taza tartib: is sync mein dikhe items pehle (naye
-        # sab se aage), baaki purani tartib mehfooz.
-        rest = [s for s in _emp199['order'] if s not in set(seen_order)]
-        _emp199['order'] = seen_order + rest
-        _emp199['ts'] = int(time.time())
-        if full:
-            _emp199['synced_full'] = True
-        _emp199_save()
-    except Exception:
-        pass
-    finally:
-        _emp199['syncing'] = False
-
-
-def _emp199_detail(slug, force=False):
-    it = _emp199['items'].get(slug)
-    if it is None:
-        return None
-    now = int(time.time())
-    # Update 213: purani cache wali item jis ke pas
-    # links hain magar qlinks (per-drama qualities)
-    # nahi — detail dobara lo taake quality list
-    # source se durust ho jaye.
-    if force or not it.get('detail_ts') or now - it.get('detail_ts', 0) > 7 * 86400 \
-            or ((it.get('r720') or it.get('r1080')) and not it.get('qlinks')):
-        h = _emp199_fetch(_EMP199_BASE + '/' + slug + '/')
-        if h:
-            d = _emp199_parse_detail(h)
-            if d.get('fullName'):
-                it['title'] = d['fullName']
-            for k in ('rating', 'year', 'country', 'episodes', 'quality',
-                      'story', 'poster'):
-                if d.get(k):
-                    it[k] = d[k]
-            if d.get('language'):
-                it['lang'] = d['language']
-            # Update 200 (FIX 3): type abhi tak khali ho
-            # to drama page ke Country se bhar do (hero /
-            # home se aye untyped dramas ke liye) — chip
-            # filter inhen bhi apni category mein paye.
-            if not it.get('type') and d.get('country'):
-                _cl = d['country'].lower()
-                _lbl = dict((k2, l2) for k2, l2, _p2 in _EMP199_CATS)
-                for _w, _k in (('korea', 'korean'), ('china', 'chinese'),
-                               ('japan', 'japanese'), ('thai', 'thai'),
-                               ('turk', 'turkish')):
-                    if _w in _cl:
-                        it['type'] = _k
-                        it['typeLabel'] = _lbl.get(_k, '')
-                        break
-            for k in ('r720', 'r1080'):
-                if d.get(k):
-                    it[k] = d[k]
-            # Update 213: per-drama quality list bhi
-            # item par (drama page ke chips isi se
-            # bante hain).
-            if d.get('qlinks'):
-                it['qlinks'] = d['qlinks']
-            it['detail_ts'] = now
-            _emp199_save()
-    return it
-
-
-def _emp199_slim(it):
-    now = int(time.time())
-    return {'slug': it['slug'], 'title': it.get('title') or '',
-            'poster': it.get('poster') or '',
-            'rating': it.get('rating') or '',
-            'year': it.get('year') or '',
-            'type': it.get('type') or '',
-            'typeLabel': it.get('typeLabel') or '',
-            'lang': it.get('lang') or '',
-            'episodes': it.get('episodes') or 0,
-            'note': it.get('note') or '',
-            'is_new': 1 if now - it.get('first_seen', now) < 7 * 86400 else 0}
-
-
-def _emp199_bg():
-    _emp199_load()
-    _emp199_sync(full=not _emp199['synced_full'])
-    # Detail enrichment: Top10 + pehle 40 items (rating /
-    # episodes grid mein dikhane ke liye), aahista aahista.
-    try:
-        slugs = list(_emp199['top10']) + \
-            [s for s in _emp199['order'][:40] if s not in _emp199['top10']]
-        for s in slugs:
-            it = _emp199['items'].get(s)
-            if it and not it.get('detail_ts'):
-                _emp199_detail(s)
-                time.sleep(1.2)
-    except Exception:
-        pass
-    while True:
-        time.sleep(6 * 3600)
-        _emp199_sync(full=False)
-
-
-if not os.environ.get('PT_EMPIRE_NO_BG'):
-    try:
-        threading.Thread(target=_emp199_bg, daemon=True).start()
-    except Exception:
-        pass
-
-
+# ---------- Empire endpoints (LIVE) ----------
 @app.route('/api/empire/home')
-def api_empire_home199():
-    items = _emp199['items']
-    naye = []
-    for s in _emp199['order']:
-        it = items.get(s)
-        if it:
-            naye.append(_emp199_slim(it))
-        if len(naye) >= 12:
-            break
-    top = []
-    for s in _emp199['top10']:
-        it = items.get(s)
-        if it:
-            top.append(_emp199_slim(it))
+def api_empire_home216():
+    naye, _h = _emp216_pull('latest', '', 0, 12)
+    naye = [i for i in naye if i['type']]
+    sections = {}
+    for sec in ('kdrama', 'web', 'ott', 'movies', 'anime', '4k'):
+        items, _hm = _emp216_section_listing(sec, 0, 10)
+        sections[sec] = items
+    ids = _emp216_cat_ids()
+    genres = [{'slug': s, 'label': s.replace('-', ' ').title()}
+              for s in _EMP216_GENRE_SLUGS if ids.get(s)]
     return jsonify({'success': True, 'shelf': naye[:10], 'naye': naye,
-                    'top10': top, 'total': len(items),
-                    'syncing': _emp199['syncing']})
+                    'top10': naye[:10], 'sections': sections,
+                    'genres': genres, 'total': len(naye),
+                    'syncing': False})
 
 
 @app.route('/api/empire/list')
-def api_empire_list199():
+def api_empire_list216():
     cat = (request.args.get('cat') or 'all').lower()
-    q = (request.args.get('q') or '').strip().lower()
+    q = (request.args.get('q') or '').strip()
+    sec = (request.args.get('sec') or '').lower()
+    genre = (request.args.get('genre') or '').lower()
     try:
         page = max(0, int(request.args.get('page') or 0))
     except Exception:
         page = 0
     per = 24
-    items = _emp199['items']
-    seq = []
-    for s in _emp199['order']:
-        it = items.get(s)
-        if not it:
-            continue
-        if cat != 'all' and it.get('type') != cat:
-            continue
-        if q and q not in (it.get('title') or '').lower():
-            continue
-        seq.append(it)
-    total = len(seq)
-    part = seq[page * per:(page + 1) * per]
-    return jsonify({'success': True,
-                    'items': [_emp199_slim(x) for x in part],
-                    'total': total,
-                    'has_more': (page + 1) * per < total})
+    if sec:
+        items, hm = _emp216_section_listing(sec, page, per)
+        if cat != 'all':
+            items = [i for i in items if i['type'] == cat]
+    elif genre:
+        items, hm = _emp216_pull('cat', genre, page, per)
+        if cat != 'all':
+            items = [i for i in items if i['type'] == cat]
+    elif q:
+        items, hm = _emp216_pull('search', q, page, per)
+        items = [i for i in items if i['type']]
+        if cat != 'all':
+            items = [i for i in items if i['type'] == cat]
+    else:
+        items, hm = _emp216_cat_listing(cat, page, per)
+    return jsonify({'success': True, 'items': items,
+                    'total': len(items), 'has_more': hm})
 
 
 @app.route('/api/empire/drama/<slug>')
-def api_empire_drama199(slug):
-    if slug not in _emp199['items']:
-        # Catalog mein nahi — seedha detail try (naya drama
-        # jo abhi list sync mein nahi aya).
-        _emp199['items'][slug] = {'slug': slug, 'first_seen': int(time.time())}
-        _emp199['order'].insert(0, slug)
-    it = _emp199_detail(slug)
-    if not it:
+def api_empire_drama216(slug):
+    d = _emp216_detail(slug, private=False)
+    if not d:
         return jsonify({'success': False, 'error': 'Drama nahi mila'})
-    d = _emp199_slim(it)
-    d['story'] = it.get('story') or ''
-    d['country'] = it.get('country') or ''
-    d['quality'] = it.get('quality') or ''
-    d['r720'] = it.get('r720') or ''
-    d['r1080'] = it.get('r1080') or ''
-    # Update 213: per-drama qualities (source page ki
-    # tartib mein) — chips + verifier isi se chalte
-    # hain. Khali ho to JS purane r720/r1080 rawaj par
-    # girta hai (detail harvest land hote hi durust).
-    d['qlinks'] = it.get('qlinks') or []
-    return jsonify({'success': True, 'drama': d})
+    out = dict(d['slim'])
+    out['info'] = d['info']
+    out['story'] = d['story']
+    out['shots'] = d['shots']
+    out['trailer'] = d['trailer']
+    out['qualities'] = d['qualities']
+    out['qlinks'] = [{'q': q['q'], 'url': q['single']}
+                     for q in d['qualities'] if q.get('single')]
+    out['country'] = d['info'].get('country') or ''
+    out['quality'] = d['info'].get('quality') or ''
+    out['episodes'] = 0
+    return jsonify({'success': True, 'drama': out})
 
 
+@app.route('/api/empire/episodes')
+def api_empire_episodes216():
+    url = request.args.get('u') or ''
+    if url in _emp216['priv_urls']:
+        _uid, err = _emp216_priv_gate()
+        if err:
+            return err
+    out = _emp216_archive(url)
+    if not out:
+        return jsonify({'success': False, 'error': 'Episodes nahi milein'})
+    return jsonify({'success': True, 'title': out['title'],
+                    'eps': out['eps'], 'zip': out['zip']})
+
+
+# ---------- Private endpoints (OWNER-ONLY, 404 baqi sab ko) ----------
+@app.route('/api/private/ping216')
+def api_private_ping216():
+    uid, err = _emp216_priv_gate()
+    if err:
+        return err
+    conf = _emp216_priv_confirmed_map()
+    return jsonify({'success': True,
+                    'confirmed': 1 if conf.get(str(uid)) else 0})
+
+
+@app.route('/api/private/confirm216', methods=['POST'])
+def api_private_confirm216():
+    uid, err = _emp216_priv_gate()
+    if err:
+        return err
+    conf = _emp216_priv_confirmed_map()
+    conf[str(uid)] = int(time.time())
+    try:
+        with open(_EMP216_PRIV_FILE, 'w') as f:
+            json.dump(conf, f)
+    except Exception:
+        pass
+    return jsonify({'success': True, 'confirmed': 1})
+
+
+@app.route('/api/private/list')
+def api_private_list216():
+    uid, err = _emp216_priv_gate()
+    if err:
+        return err
+    try:
+        page = max(0, int(request.args.get('page') or 0))
+    except Exception:
+        page = 0
+    q = (request.args.get('q') or '').strip()
+    if q:
+        posts, _t = _emp216_wp_posts(
+            {'search': q, 'per_page': 24, 'page': page + 1,
+             '_fields': _EMP216_FIELDS, 'orderby': 'date',
+             'order': 'desc'})
+        items = []
+        for p in posts:
+            if _emp216_classify(p) == 'adult':
+                it = _emp216_slim(p)
+                it['type'] = ''
+                items.append(it)
+        return jsonify({'success': True, 'items': items,
+                        'total': len(items),
+                        'has_more': len(posts) >= 24})
+    ids = _emp216_cat_ids()
+    items, hm = [], False
+    if ids.get('18'):
+        posts, _t = _emp216_wp_posts(
+            {'categories': ids['18'], 'per_page': 24,
+             'page': page + 1, '_fields': _EMP216_FIELDS,
+             'orderby': 'date', 'order': 'desc'})
+        for p in posts:
+            it = _emp216_slim(p)
+            it['type'] = ''
+            items.append(it)
+        hm = len(posts) >= 24
+    return jsonify({'success': True, 'items': items,
+                    'total': len(items), 'has_more': hm})
+
+
+@app.route('/api/private/drama/<slug>')
+def api_private_drama216(slug):
+    uid, err = _emp216_priv_gate()
+    if err:
+        return err
+    d = _emp216_detail(slug, private=True)
+    if not d:
+        return jsonify({'success': False, 'error': 'Nahi mila'}), 404
+    out = dict(d['slim'])
+    out['info'] = d['info']
+    out['story'] = d['story']
+    out['shots'] = d['shots']
+    out['trailer'] = d['trailer']
+    out['qualities'] = d['qualities']
+    out['qlinks'] = [{'q': q['q'], 'url': q['single']}
+                     for q in d['qualities'] if q.get('single')]
+    out['country'] = d['info'].get('country') or ''
+    out['quality'] = d['info'].get('quality') or ''
+    out['episodes'] = 0
+    return jsonify({'success': True, 'drama': out})
 
 
 @app.route('/api/site-config')
