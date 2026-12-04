@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 117  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 118  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">117</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">118</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2866,6 +2866,10 @@ function v4EmpDl199(n){
   const lk = v4Emp199.links[n] || {};
   const payload = {
     title: dr.title, ep: n, quality: v4Emp199.quality,
+    /* Update 207: drama ka catalog poster bhi
+       record par jata hai — Downloads ki rows
+       mein mobile-emoji ki jagah yehi dikhta hai. */
+    poster: dr.poster || '',
     lang: (dr.lang && dr.lang.indexOf('Hindi') >= 0) ? 'hin' : '',
     gf: lk.gf || '',
     links: v4Emp199.quality === '1080p' ? (dr.r1080 || '') : (dr.r720 || ''),
@@ -2876,7 +2880,7 @@ function v4EmpDl199(n){
   if(!payload.gf && !payload.links){ v4EmpRowMsg199(n, 'Is episode ka link nahi mila'); return; }
   try{
     const id = PlayTubeApp.empireDownload(JSON.stringify(payload));
-    if(id){ v4Emp199.rows[n] = {id: id, file: payload.file}; v4EmpRowMsg199(n, 'Line mein hai…'); }
+    if(id){ v4Emp199.rows[n] = {id: id, file: payload.file}; v4EmpRowMsg199(n, 'Line mein hai…'); /* Update 207: tap ke fauran baad row nayi halat mein — agle poll tick ka intezar nahi (just now). */ try{ v4EmpPollTick199(); }catch(e){} }
     else v4EmpRowMsg199(n, 'Download start nahi ho saka');
   }catch(e){ v4EmpRowMsg199(n, 'Download start nahi ho saka'); }
 }
@@ -2900,6 +2904,16 @@ function v4EmpStartPoll199(){
 function v4EmpStopPoll199(){
   if(v4Emp199.poll){ clearInterval(v4Emp199.poll); v4Emp199.poll = null; }
 }
+/* Update 207: drama row ke control button Downloads
+   wale HI handler (v4PhoneAct) se chalte hain — ek
+   hi PDl record ki do views, koi parallel state
+   nahi. Tap ke fauran baad poll tick row ko nayi
+   halat mein rang deta hai (just now — agle 1.5s
+   tick ka intezar nahi). */
+function v4EmpRowAct207(btn, n){
+  try{ v4PhoneAct(btn); }catch(e){}
+  try{ v4EmpPollTick199(); }catch(e){}
+}
 function v4EmpPollTick199(){
   if(v4State.view !== 'drama199'){ v4EmpStopPoll199(); v4EmpPreCancel201(); return; }
   if(!(window.PlayTubeApp && PlayTubeApp.phoneDlState)) return;
@@ -2907,13 +2921,37 @@ function v4EmpPollTick199(){
   try{ list = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
   const byId = {}, byFile = {};
   list.forEach(function(p){ if(p.id) byId[p.id] = p; if(p.fileName) byFile[p.fileName] = p; });
+  /* Update 207: is drama ki wo records jo is session
+     mein tap nahi hueen (pichle session ki chalti /
+     fail / mukammal downloads) bhi file naam se
+     apna kar row par dikhao — row jhooti 'Download'
+     halat mein wapas nahi jati (206 ka device
+     verdict: Fail Hui mein pari episode drama page
+     par gayab thi). */
+  const _dr207 = v4Emp199.drama;
+  if(_dr207 && _dr207.episodes){
+    for(let _n207 = 1; _n207 <= _dr207.episodes; _n207++){
+      if(!v4Emp199.rows[_n207]){
+        const _f207 = v4EmpFile199(_dr207.title, _n207, v4Emp199.quality === '1080p' ? 1080 : 720);
+        if(byFile[_f207]) v4Emp199.rows[_n207] = {id: byFile[_f207].id, file: _f207};
+      }
+    }
+  }
   Object.keys(v4Emp199.rows).forEach(function(n){
     const row = v4Emp199.rows[n];
     const p = (row.id && byId[row.id]) || byFile[row.file];
-    if(!p) return;
-    row.id = p.id;
     const act = v4$('v4-emp-act' + n), bar = v4$('v4-emp-bar' + n), fill = v4$('v4-emp-barf' + n);
     if(!act) return;
+    if(!p){
+      /* Record hi gayab (Remove ho gaya) — row
+         wapas saaf idle halat mein. */
+      if(bar) bar.style.display = 'none';
+      act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>';
+      v4EmpRowMsg199(n, '');
+      return;
+    }
+    row.id = p.id;
+    const pid207 = v4Esc(p.id || '');
     if(p.status === 'done'){
       if(bar) bar.style.display = 'none';
       act.innerHTML = '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>';
@@ -2935,20 +2973,55 @@ function v4EmpPollTick199(){
         v4EmpRowMsg199(n, _em204);
       }
     } else if(p.status === 'paused'){
-      v4EmpRowMsg199(n, 'Ruka hua hai — Downloads se Continue karein');
-    } else {
-      if(bar) bar.style.display = '';
-      const pct = (p.phase === 'convert') ? (p.convPct >= 0 ? p.convPct : 0) : (p.percent || 0);
-      if(fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
-      act.innerHTML = '<span class="v4-emp-pct199">' + (p.phase === 'convert' ? 'MP4 ban raha hai' : (p.phase === 'resolve' ? (p.rstage || 'Link tayyar ho raha hai…') : 'Downloading ' + pct + '%')) + '</span>';
+      if(bar) bar.style.display = 'none';
+      act.innerHTML = '<button class="v4-emp-dlbtn199" data-pid="' + pid207 + '" data-act="resume" onclick="v4EmpRowAct207(this,' + n + ')">▶ Continue</button>';
+      const _pm207 = 'Ruki hui • ' + (p.doneMB || '0') + (p.totalMB ? ' / ' + p.totalMB + ' MB' : ' MB');
+      const _mm207 = v4$('v4-emp-msg' + n);
+      if(_mm207){
+        /* Update 207: net-wait wali item par wajah
+           wali note bhi row par — error ka saaf
+           hissa (asal diag ' | ' ke baad hai). */
+        if(p.empWait) _mm207.innerHTML = v4Esc(_pm207) + '<div style="margin-top:1px">' + v4Esc(String(p.error || '').split(' | ')[0]) + '</div>';
+        else _mm207.textContent = _pm207;
+      }
+    } else if(p.status === 'stopped'){
+      if(bar) bar.style.display = 'none';
+      act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>';
       v4EmpRowMsg199(n, '');
+    } else if(p.phase === 'convert'){
+      if(bar) bar.style.display = '';
+      const pct = (p.convPct >= 0 ? p.convPct : 0);
+      if(fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+      act.innerHTML = '<span class="v4-emp-pct199">MP4 ban raha hai</span>';
+      v4EmpRowMsg199(n, '');
+    } else {
+      /* Resolving / downloading / line mein — do
+         gol outline button, Downloads wali hi
+         shakal aur wahi handler: Pause + Band. */
+      act.innerHTML = '<span style="display:inline-flex;gap:6px">'
+        + '<button class="v4-roundbtn" title="Pause" data-pid="' + pid207 + '" data-act="pause" onclick="v4EmpRowAct207(this,' + n + ')">❚❚</button>'
+        + '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid207 + '" data-act="cancel" onclick="v4EmpRowAct207(this,' + n + ')">✕</button></span>';
+      if(p.phase === 'resolve'){
+        if(bar) bar.style.display = 'none';
+        v4EmpRowMsg199(n, p.rstage || 'Link tayyar ho raha hai…');
+      } else if(p.status === 'waiting' || p.status === 'starting'){
+        if(bar) bar.style.display = 'none';
+        v4EmpRowMsg199(n, 'Line mein hai…');
+      } else {
+        if(bar) bar.style.display = '';
+        const pct = p.percent || 0;
+        if(fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        /* Total maloom na ho to sirf asal bytes —
+           percent invent NAHI hota (204 ka usool). */
+        v4EmpRowMsg199(n, p.totalMB ? ('Downloading ' + (p.doneMB || '0') + ' / ' + p.totalMB + ' MB • ' + pct + '%') : ('Downloading ' + (p.doneMB || '0') + ' MB'));
+      }
     }
   });
 }
 function v4EmpRetry199(n){
   const row = v4Emp199.rows[n];
   if(row && row.id && window.PlayTubeApp && PlayTubeApp.phoneDlRetry){
-    try{ PlayTubeApp.phoneDlRetry(row.id); v4EmpRowMsg199(n, 'Dobara line mein hai…'); return; }catch(e){}
+    try{ PlayTubeApp.phoneDlRetry(row.id); v4EmpRowMsg199(n, 'Dobara line mein hai…'); /* Update 207: fauran nayi halat paint karo (just now). */ try{ v4EmpPollTick199(); }catch(e){} return; }catch(e){}
   }
   v4EmpDl199(n);
 }
@@ -6716,7 +6789,11 @@ function v4PhoneFolderHtml(active, queue){
 function v4DlFolderToggle(){ window._v4DlFolderOpen = (window._v4DlFolderOpen === false); window._v4phSig = ''; v4PhoneDlRender(); }
 function v4SrvFolderToggle(){ window._v4SrvFolderOpen = (window._v4SrvFolderOpen === false); v4RenderDownloads(); }
 function v4PhoneRowHtml(p){
-  const th = p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>';
+  /* Update 207: Empire item ke sath drama ka asal
+     POSTER (portrait, gol kone) — mobile-emoji sirf
+     tab jab poster hi na ho. Baqi items purane
+     rawaj par. */
+  const th = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>');
   let t2 = '', btns = '';
   const pid = v4Esc(p.id || '');
   if(p.status === 'running'){
@@ -6867,7 +6944,10 @@ function v4PlayStored(el){
 }
 function v4LocalPlayResult(ok){ if(!ok) v4Toast('Video ki file phone mein nahi mili — shayad delete ho gayi hai'); }
 function v4PhoneStoredRow(s){
-  const th = s.videoId ? v4Img(s.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>';
+  /* Update 207: mukammal Empire item par bhi wahi
+     asal poster jo download ke waqt record par
+     mehfooz hua tha. */
+  const th = (s.emp && s.poster) ? '<img loading="lazy" src="' + v4Esc(s.poster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="">' : (s.videoId ? v4Img(s.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>');
   const meta = [s.quality || '', s.totalMB ? s.totalMB + ' MB' : '', (window._v4Converting && window._v4Converting[s.fileName]) ? '🔄 MP3 ban raha hai…' : '✓ Phone ke Playza folder mein hai'].filter(Boolean).join(' • ');
   /* Update 202: Empire convert fail hua ho to wajah row
      par, aur us ke neeche cdiag ki chhoti GREY line
@@ -6894,6 +6974,12 @@ function v4PhoneAct(btn){
     else if(act === 'remove' && PlayTubeApp.phoneDlRemove) PlayTubeApp.phoneDlRemove(id);
   }catch(e){}
   window._v4phSig = '';
+  /* Update 207: tap ke fauran baad hi render —
+     bridge ki halat usi lamhe badal chuki hoti
+     hai, 400ms ka intezar 'just now' ke khilaf
+     tha. 400ms wala follow-up mehfooz hai
+     (khud-kar badalti halaton ke liye). */
+  try{ v4PhoneDlRender(); }catch(e){}
   setTimeout(function(){ try{ v4PhoneDlRender(); }catch(e){} }, 400);
 }
 function v4PhoneStoredDel(btn){
@@ -7284,7 +7370,10 @@ function v4PhoneDlRender(){
          liye. Purana record ho to usi par likh do. */
       const _ex202 = stored.filter(function(s){ return ((s.title || '') + '|' + (s.quality || '')) === k; })[0];
       if(_ex202 && p.emp && !_ex202.emp){ _ex202.emp = 1; _ex202.id = p.id || ''; changed = true; }
-      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; if(!p.already) v4GuestPhoneDone(p.videoId || ''); }
+      /* Update 207: poster bhi stored record mein —
+         Done list ki row par asal pic isi se ati hai. */
+      if(_ex202 && p.empPoster && !_ex202.poster){ _ex202.poster = p.empPoster; changed = true; }
+      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || ''}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; if(!p.already) v4GuestPhoneDone(p.videoId || ''); }
     }
   });
   if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 50))); }catch(e){} }
