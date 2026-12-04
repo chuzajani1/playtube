@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 127  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 128  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -2738,7 +2738,7 @@ function v4EmpMeta199(it){
 }
 function v4EmpCard199(it){
   const badge = it.is_new ? '<span class="v4-emp-new199">NEW</span>' : '';
-  return '<div class="v4-emp-card199" onclick="v4EmpOpen216(\\'' + it.slug + '\\',0)">'
+  return '<div class="v4-emp-card199" onclick="v4EmpOpen216(&quot;' + it.slug + '&quot;,0)">'
     + '<div class="v4-emp-poster199">' + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '') + badge + '</div>'
     + '<div class="v4-emp-ctitle199">' + v4EmpEsc199(it.title) + '</div>'
     + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</div></div>';
@@ -2777,7 +2777,7 @@ async function v4EmpireHome199(){
     if(nbox) nbox.innerHTML = (d.naye || []).map(v4EmpCard199).join('') || '<p class="v4-muted">Abhi catalog load ho raha hai — thodi der mein dobara kholein.</p>';
     v4EmpShelves216(d);
     if(tbox) tbox.innerHTML = (d.top10 || []).map(function(it, i){
-      return '<div class="v4-emp-toprow199" onclick="v4EmpOpen216(\\'' + it.slug + '\\',0)"><span class="v4-emp-rank199">' + (i + 1) + '</span>'
+      return '<div class="v4-emp-toprow199" onclick="v4EmpOpen216(&quot;' + it.slug + '&quot;,0)"><span class="v4-emp-rank199">' + (i + 1) + '</span>'
         + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '')
         + '<span class="v4-emp-toptitle199">' + v4EmpEsc199(it.title) + '</span>'
         + '<span class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</span></div>';
@@ -3252,7 +3252,7 @@ function v4EmpShelves216(d){
     const items = (secs[pair[0]] || []).filter(function(x){ return x && x.slug; });
     if(!items.length) return;
     h += '<div class="emp216-shelf"><div class="emp216-shelfhead"><b>' + pair[1] + '</b>'
-      + '<button class="v4-emp-seeall199" onclick="v4EmpSec216(\'' + pair[0] + '\')">Sab dekho</button></div>'
+      + '<button class="v4-emp-seeall199" onclick="v4EmpSec216(&quot;' + pair[0] + '&quot;)">Sab dekho</button></div>'
       + '<div class="emp216-shelfrow">' + items.map(v4EmpCard199).join('') + '</div></div>';
   });
   box.innerHTML = h;
@@ -3262,7 +3262,7 @@ function v4EmpShelves216(d){
     if(gs.length){
       gb.style.display = '';
       gb.innerHTML = gs.map(function(g){
-        return '<button class="emp216-gpill' + (v4Emp199.genre216 === g.slug ? ' on' : '') + '" onclick="v4EmpGenre216(\'' + g.slug + '\', this)">' + v4EmpEsc199(g.label) + '</button>';
+        return '<button class="emp216-gpill' + (v4Emp199.genre216 === g.slug ? ' on' : '') + '" onclick="v4EmpGenre216(&quot;' + g.slug + '&quot;, this)">' + v4EmpEsc199(g.label) + '</button>';
       }).join('');
     } else gb.style.display = 'none';
   }
@@ -3321,7 +3321,7 @@ function v4EmpRenderDrama216(){
       h += '<div class="emp216-qblock"><div class="emp216-qhead"><b>' + v4EmpEsc199(qq.q) + '</b>'
         + (qq.perEp ? '<span>' + v4EmpEsc199(qq.perEp) + ' / Episode</span>' : '') + '</div>'
         + '<div class="emp216-btnrow">'
-        + (qq.single ? '<button class="emp216-grad" onclick="v4EmpOpenEps216(\'' + v4EmpEsc199(qq.q) + '\')">Single Episode</button>' : '')
+        + (qq.single ? '<button class="emp216-grad" onclick="v4EmpOpenEps216(&quot;' + v4EmpEsc199(qq.q) + '&quot;)">Single Episode</button>' : '')
         + (qq.zip ? '<button class="emp216-outl" onclick="v4EmpZip216(' + qi + ', this)">Zip [' + v4EmpEsc199(qq.zipSize || '') + ']</button>' : '')
         + '</div><div class="v4-emp-epmsg199" id="v4-emp-zipmsg' + qi + '"></div></div>';
     });
@@ -3331,7 +3331,7 @@ function v4EmpRenderDrama216(){
   if(dr.trailer){
     h += '<div class="emp216-sect">Official Trailer</div><div class="emp216-trailer" id="v4-emp-trailer216">'
       + '<img src="https://i.ytimg.com/vi/' + v4EmpEsc199(dr.trailer) + '/hqdefault.jpg" alt="">'
-      + '<div class="emp216-play" onclick="v4EmpTrailer216(\'' + v4EmpEsc199(dr.trailer) + '\')">▶</div></div>';
+      + '<div class="emp216-play" onclick="v4EmpTrailer216(&quot;' + v4EmpEsc199(dr.trailer) + '&quot;)">▶</div></div>';
   }
   h += '</div>';
   body.innerHTML = h;
@@ -3456,7 +3456,7 @@ async function v4PrivList216(reset){
     });
     grid.insertAdjacentHTML('beforeend', items.map(function(it){
       const badge = it.is_new ? '<span class="v4-emp-new199">NEW</span>' : '';
-      return '<div class="v4-emp-card199" onclick="v4EmpOpen216(\'' + it.slug + '\',1)">'
+      return '<div class="v4-emp-card199" onclick="v4EmpOpen216(&quot;' + it.slug + '&quot;,1)">'
         + '<div class="v4-emp-poster199">' + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '') + badge + '</div>'
         + '<div class="v4-emp-ctitle199">' + v4EmpEsc199(it.title) + '</div>'
         + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</div></div>';
