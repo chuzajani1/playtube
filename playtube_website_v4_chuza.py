@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 121  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 122  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">121</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">122</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -3098,7 +3098,7 @@ function v4EmpPollTick199(){
       if(bar) bar.style.display = '';
       const pct = (p.convPct >= 0 ? p.convPct : 0);
       if(fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
-      act.innerHTML = '<span class="v4-emp-pct199">MP4 ban raha hai</span>';
+      act.innerHTML = '<span class="v4-emp-pct199">' + v4Esc(v4EmpConvTxt202(p).replace('🔄 ', '')) + '</span>';
       v4EmpRowMsg199(n, '');
     } else {
       /* Resolving / downloading / line mein — do
@@ -7307,16 +7307,44 @@ function v4PmConvert(){
 function v4PmEmpConvert202(){
   const rec = v4MenuRec; if(!rec) return;
   if(!(window.PlayTubeApp && PlayTubeApp.phoneEmpireConvert)){ v4Toast('Convert sirf Playza app mein hota hai'); return; }
-  v4CloseDlMenu();
+  /* Update 211 (Item 2): zubaan chooser se aya hua
+     intikhab — stash ho to probe dobara NAHI, seedha
+     usi selection se convert. */
+  const _stash211 = window._v4EmpSel211 || null;
+  window._v4EmpSel211 = null;
   let id = '';
-  try{
-    const live = JSON.parse(PlayTubeApp.phoneDlState() || '[]');
-    for(let i = 0; i < live.length; i++){ if(live[i].fileName === rec.fileName && live[i].emp){ id = live[i].id; break; } }
-  }catch(e){}
-  if(!id) id = rec.fileName || '';
-  if(!id){ v4Toast('Is download ka record nahi mila'); return; }
+  if(_stash211 && _stash211.id){
+    id = _stash211.id;
+  } else {
+    try{
+      const live = JSON.parse(PlayTubeApp.phoneDlState() || '[]');
+      for(let i = 0; i < live.length; i++){ if(live[i].fileName === rec.fileName && live[i].emp){ id = live[i].id; break; } }
+    }catch(e){}
+    if(!id) id = rec.fileName || '';
+  }
+  if(!id){ v4CloseDlMenu(); v4Toast('Is download ka record nahi mila'); return; }
+  /* Pehle file ke ASAL audio tracks ki khabar — ek
+     se zyada hon to zubaan ka chooser (user: 'jis
+     language ki mp4 chiya wasa bny — asa ksa pta
+     chly ga'); ek hi ho to seedha convert, koi
+     sawal nahi. Probe bridge purane APK mein na ho
+     to purana seedha rasta hi chalta hai. */
+  if(!_stash211 && PlayTubeApp.phoneEmpireConvertProbe){
+    let pr = null;
+    try{ pr = JSON.parse(PlayTubeApp.phoneEmpireConvertProbe(id) || '{}'); }catch(e){}
+    if(pr && pr.ok && pr.tracks && pr.tracks.length > 1){
+      v4EmpLangSheet211(id, rec, pr);
+      return;
+    }
+    if(pr && !pr.ok && pr.error){ v4CloseDlMenu(); v4Toast(pr.error); return; }
+  }
+  v4CloseDlMenu();
+  const _sel211 = _stash211 ? (_stash211.sel || '') : '';
   let _res208 = null;
-  try{ _res208 = JSON.parse(PlayTubeApp.phoneEmpireConvert(id) || '{}'); }catch(e){}
+  try{
+    if(_sel211 && PlayTubeApp.phoneEmpireConvertSel) _res208 = JSON.parse(PlayTubeApp.phoneEmpireConvertSel(id, _sel211) || '{}');
+    else _res208 = JSON.parse(PlayTubeApp.phoneEmpireConvert(id) || '{}');
+  }catch(e){}
   if(_res208 && _res208.ok){
     window._v4phSig = '';
     v4PhoneDlRender();
@@ -7324,6 +7352,31 @@ function v4PmEmpConvert202(){
   } else {
     v4Toast((_res208 && _res208.error) || 'Convert start nahi ho saka');
   }
+}
+/* Zubaan chooser — wahi ⋮ wali sheet, usi style
+   mein; labels file ke apne tags/naamon se ate
+   hain (native probe), JS koi naam invent NAHI
+   karta. */
+function v4EmpLangSheet211(id, rec, pr){
+  window._v4EmpConvPick = { id: id };
+  const tt = v4$('v4-dlmenu-title'), mt = v4$('v4-dlmenu-meta'), ls = v4$('v4-dlmenu-list');
+  if(!ls){ window._v4EmpSel211 = { id: id, sel: '' }; v4PmEmpConvert202(); return; }
+  if(tt) tt.textContent = '🎞 MP4 Convert — zubaan chunein';
+  if(mt) mt.textContent = rec.title || '';
+  let h = '';
+  (pr.tracks || []).forEach(function(t){
+    h += '<button class="v4-menurow" onclick="v4EmpLangPick211(\\'' + t.i + '\\')">🔊 ' + v4Esc(t.label || ('Track ' + t.i)) + '</button>';
+  });
+  if(pr.both) h += '<button class="v4-menurow" onclick="v4EmpLangPick211(\\'both\\')">🔊🔊 Dono zubanein</button>';
+  h += '<button class="v4-menurow" onclick="v4CloseDlMenu()">✖ Rehne dein</button>';
+  ls.innerHTML = h;
+}
+function v4EmpLangPick211(sel){
+  const pick = window._v4EmpConvPick || {};
+  window._v4EmpConvPick = null;
+  if(!pick.id){ v4CloseDlMenu(); return; }
+  window._v4EmpSel211 = { id: pick.id, sel: sel || '' };
+  v4PmEmpConvert202();
 }
 /* Java taraf se convert ka natija: kamyabi par record ka
    fileName .mp4 ho jata hai aur emp/err saaf; fail par
@@ -9496,11 +9549,21 @@ function v4SyncConvLimit(){
    hota. */
 /* Update 202: Empire ke MP4 convert ki progress line —
    v4ConvTxt193 (MP3) ka Empire aina, asal convPct par. */
+/* Update 211: line mein ab ZUBAAN aur RASTA bhi —
+   '🔄 MP4 ban raha hai (Hindi) — tez, baghair
+   re-encode • 42%' ya re-encode wale raste par
+   '— re-encode ho raha hai'. Zubaan/rasta native
+   record se ate hain (convLang/convPath); na hon
+   to purani saaf line hi rehti hai. */
 function v4EmpConvTxt202(p){
   if(!p) return '';
-  if(typeof p.convPct === 'number' && p.convPct >= 0) return '🔄 MP4 ban raha hai • ' + p.convPct + '%';
-  if(p.convSec > 0) return '🔄 MP4 ban raha hai (' + v4Dur(p.convSec) + ')';
-  return '🔄 MP4 ban raha hai…';
+  let base = '🔄 MP4 ban raha hai';
+  if(p.convLang) base += ' (' + p.convLang + ')';
+  if(p.convPath === 'remux' || p.convPath === 'audiotrans') base += ' — tez, baghair re-encode';
+  else if(p.convPath === 'transcode') base += ' — re-encode ho raha hai';
+  if(typeof p.convPct === 'number' && p.convPct >= 0) return base + ' • ' + p.convPct + '%';
+  if(p.convSec > 0) return base + ' (' + v4Dur(p.convSec) + ')';
+  return base + '…';
 }
 function v4ConvTxt193(p){
   if(!p) return '';
