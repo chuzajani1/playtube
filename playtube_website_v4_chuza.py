@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 125  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 126  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1703,8 +1703,18 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
      Unselected = apne rang ki halki tint + rang border +
      parha jane wala rang text; selected (.on) = solid apna
      rang + ring. Jo option jahan bhi aye — rang wohi. */
+  /* Update 215 (Item 3): fallback rang ALAG kam-
+     specificity rule mein — 214 ka ayb ye tha ke
+     defaults .v4-chip[data-ck] (specificity 0,2,0)
+     ke andar thay aur har per-key [data-ck="..."]
+     rule (0,1,0) ko hara dete thay: device par har
+     chip ek hi violet fallback ban jati thi. Ab
+     defaults [data-ck] (0,1,0) par hain aur per-key
+     rules file mein BAAD mein ane se apne key par
+     jeet-te hain; jis key ki apni entry na ho use
+     yehi fallback milta hai. */
+  [data-ck]{--ckrgb:124,92,255;--ckd:#c4b5fd;--ckl:#5a3ee0;--ckon:#fff;}
   .v4-chip[data-ck],.v4-fchip2[data-ck],.v4-shorts-qchip197[data-ck]{
-    --ckrgb:124,92,255;--ckd:#c4b5fd;--ckl:#5a3ee0;--ckon:#fff;
     background:rgba(var(--ckrgb),.16);border:1px solid rgba(var(--ckrgb),.8);color:var(--ckd);
   }
   .v4-chip[data-ck].on,.v4-fchip2[data-ck].on,.v4-shorts-qchip197[data-ck].on{
@@ -1976,7 +1986,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">125</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">126</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -3173,6 +3183,14 @@ function v4EmpPollTick199(){
       if(!v4Emp199.rows[_n207]){
         const _f207 = v4EmpFile199(_dr207.title, _n207, v4EmpQNum213());
         if(byFile[_f207]) v4Emp199.rows[_n207] = {id: byFile[_f207].id, file: _f207};
+        /* Update 215 (Item 5): convert ke baad asal
+           file .mp4 hoti hai (.mkv delete) — live
+           record usi naam se mile to row wahi naam
+           apnaye (Complete + Play asal file par). */
+        else if(byFile[_f207.replace(/\.mkv$/i, '.mp4')]){
+          const _f207b = _f207.replace(/\.mkv$/i, '.mp4');
+          v4Emp199.rows[_n207] = {id: byFile[_f207b].id, file: _f207b};
+        }
       }
     }
   }
@@ -3199,6 +3217,13 @@ function v4EmpPollTick199(){
       if(!v4Emp199.rows[_n208]){
         const _f208 = v4EmpFile199(_dr207.title, _n208, v4EmpQNum213());
         if(_stored208[_f208]) v4Emp199.rows[_n208] = {id:'', file:_f208, stored208:true};
+        /* Update 215 (Item 5): converted MP4 wala
+           stored record bhi adoption ka haqdar hai —
+           .mp4 judwa naam se talash. */
+        else if(_stored208[_f208.replace(/\.mkv$/i, '.mp4')]){
+          const _f208b = _f208.replace(/\.mkv$/i, '.mp4');
+          v4Emp199.rows[_n208] = {id:'', file: _f208b, stored208: true};
+        }
       }
     }
   }
@@ -3279,6 +3304,10 @@ function v4EmpPollTick199(){
       return;
     }
     row.id = p.id;
+    /* Update 215 (Item 5): record ka asal file naam
+       hi row ka naam hai (convert ke baad .mp4) —
+       existence check aur Play isi par chalein. */
+    if(p.fileName && p.fileName !== row.file) row.file = p.fileName;
     const pid207 = v4Esc(p.id || '');
     if(p.status === 'done'){
       /* Update 208 (refinement): live 'done' bhi
@@ -3326,7 +3355,8 @@ function v4EmpPollTick199(){
     } else if(p.status === 'paused'){
       if(bar) bar.style.display = 'none';
       act.innerHTML = '<button class="v4-emp-dlbtn199" data-pid="' + pid207 + '" data-act="resume" onclick="v4EmpRowAct207(this,' + n + ')">▶ Continue</button>';
-      const _pm207 = 'Ruki hui • ' + (p.doneMB || '0') + (p.totalMB ? ' / ' + p.totalMB + ' MB' : ' MB');
+      const _etot215 = (parseFloat(p.totalMB) > 0 ? p.totalMB : (p.emp && p.empSizeMB ? p.empSizeMB : (p.emp ? '?' : (p.totalMB || '?'))));
+      const _pm207 = 'Ruki hui • ' + (p.doneMB || '0') + (_etot215 !== '?' ? ' / ' + _etot215 + ' MB' : ' MB');
       const _mm207 = v4$('v4-emp-msg' + n);
       if(_mm207){
         /* Update 207: net-wait wali item par wajah
@@ -7237,6 +7267,24 @@ function v4PhoneFolderHtml(active, queue){
 }
 function v4DlFolderToggle(){ window._v4DlFolderOpen = (window._v4DlFolderOpen === false); window._v4phSig = ''; v4PhoneDlRender(); }
 function v4SrvFolderToggle(){ window._v4SrvFolderOpen = (window._v4SrvFolderOpen === false); v4RenderDownloads(); }
+/* Update 215 (Item 4): Empire record ki size ka EK
+   sach — DM ka total maloom ho to wahi, warna
+   record ki maloom asal size (empSizeMB: verified /
+   links-page wali figure, native state se ati hai).
+   214 ka ayb: DM enqueue par totalBytes 0 reset ho
+   jata tha aur empSize state mein bheja hi nahi
+   jata tha — Downloads row "0 / 0 MB" dikhati thi
+   halanke drama row ko asal size maloom thi. */
+function v4EmpTot215(p){
+  const t = parseFloat(p && p.totalMB);
+  if(isFinite(t) && t > 0) return p.totalMB;
+  if(p && p.emp && p.empSizeMB) return p.empSizeMB;
+  if(p && p.emp) return '?';
+  return (p && p.totalMB) || '?';
+}
+function v4EmpMbTxt215(p){
+  return (p.doneMB || '0') + ' / ' + v4EmpTot215(p) + ' MB';
+}
 function v4PhoneRowHtml(p){
   /* Update 207: Empire item ke sath drama ka asal
      POSTER (portrait, gol kone) — mobile-emoji sirf
@@ -7245,6 +7293,10 @@ function v4PhoneRowHtml(p){
   const th = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>');
   let t2 = '', btns = '';
   const pid = v4Esc(p.id || '');
+  /* Update 215 (Item 4): is row ki kul size —
+     v4EmpTot215 wala hi hisaab, yahan inline
+     (ye renderer akela bhi parakha jata hai). */
+  const _etot215 = (parseFloat(p.totalMB) > 0 ? p.totalMB : (p.emp && p.empSizeMB ? p.empSizeMB : (p.emp ? '?' : (p.totalMB || '?'))));
   if(p.status === 'running'){
     if(p.emp && p.phase === 'resolve'){
       /* Update 208: resolve marhale mein numbers
@@ -7254,7 +7306,7 @@ function v4PhoneRowHtml(p){
          hai). */
       t2 = v4Esc(p.rstage || 'Link tayyar ho raha hai…') + (p.quality ? ' • ' + v4Esc(p.quality) : '') + v4StuckSpan212(p);
     } else {
-      t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + (p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '');
+      t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + (p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '');
     }
     /* Update 208: DM line mein / net ke intezar
        mein atki item ki wajah (waitNote) bhi yahin —
@@ -7263,7 +7315,7 @@ function v4PhoneRowHtml(p){
     if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>';
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'paused'){
-    t2 = '⏸ Pause hai — ' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
+    t2 = '⏸ Pause hai — ' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
     /* Update 208: ruki hui item ki wajah bhi —
        net-wait (207 wali note, error ka saaf hissa)
        ya waitNote (Wi-Fi/DM wajah). */
@@ -7731,7 +7783,16 @@ function v4EmpConvertResult202(jsonStr){
     if(arr[i].fileName === r.oldFileName){
       if(r.ok){
         arr[i].fileName = r.fileName || arr[i].fileName;
-        delete arr[i].emp; delete arr[i].empErr; delete arr[i].empDiag;
+        /* Update 215 (Item 5): emp jhanda AB saaf
+           NAHI hota — 214 tak ye delete drama row ki
+           stored-adoption (jo sirf emp records dekhti
+           hai) tor deta tha: convert ke baad row
+           'Download' par wapas chali jati thi halanke
+           MP4 folder mein mojood thi. Convert menu
+           apni .mkv extension shart se mehfooz hai,
+           is liye emp rehne se dobara convert offer
+           nahi hota. */
+        delete arr[i].empErr; delete arr[i].empDiag;
       } else if(!r.cancelled){
         arr[i].empErr = r.error || 'MP4 convert nahi ho saka — dobara try karein';
         arr[i].empDiag = r.cdiag || '';
@@ -7981,7 +8042,7 @@ function v4PhoneDlRender(){
       if(p.status !== 'running') return;
       const row = boxA.querySelector('[data-prow="' + p.id + '"]'); if(!row) return;
       const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = (p.percent || 0) + '%';
-      const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = (p.doneMB || '0') + ' / ' + (p.totalMB || '?') + ' MB';
+      const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = v4EmpMbTxt215(p);
       const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
       const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
       const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p);
@@ -8199,7 +8260,7 @@ function v4DlMiniRow(a){
   if(a.kind === 'phone'){
     const p = a.it, pct = p.percent || 0;
     let meta;
-    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : (p.emp && p.phase === 'resolve' ? v4Esc(p.rstage || 'Link tayyar ho raha hai…') + v4StuckSpan212(p) : '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>' : ''));
+    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : (p.emp && p.phase === 'resolve' ? v4Esc(p.rstage || 'Link tayyar ho raha hai…') + v4StuckSpan212(p) : '<span data-pdmb>' + v4Esc(v4EmpMbTxt215(p)) + '</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + v4StuckSpan212(p) + '</div>' : ''));
     else if(p.status === 'paused') meta = '⏸ Paused — ' + pct + '%' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : '') + (p.empWait ? v4StuckSpan212(p) : '');
     else meta = (p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par start hogi') + v4StuckSpan212(p);
     /* Update 208 (Item B): Downloads HOME ki is
@@ -8271,7 +8332,7 @@ function v4DlingRender(){
     active.forEach(function(p){
       const row = box.querySelector('[data-prow="' + p.id + '"]'); if(!row) return;
       const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = (p.percent || 0) + '%';
-      const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = (p.doneMB || '0') + ' / ' + (p.totalMB || '?') + ' MB';
+      const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = v4EmpMbTxt215(p);
       const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
       const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
       const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p);
