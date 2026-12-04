@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 118  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 119  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1938,7 +1938,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div class="v4-ratecard" id="v4-aboutcard">
         <div style="text-align:center;font-weight:800;font-size:20px;background:linear-gradient(90deg,#8b6dff,#14b8a6);-webkit-background-clip:text;background-clip:text;color:transparent">▶ Playza</div>
         <p class="v4-muted" style="text-align:center;margin-top:6px">All in One Video Downloader</p>
-        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">118</span></div>
+        <div class="v4-row"><span>🔢</span><div class="grow">Version</div><span class="val" id="v4-ver">119</span></div>
         <div class="v4-row"><span>👨‍💻</span><div class="grow">Developer</div><span class="val">Chuza</span></div>
         <div class="v4-row"><span>🌐</span><div class="grow">Website</div><span class="val">playza.up.railway.app</span></div>
         <div class="v4-row"><span>💻</span><div class="grow">PC App</div><span class="val">Chrome / Edge → Install</span></div>
@@ -2937,12 +2937,101 @@ function v4EmpPollTick199(){
       }
     }
   }
+  /* Update 208 (Item A): mukammal episode ka record
+     LIVE list mein NAHI rehta (native done record ko
+     PDL se nikal deta hai, restart par wapas bhi nahi
+     lata) — asal mehmaan pt_phone_dl (stored) hai,
+     jis mein mukammal Empire entries emp flag ke
+     sath rehti hain. 207 ki adoption sirf live list
+     dekhti thi, is liye mukammal Ep1 drama row par
+     hamesha 'Download' hi paint hoti thi. Ab stored
+     bhi adoption ka zariya hai — LEKIN active (live)
+     record hamesha stored par bhaari hai: stored
+     sirf tab istemal hota hai jab us file ki koi
+     live record hi na ho. */
+  const _stored208 = {};
+  try{
+    (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]') || []).forEach(function(r){
+      if(r && r.emp && r.fileName) _stored208[r.fileName] = r;
+    });
+  }catch(e){}
+  if(_dr207 && _dr207.episodes){
+    for(let _n208 = 1; _n208 <= _dr207.episodes; _n208++){
+      if(!v4Emp199.rows[_n208]){
+        const _f208 = v4EmpFile199(_dr207.title, _n208, v4Emp199.quality === '1080p' ? 1080 : 720);
+        if(_stored208[_f208]) v4Emp199.rows[_n208] = {id:'', file:_f208, stored208:true};
+      }
+    }
+  }
+  /* Update 208 (user ki refinement): 'Complete' ka
+     matlab SIRF ye hai ke file asal mein phone ke
+     Playza folder mein MAUJOOD hai — stored record
+     akela saboot NAHI. Paint se pehle phoneDlExists
+     ki batch parakh: jawab mein naam + false = file
+     NAHI hai (delete ho gayi, app se ya file manager
+     se) → row wapas saaf Download + stored record
+     saaf (dobara jhoota Complete kabhi nahi); naam
+     gayab = jawab abhi maloom nahi → is tick record
+     par bharosa (Update 191 ka positive-answer
+     usool). Nateeja 15 second cache mein rehta hai —
+     har tick par disk talash nahi hoti. */
+  window._v4EmpEx208 = window._v4EmpEx208 || {};
+  const _need208 = [];
+  Object.keys(v4Emp199.rows).forEach(function(n){
+    const row = v4Emp199.rows[n];
+    const p = (row.id && byId[row.id]) || byFile[row.file];
+    if(((p && p.status === 'done') || (!p && _stored208[row.file])) && row.file){
+      const _c208 = window._v4EmpEx208[row.file];
+      if(!_c208 || (Date.now() - _c208.ts) >= 15000) _need208.push(row.file);
+    }
+  });
+  if(_need208.length && window.PlayTubeApp && PlayTubeApp.phoneDlExists){
+    try{
+      const _res208 = JSON.parse(PlayTubeApp.phoneDlExists(JSON.stringify(_need208)) || '{}');
+      _need208.forEach(function(f){
+        if(Object.prototype.hasOwnProperty.call(_res208, f)){
+          window._v4EmpEx208[f] = {ok: !!_res208[f], ts: Date.now()};
+        }
+      });
+    }catch(e){}
+  }
+  const _exOk208 = function(f){
+    const c = window._v4EmpEx208[f];
+    return c ? !!c.ok : null;
+  };
+  const _pruneStored208 = function(f){
+    try{
+      const _arr208 = (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]') || []).filter(function(r){ return !r || r.fileName !== f; });
+      localStorage.setItem('pt_phone_dl', JSON.stringify(_arr208));
+      delete _stored208[f];
+      window._v4Gone191 = window._v4Gone191 || {};
+      window._v4Gone191[f] = Date.now();
+    }catch(e){}
+  };
   Object.keys(v4Emp199.rows).forEach(function(n){
     const row = v4Emp199.rows[n];
     const p = (row.id && byId[row.id]) || byFile[row.file];
     const act = v4$('v4-emp-act' + n), bar = v4$('v4-emp-bar' + n), fill = v4$('v4-emp-barf' + n);
     if(!act) return;
     if(!p){
+      /* Update 208 (Item A): live record na ho to
+         stored (mukammal) record dekho — file asal
+         mein ho to Complete + Play (Update 202 wali
+         halat, baghair kisi tap ke); file delete ho
+         chuki ho to stored saaf karke saaf Download
+         (refinement: file gayab = Complete gayab). */
+      const _sr208 = _stored208[row.file];
+      if(_sr208){
+        if(_exOk208(row.file) === false){
+          _pruneStored208(row.file);
+        } else {
+          if(bar) bar.style.display = 'none';
+          act.innerHTML = '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>';
+          const _ext208 = String(row.file || '').split('.').pop().toUpperCase();
+          v4EmpRowMsg199(n, 'Complete · ' + (_ext208 || 'MKV'));
+          return;
+        }
+      }
       /* Record hi gayab (Remove ho gaya) — row
          wapas saaf idle halat mein. */
       if(bar) bar.style.display = 'none';
@@ -2953,6 +3042,20 @@ function v4EmpPollTick199(){
     row.id = p.id;
     const pid207 = v4Esc(p.id || '');
     if(p.status === 'done'){
+      /* Update 208 (refinement): live 'done' bhi
+         file-asliyat se bandha hai — file delete ho
+         to Complete NAHI rehta; purani done record
+         native se bhi saaf aur stored bhi, row
+         wapas Download. Jawab maloom na ho to is
+         tick par record par bharosa (191 usool). */
+      if(_exOk208(p.fileName || row.file) === false){
+        try{ if(window.PlayTubeApp && PlayTubeApp.phoneDlRemove) PlayTubeApp.phoneDlRemove(p.id); }catch(e){}
+        if(p.fileName) _pruneStored208(p.fileName);
+        if(bar) bar.style.display = 'none';
+        act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>';
+        v4EmpRowMsg199(n, '');
+        return;
+      }
       if(bar) bar.style.display = 'none';
       act.innerHTML = '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>';
       /* Update 202: asal format hi likho — download .mkv
@@ -2982,6 +3085,9 @@ function v4EmpPollTick199(){
            wali note bhi row par — error ka saaf
            hissa (asal diag ' | ' ke baad hai). */
         if(p.empWait) _mm207.innerHTML = v4Esc(_pm207) + '<div style="margin-top:1px">' + v4Esc(String(p.error || '').split(' | ')[0]) + '</div>';
+        /* Update 208: intezar ki jo bhi wajah
+           record par hai (waitNote) wo bhi row par. */
+        else if(p.waitNote) _mm207.innerHTML = v4Esc(_pm207) + '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
         else _mm207.textContent = _pm207;
       }
     } else if(p.status === 'stopped'){
@@ -3006,7 +3112,9 @@ function v4EmpPollTick199(){
         v4EmpRowMsg199(n, p.rstage || 'Link tayyar ho raha hai…');
       } else if(p.status === 'waiting' || p.status === 'starting'){
         if(bar) bar.style.display = 'none';
-        v4EmpRowMsg199(n, 'Line mein hai…');
+        /* Update 208: line mein hone ki WAJAH bhi —
+           Wi-Fi gate / net-wait ki note record se. */
+        v4EmpRowMsg199(n, p.waitNote || 'Line mein hai…');
       } else {
         if(bar) bar.style.display = '';
         const pct = p.percent || 0;
@@ -3014,6 +3122,13 @@ function v4EmpPollTick199(){
         /* Total maloom na ho to sirf asal bytes —
            percent invent NAHI hota (204 ka usool). */
         v4EmpRowMsg199(n, p.totalMB ? ('Downloading ' + (p.doneMB || '0') + ' / ' + p.totalMB + ' MB • ' + pct + '%') : ('Downloading ' + (p.doneMB || '0') + ' MB'));
+        /* Update 208: DM line mein / net ke intezar
+           mein atki item ki wajah bhi yahin — 0%
+           kabhi baghair wajah ke nahi dikhta. */
+        if(p.waitNote){
+          const _mm208 = v4$('v4-emp-msg' + n);
+          if(_mm208) _mm208.innerHTML += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
+        }
       }
     }
   });
@@ -6797,16 +6912,38 @@ function v4PhoneRowHtml(p){
   let t2 = '', btns = '';
   const pid = v4Esc(p.id || '');
   if(p.status === 'running'){
-    t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + (p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '');
+    if(p.emp && p.phase === 'resolve'){
+      /* Update 208: resolve marhale mein numbers
+         wali line (0 / ? MB • 0%) jhooti lagti thi —
+         Downloads row par bhi asal resolver stage
+         hi dikhe (drama row pehle se yahi karti
+         hai). */
+      t2 = v4Esc(p.rstage || 'Link tayyar ho raha hai…') + (p.quality ? ' • ' + v4Esc(p.quality) : '');
+    } else {
+      t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + (p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '');
+    }
+    /* Update 208: DM line mein / net ke intezar
+       mein atki item ki wajah (waitNote) bhi yahin —
+       0% kabhi baghair wajah ke nahi dikhta. */
+    if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'paused'){
     t2 = '⏸ Pause hai — ' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
+    /* Update 208: ruki hui item ki wajah bhi —
+       net-wait (207 wali note, error ka saaf hissa)
+       ya waitNote (Wi-Fi/DM wajah). */
+    if(p.empWait && p.error) t2 += '<div style="margin-top:1px">' + v4Esc(String(p.error).split(' | ')[0]) + '</div>';
+    else if(p.waitNote) t2 += '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>';
     btns = '<button class="v4-roundbtn teal" title="Dobara chalayein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="resume">▶</button>';
   } else if(p.status === 'starting'){
     t2 = 'Shuru ho raha hai...' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
     btns = '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'waiting'){
-    t2 = '⏳ Waiting — bari aane par khud start hogi' + (p.quality ? ' • ' + v4Esc(p.quality) : '');
+    /* Update 208: waiting ki wajah record par ho
+       (Wi-Fi gate / net-wait) to wahi dikhe —
+       aam 'bari ayegi' wali line sirf tab jab koi
+       rukawat hi na ho. */
+    t2 = (p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par khud start hogi') + (p.quality ? ' • ' + v4Esc(p.quality) : '');
     btns = '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'failed'){
     /* Update 196 (Item 2): Fail page par asal wajah
@@ -6816,8 +6953,12 @@ function v4PhoneRowHtml(p){
     t2 = '<span style="color:var(--v4danger)">Fail ho gaya: ' + v4Esc(v4FriendlyDlErr196(p.error)) + '</span>';
     /* Update 204: Empire fail par asal wajah (rdiag)
        error ke neeche chhoti GREY line mein — 202 ki
-       cdiag line wali hi style. */
-    if(p.emp && p.rdiag) t2 += '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(p.rdiag) + '</div>';
+       cdiag line wali hi style.
+       Update 208 (Item D-iii): ye grey line AB HAR
+       fail item ki hai, sirf Empire ki nahi — aam
+       download ki asal wajah (engine ne rdiag mein
+       likhi hoti hai) bhi yahin dikhti hai. */
+    if(p.rdiag) t2 += '<div style="color:#8a8fa3;font-size:11px;margin-top:1px;word-break:break-all">' + v4Esc(p.rdiag) + '</div>';
     btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
   } else {
     t2 = 'Band kar diya';
@@ -7139,27 +7280,44 @@ function v4PmConvert(){
   try{ PlayTubeApp.convertDownloadedToMp3(rec.fileName, rec.title || '', rec.videoId || ''); }
   catch(e){ if(window._v4Converting) delete window._v4Converting[rec.fileName]; window._v4ConvertingSrc = null; window._v4phSig = ''; v4PhoneDlRender(); v4Toast('Convert start nahi ho saka'); }
 }
-/* Update 202: Empire .mkv ka MP4 Convert (⋮ menu se) —
-   pehchan pehle live native id se, na mile to fileName
-   se (native usi se record bana lega). Progress Downloads
-   ki active row par asal convPct se dikhta hai; natija
-   v4EmpConvertResult202 mein ata hai. */
+/* Update 202: Empire .mkv ka MP4 Convert (⋮ menu se).
+   Update 208 (Item E) — ASAL BUG: pehchan rec.id se
+   shuru hoti thi; wo id PICHHLI process ki pd id hoti
+   hai (stored record mein mehfooz), restart ke baad
+   native PDL mein wo record hota hi nahi — live scan
+   fileName se match na kare to PURANI id hi native
+   ko jati thi, aur fileName wala rasta (jo aarzi
+   record banata hai) kabhi chalta hi nahi tha kyunke
+   id khali nahi thi. Native taraf wo id kisi cheez
+   se match nahi karti thi aur function KHAMOSHI se
+   return ho jata tha — toast 'shuru' pehle hi dikh
+   chuka hota tha, phir hamesha ke liye khamoshi.
+   Ab: pehchan fileName-first (live id sirf tab jab
+   USI fileName ki live record asal mein maujud ho,
+   warna fileName khud), aur native AB natija wapas
+   bhejta hai (String JSON) — 'shuru' toast SIRF
+   ok:true par, warna wajah wala toast. Koi khamosh
+   rasta nahi bacha. */
 function v4PmEmpConvert202(){
   const rec = v4MenuRec; if(!rec) return;
   if(!(window.PlayTubeApp && PlayTubeApp.phoneEmpireConvert)){ v4Toast('Convert sirf Playza app mein hota hai'); return; }
   v4CloseDlMenu();
-  let id = rec.id || '';
+  let id = '';
   try{
     const live = JSON.parse(PlayTubeApp.phoneDlState() || '[]');
     for(let i = 0; i < live.length; i++){ if(live[i].fileName === rec.fileName && live[i].emp){ id = live[i].id; break; } }
   }catch(e){}
   if(!id) id = rec.fileName || '';
   if(!id){ v4Toast('Is download ka record nahi mila'); return; }
-  window._v4phSig = '';
-  v4PhoneDlRender();
-  v4Toast('🔄 MP4 convert shuru — progress Downloads mein dekhein');
-  try{ PlayTubeApp.phoneEmpireConvert(id); }
-  catch(e){ v4Toast('Convert start nahi ho saka'); }
+  let _res208 = null;
+  try{ _res208 = JSON.parse(PlayTubeApp.phoneEmpireConvert(id) || '{}'); }catch(e){}
+  if(_res208 && _res208.ok){
+    window._v4phSig = '';
+    v4PhoneDlRender();
+    v4Toast('🔄 MP4 convert shuru — progress Downloads mein dekhein');
+  } else {
+    v4Toast((_res208 && _res208.error) || 'Convert start nahi ho saka');
+  }
 }
 /* Java taraf se convert ka natija: kamyabi par record ka
    fileName .mp4 ho jata hai aur emp/err saaf; fail par
@@ -7373,6 +7531,15 @@ function v4PhoneDlRender(){
       /* Update 207: poster bhi stored record mein —
          Done list ki row par asal pic isi se ati hai. */
       if(_ex202 && p.empPoster && !_ex202.poster){ _ex202.poster = p.empPoster; changed = true; }
+      /* Update 208 (Item E): app band hone se beech
+         mein ruka convert — live done record par
+         error + cdiag mehfooz hota hai (native
+         restore wahan likhta hai); stored record par
+         bhi utar do taake Done row par wajah + grey
+         diag line dikhe. Pehle ye sirf result
+         callback se ata tha — app mar jaye to
+         convert ka koi nishan hi nahi bachta tha. */
+      if(_ex202 && p.emp && p.error && !_ex202.empErr){ _ex202.empErr = p.error; _ex202.empDiag = p.cdiag || ''; changed = true; }
       if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || ''}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; if(!p.already) v4GuestPhoneDone(p.videoId || ''); }
     }
   });
@@ -7633,10 +7800,17 @@ function v4DlMiniRow(a){
   if(a.kind === 'phone'){
     const p = a.it, pct = p.percent || 0;
     let meta;
-    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>';
-    else if(p.status === 'paused') meta = '⏸ Paused — ' + pct + '%';
-    else meta = '⏳ Waiting — bari aane par start hogi';
-    return '<div class="v4-dlrow" data-prow="' + v4Esc(p.id || '') + '">' + (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>') + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div><div class="v4-bar"><i data-pdbar style="width:' + pct + '%"></i></div><div class="t2">' + meta + '</div></div></div>';
+    if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt193(p) + '</span>' : (p.emp && p.phase === 'resolve' ? v4Esc(p.rstage || 'Link tayyar ho raha hai…') : '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(p.totalMB || '?') + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : ''));
+    else if(p.status === 'paused') meta = '⏸ Paused — ' + pct + '%' + (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : '');
+    else meta = p.waitNote ? v4Esc(p.waitNote) : '⏳ Waiting — bari aane par start hogi';
+    /* Update 208 (Item B): Downloads HOME ki is
+       preview/mini row mein Empire poster 207 mein
+       reh gaya tha — sirf 📱 dikhta tha jabke asal
+       Downloading page par poster tha. Ab yahan bhi
+       wahi empPoster (54x76); poster na ho tab hi
+       purana rasta. */
+    const _th208 = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>');
+    return '<div class="v4-dlrow" data-prow="' + v4Esc(p.id || '') + '">' + _th208 + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div><div class="v4-bar"><i data-pdbar style="width:' + pct + '%"></i></div><div class="t2">' + meta + '</div></div></div>';
   }
   if(a.kind === 'srv'){
     const sv = a.it.s, pct2 = sv.percent || 0;
@@ -9278,6 +9452,21 @@ function v4SyncDlLimit(){
     PlayTubeApp.setDlLimit('' + n);
   }catch(e){}
 }
+/* Update 208: 'Sirf Wi-Fi par download' setting AB
+   native ko bhi jati hai (setDlLimit wala hi rawaj).
+   207 tak ye setting sirf JS mein rehti thi — native
+   gate lagata hi nahi tha aur item baghair wajah ruki
+   lagti thi. Native pt_prefs mein mehfooz rakhta hai;
+   gate + note wahan bante hain. */
+function v4SyncWifiOnly208(){
+  try{
+    if(!(window.PlayTubeApp && PlayTubeApp.setWifiOnly)) return;
+    const on = (v4State.settings && v4State.settings.wifiOnly) ? '1' : '0';
+    if(window._v4WifiSent208 === on) return;
+    window._v4WifiSent208 = on;
+    PlayTubeApp.setWifiOnly(on);
+  }catch(e){}
+}
 function v4ConvLimit(){
   const n = parseInt((v4State.settings && v4State.settings.convConc) || 2, 10);
   return (n >= 1 && n <= 5) ? n : 2;
@@ -9335,6 +9524,7 @@ function v4SrvActiveCount(){
 function v4PhoneSched(){
   v4SyncDlLimit();
   v4SyncConvLimit();
+  v4SyncWifiOnly208();
   const F = (window._v4Folders || {})[V4_FOLDER_KEY]; if(!F) return;
   const jobs = Object.keys(F.phoneJobs || {}).map(function(jk){ return F.phoneJobs[jk]; }).sort(function(a, b){ return a.id - b.id; });
   for(let ji = 0; ji < jobs.length; ji++){
@@ -11733,7 +11923,7 @@ function v4FillSettings(){
      halat bhi har Settings khulne par taza. */
   try{ v4BgKeepRender196(); }catch(e){}
 }
-function v4ToggleSetting(key, el){ v4State.settings[key] = !v4State.settings[key]; el.classList.toggle('on', v4State.settings[key]); v4SaveSettings(true); if(key === 'bgDl') v4PhoneSyncBg(); }
+function v4ToggleSetting(key, el){ v4State.settings[key] = !v4State.settings[key]; el.classList.toggle('on', v4State.settings[key]); v4SaveSettings(true); if(key === 'bgDl') v4PhoneSyncBg(); /* Update 208: Wi-Fi-only toggle fauran native ko bhi — gate usi lamhe laagu/ruk jata hai. */ if(key === 'wifiOnly') v4SyncWifiOnly208(); }
 /* Update 196 (Item 8): 'Background mein ON rakho' —
    app ki apni background hifazatein (download
    service keep-alive + watchdog + Auto Mode ki
@@ -11780,6 +11970,7 @@ function v4SaveSettings(silent){
   const q = v4$('v4-set-quality'); if(q) s.defQuality = q.value;
   const c = v4$('v4-set-conc'); if(c) s.maxConc = parseInt(c.value);
   v4SyncDlLimit();
+  v4SyncWifiOnly208();
   const cc = v4$('v4-set-conv'); if(cc) s.convConc = parseInt(cc.value);
   v4SyncConvLimit();
   const sp = v4$('v4-set-speed'); if(sp) s.speed = sp.value;
