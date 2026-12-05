@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 135  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 136  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1052,6 +1052,50 @@ def save_downloads_db():
 
 
 downloaded_files = load_downloads_db()
+
+# Update 226 (Item 7): DELETE PAKKA — user jis download ko
+# delete kar de, us ka id is set mein mehfooz rehta hai
+# (disk par bhi). Koi worker completion par record dobara
+# bana bhi de to downloads-list/download-progress use
+# kabhi nahi dikhayenge aur pehli list call par record
+# saaf ho jayega. Naya start usi id se aye to nishan
+# khud saaf (user ki apni marzi wapas la sakti hai).
+_DL_GONE226_FILE = os.path.join(DATA_DIR, 'dl_gone226.json')
+try:
+    with open(_DL_GONE226_FILE) as _gf226:
+        _dl_gone226 = set(json.load(_gf226))
+except Exception:
+    _dl_gone226 = set()
+
+
+def _dl_gone_save226():
+    try:
+        with open(_DL_GONE226_FILE, 'w') as _gf226:
+            json.dump(sorted(_dl_gone226)[-2000:], _gf226)
+    except Exception:
+        pass
+
+
+def _dl_janitor226():
+    # Delete shuda ids ka koi record/progress kahin
+    # dobara ban gaya ho to yahin saaf.
+    if not _dl_gone226:
+        return
+    _hit226 = False
+    for _g226 in list(_dl_gone226):
+        if _g226 in downloaded_files:
+            downloaded_files.pop(_g226, None)
+            _hit226 = True
+        download_progress.pop(_g226, None)
+        if _g226 in download_meta:
+            del download_meta[_g226]
+            _hit226 = True
+    if _hit226:
+        try:
+            save_downloads_db()
+            _save_download_meta()
+        except Exception:
+            pass
 
 # ============ STORAGE AUTO-CLEANUP (Update 82 / v8) ============
 # User ka rule: server ki jagah 80% bhar jaye to sab se PURANI mukammal
@@ -2491,12 +2535,11 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <div id="v4-sheet-title" style="font-size:13.5px;font-weight:600"></div>
         <div id="v4-sheet-channel" class="v4-muted"></div>
       </div>
+      <button class="v4-iconbtn" title="Formats dobara layein" onclick="v4SheetRefresh226()">↻</button>
       <button class="v4-iconbtn" onclick="v4CloseSheet()">✕</button>
     </div>
     <div class="v4-h" style="margin-top:12px">Download karein</div>
     <div id="v4-sheet-list"><p class="v4-muted">Formats load ho rahe hain...</p></div>
-    <button class="v4-bigbtn" id="v4-sheet-download" onclick="v4SheetDownload()">Download</button>
-    <button class="v4-btn2" id="v4-sheet-pc192" style="margin-top:8px" onclick="v4PcSend192()">🖥 PC par download</button>
   </div>
 </div>
 
@@ -2646,6 +2689,12 @@ function v4SearchExit191(){
 }
 function v4GoBack191(){
   try{
+    /* Update 226 (Item 8): JS-created overlays bhi
+       EK step hain — ye do pehle chain se bahar
+       theen (back seedha neeche wale page par
+       chala jata tha). */
+    const _dup226 = document.getElementById('v4-dup-modal'); if(_dup226){ _dup226.remove(); return 'step'; }
+    const _cf226 = document.getElementById('v4-confirmdel-ov'); if(_cf226){ v4ConfirmDelClose185(); return 'step'; }
     if(v4State.view === 'downloading' && v4ActSel.on){ v4ActSelectMode(); return 'step'; }
     if(v4State.view === 'downloads' && v4DlSel.on){ v4DlSelectMode(); return 'step'; }
     if(v4State.view === 'failed' && v4FailSel187.on){ v4FailSelectMode187(); return 'step'; }
@@ -2670,7 +2719,22 @@ function v4GoBack191(){
        chhalang lagata tha). */
     if(v4State.view === 'drama199'){ if(v4Emp199.epsQ216){ v4EmpBack216(); } else { v4Show(v4Emp199.priv216 ? 'private216' : 'empire199'); } return 'step'; }
     if(v4State.view === 'private216'){ v4Show('profile'); return 'step'; }
-    if(v4State.view === 'empire199'){ v4Show('home'); return 'step'; }
+    /* Update 226 (Item 8): Empire par filter/category
+       lagi ho to pehla back WAHI saaf karta hai —
+       seedha Home nahi; doosra back Home jayega. */
+    if(v4State.view === 'empire199'){
+      if((v4Emp199.cat && v4Emp199.cat !== 'all') || v4Emp199.genre216 || v4Emp199.sec216 || v4Emp199.q){
+        v4Emp199.cat = 'all'; v4Emp199.genre216 = ''; v4Emp199.sec216 = ''; v4Emp199.q = '';
+        try{ document.querySelectorAll('#v4-emp-chips199 .v4-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-ec') === 'all'); }); }catch(e){}
+        try{ document.querySelectorAll('#v4-emp-genres216 .emp216-gpill').forEach(function(b){ b.classList.remove('on'); }); }catch(e){}
+        try{ const _sb226 = v4$('v4-emp-q199'); if(_sb226) _sb226.value = ''; }catch(e){}
+        try{ v4EmpApplyCat200(); }catch(e){}
+        try{ v4EmpApplyMode216(); }catch(e){}
+        try{ v4EmpireList199(true); }catch(e){}
+        return 'step';
+      }
+      v4Show('home'); return 'step';
+    }
     if(v4State.view !== 'home'){ v4Show((v4PrevView && v4PrevView !== v4State.view) ? v4PrevView : 'home'); return 'step'; }
   }catch(e){}
   return 'home';
@@ -2834,7 +2898,7 @@ async function v4EmpireHome199(){
   try{
     const r = await v4Fetch('/api/empire/home');
     const d = (r && r.data) || {};
-    if(nbox) nbox.innerHTML = (d.naye || []).map(v4EmpCard199).join('') || '<p class="v4-muted">Abhi catalog load ho raha hai — thodi der mein dobara kholein.</p>';
+    if(nbox) nbox.innerHTML = (d.naye || []).map(v4EmpCard199).join('') || '<p class="v4-muted">Load nahi ho saka</p>';
     v4EmpShelves216(d);
     if(tbox) tbox.innerHTML = (d.top10 || []).map(function(it, i){
       try{ if(it && it.slug && it.poster) v4Emp199.posterBySlug[it.slug] = it.poster; }catch(e){}
@@ -2921,13 +2985,23 @@ async function v4EmpireList199(reset){
       + '&sec=' + encodeURIComponent(v4Emp199.sec216 || '')
       + '&genre=' + encodeURIComponent(v4Emp199.genre216 || '');
     const r = await v4Fetch(url);
+    /* Update 226 (Item 5): load FAIL ko 'khali
+       category' kehna band — fail par simple line +
+       app khud ek dafa dobara try karti hai. Asal
+       khali sirf kamyab jawab par hi banti hai. */
+    if(!r || !r.ok || !r.data || r.data.success === false){
+      if(reset && grid && !grid.querySelector('.v4-emp-card199')) grid.innerHTML = '<p class="v4-muted">Load nahi ho saka</p>';
+      v4Emp199.loading = false;
+      if(!v4Emp199._retry226){ v4Emp199._retry226 = 1; setTimeout(function(){ v4Emp199._retry226 = 0; v4EmpireList199(true); }, 3500); }
+      return;
+    }
     const d = (r && r.data) || {};
     const items = (d.items || []).filter(function(it){
       if(!it || !it.slug || v4Emp199.seen[it.slug]) return false;
       v4Emp199.seen[it.slug] = 1; return true;
     });
     grid.insertAdjacentHTML('beforeend', items.map(v4EmpCard199).join(''));
-    if(reset && !items.length && !d.total) grid.innerHTML = '<p class="v4-muted">Abhi is category mein koi drama nahi hai.</p>';
+    if(reset && !items.length && !d.total) grid.innerHTML = '<p class="v4-muted">Is category mein abhi kuch nahi hai</p>';
     v4Emp199.hasMore = !!d.has_more;
     if(more) more.style.display = v4Emp199.hasMore ? '' : 'none';
     if(v4Emp199.hasMore) v4Emp199.page++;
@@ -3037,7 +3111,7 @@ async function v4EmpPosterRepair220(){
 async function v4OpenDrama199(slug){
   v4Show('drama199');
   const body = v4$('v4-drama-body199');
-  if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama khul raha hai…</p>';
+  if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Load ho raha hai…</p>';
   v4EmpStopPoll199();
   try{
     /* Update 216: detail LIVE source se (server ki
@@ -3046,7 +3120,20 @@ async function v4OpenDrama199(slug){
     const base = v4Emp199.priv216 ? '/api/private/drama/' : '/api/empire/drama/';
     const r = await v4Fetch(base + encodeURIComponent(slug));
     const d = (r && r.data) || {};
-    if(!d.success || !d.drama){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi mila — dobara try karein.</p>'; return; }
+    if(!d.success || !d.drama){
+      /* Update 226 (Item 5): jawab hi na aye (net/
+         server) to ye LOAD fail hai — simple line +
+         khud ek dafa dobara. Asal 'nahi mila' sirf
+         kamyab jawab par, aur lafz neutral (movie
+         par bhi 'drama' nahi ayega). */
+      if(!r || !r.ok){
+        if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Load nahi ho saka</p>';
+        if(!v4Emp199._openRetry226){ v4Emp199._openRetry226 = 1; setTimeout(function(){ v4Emp199._openRetry226 = 0; v4OpenDrama199(slug); }, 3000); }
+        return;
+      }
+      if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Ye title abhi available nahi hai</p>';
+      return;
+    }
     v4Emp199.drama = d.drama; v4Emp199.links = {}; v4Emp199.rows = {};
     /* Update 220 (Item 5): poster ki zamanat —
        detail se na mile to (1) grid/catalog item
@@ -3061,7 +3148,10 @@ async function v4OpenDrama199(slug){
     }
     v4Emp199.epsQ216 = '';
     v4EmpRenderDrama216();
-  }catch(e){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Drama nahi khula — connection check karke dobara try karein.</p>'; }
+  }catch(e){
+    if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Load nahi ho saka</p>';
+    if(!v4Emp199._openRetry226){ v4Emp199._openRetry226 = 1; setTimeout(function(){ v4Emp199._openRetry226 = 0; v4OpenDrama199(slug); }, 3000); }
+  }
 }
 function v4EmpRenderDrama199(){
   const dr = v4Emp199.drama, body = v4$('v4-drama-body199');
@@ -5076,7 +5166,7 @@ async function v4LoadFeed(elId, q, type, sub, opts){
     }, 20000);
     setTimeout(function(){
       if(v4FeedGen[elId] === g0 && el.isConnected && !el.querySelector('.v4-card') && !el.querySelector('.v4-srow') && (el.textContent.indexOf('Load ho raha hai') >= 0 || el.textContent.indexOf('intezar karein') >= 0)){
-        el.innerHTML = '<p class="v4-muted">Videos load nahi ho sakin — dobara try karein.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>';
+        el.innerHTML = '<p class="v4-muted">Videos load nahi ho sakin</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>';
       }
     }, 50000);
   }
@@ -5104,7 +5194,7 @@ async function v4LoadFeed(elId, q, type, sub, opts){
 async function v4LoadFeedInner(elId, q, type, sub, opts){
   const el = v4$(elId); if(!el) return;
   const gen = (v4FeedGen[elId] = (v4FeedGen[elId] || 0) + 1);
-  v4FeedState[elId] = {q:q, type:(type || 'videos'), sub:(sub || ''), page:0, seen:{}, loading:false, done:false, sort:(opts && opts.sort) || '', minDur:(opts && opts.minDur) || 0, gen:gen, _retry:(opts && opts._retry) || 0};
+  v4FeedState[elId] = {q:q, type:(type || 'videos'), sub:(sub || ''), page:0, seen:{}, loading:false, done:false, sort:(opts && opts.sort) || '', minDur:(opts && opts.minDur) || 0, gen:gen, _retry:(opts && opts._retry) || 0, exact226: (q && !/trend/i.test(q) && (type || 'videos') !== 'playlists') ? 1 : 0};
   v4FeedState[elId]._cached = !!(opts && opts._cached);
   /* Update 197 (Items 5+7): 'Load ho raha hai' ab
      shelf ko NAHI mitata — cards pehle se hon to sab
@@ -5207,7 +5297,10 @@ async function v4FeedMore(elId, first){
       }
     });
     let pageVs2 = (st.type === 'playlists') ? pageVs : v4ApplyFilters(pageVs, st);
-    if(st.type !== 'playlists'){ pageVs2 = v4ApplySearchOpts(pageVs2, st); if(st.sort !== 'date') pageVs2 = v4Diverse(pageVs2); /* Update 198 (Item 4): Don't Recommend wale topics browse paint mein aakhir mein. */ if(!st.q || /trend/i.test(st.q)) pageVs2 = v4NegDemote198(pageVs2); }
+    /* Update 226 (Item 1): asal search par Diverse
+       (tartib badalna) NAHI — natija YouTube wali
+       tartib mein, sab se milti cheez sab se upar. */
+    if(st.type !== 'playlists'){ pageVs2 = v4ApplySearchOpts(pageVs2, st); if(st.sort !== 'date' && !st.exact226) pageVs2 = v4Diverse(pageVs2); /* Update 198 (Item 4): Don't Recommend wale topics browse paint mein aakhir mein. */ if(!st.q || /trend/i.test(st.q)) pageVs2 = v4NegDemote198(pageVs2); }
     if(first && st.type !== 'playlists' && st.sort !== 'date' && (!st.q || /trend/i.test(st.q))) pageVs2 = v4RotateFirst(elId, pageVs2);
     /* Update 180 (Part K): browse ke pehle paint par
        seen discipline — dekhi hui sar par NAHI (videos
@@ -5229,7 +5322,7 @@ async function v4FeedMore(elId, first){
   };
   while(tries < maxTries && added < 8 && !st.done){
     tries++;
-    const race = await v4FeedPageRace('/api/feed?q=' + encodeURIComponent(st.q) + '&page=' + st.page + '&type=' + (st.type || 'videos') + (st.sub ? '&sub=' + st.sub : '') + (st.sort ? '&sort=' + st.sort : '') + (st.minDur ? '&min_dur=' + st.minDur : '') + '&seen=' + encodeURIComponent(v4SeenParam()) + '&r=' + v4FeedSession + '&int=' + encodeURIComponent(v4InterestTop(5).join('|')));
+    const race = await v4FeedPageRace('/api/feed?q=' + encodeURIComponent(st.q) + '&page=' + st.page + '&type=' + (st.type || 'videos') + (st.sub ? '&sub=' + st.sub : '') + (st.sort ? '&sort=' + st.sort : '') + (st.minDur ? '&min_dur=' + st.minDur : '') + (st.exact226 ? '&exact=1' : '') + '&seen=' + encodeURIComponent(v4SeenParam()) + '&r=' + v4FeedSession + '&int=' + encodeURIComponent(v4InterestTop(5).join('|')));
     if(v4FeedGen[elId] !== gen || v4FeedState[elId] !== st){ st.loading = false; return; }
     if(race.timeout){
       failed = true;
@@ -5275,14 +5368,18 @@ async function v4FeedMore(elId, first){
        koshish (3s baad) — rukawat aksar chand second ki
        hoti hai. Loop nahi: _retry nishan ke sath sirf
        ek dafa, aur sirf asal failure par. */
-    if(failed && !st._retry){
+    /* Update 226 (Item 5): fail par app KHUD dobara
+       try karti hai (3 dafa tak, badhti der ke sath) —
+       user ko button nahi dabana parta; aakhir mein
+       bhi sirf simple line, net par ilzam nahi. */
+    if(failed && (st._retry || 0) < 3){
       el.innerHTML = '<p class="v4-muted">Load ho raha hai...</p>';
       try{ v4ShelfGuard198(elId); }catch(e){}
-      const _aq = st.q, _at = st.type, _as = st.sub, _aso = st.sort, _amd = st.minDur;
-      setTimeout(function(){ v4LoadFeed(elId, _aq, _at, _as, {sort: _aso, minDur: _amd, _retry: 1}); }, 3000);
+      const _aq = st.q, _at = st.type, _as = st.sub, _aso = st.sort, _amd = st.minDur, _ar = (st._retry || 0) + 1;
+      setTimeout(function(){ v4LoadFeed(elId, _aq, _at, _as, {sort: _aso, minDur: _amd, _retry: _ar}); }, 2500 * _ar);
       return;
     }
-    el.innerHTML = failed ? '<p class="v4-muted">Results load nahi ho sake — net check karke dobara try karein.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>' : (v4FilterActive() ? '<p class="v4-muted">In filters ke sath nayi videos nahi milin.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" onclick="v4FilterClearAll();v4FilterApply()">Filters hatayein</button></div>' : (st.sort === 'date' ? '<p class="v4-muted">Is topic par nayi (haal ki) videos nahi milin — Sab wale option par saari results hain.</p>' : ((!st.q || /trend/i.test(st.q)) ? '<p class="v4-muted">Videos load nahi ho sakin — dobara try karein.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>' : '<p class="v4-muted">Is search par aur results nahi mile — naam check karke dobara try karein, ya koi aur lafz try karein.</p>')));
+    el.innerHTML = failed ? '<p class="v4-muted">Videos load nahi ho sakin</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>' : (v4FilterActive() ? '<p class="v4-muted">In filters ke sath nayi videos nahi milin.</p><div style="text-align:center;padding:6px"><button class="v4-btn2" onclick="v4FilterClearAll();v4FilterApply()">Filters hatayein</button></div>' : (st.sort === 'date' ? '<p class="v4-muted">Is topic par nayi (haal ki) videos nahi milin — Sab wale option par saari results hain.</p>' : ((!st.q || /trend/i.test(st.q)) ? '<p class="v4-muted">Videos load nahi ho sakin</p><div style="text-align:center;padding:6px"><button class="v4-btn2" data-feed="' + elId + '" onclick="v4FeedRetry(this)">↻ Dobara try karein</button></div>' : '<p class="v4-muted">Is search par aur results nahi mile — naam check karke dobara try karein, ya koi aur lafz try karein.</p>')));
     return;
   }
   if(st.done){
@@ -6781,6 +6878,8 @@ function v4OpenWatch(v, startSec){
   v4Show('watch');
   v4Post('/api/add-history', {video_id:v.videoId, title:v.title || '', channel:v.channel || ''});
   v4LoadRelated(v);
+  /* Update 226 (Item 3): formats peeche se tayyar. */
+  if(v && v.videoId) setTimeout(function(){ v4FmtPrefetch226(v.videoId); }, 900);
 }
 function v4Back(){
   /* Update 185 (Part 4): Back pehle selection mode
@@ -6838,7 +6937,7 @@ function v4DedupeFmts(arr){
   });
   return out;
 }
-function v4FriendlyErr(e){ const s = String(e || ''); if(/sign in to confirm|not a bot|bot-check/i.test(s)) return 'YouTube ne kuch der ke liye roka hai — thodi dair baad try karein'; if(/timed out|timeout|network|failed to fetch/i.test(s)) return 'Network masla — net check karke dobara try karein'; return s; }
+function v4FriendlyErr(e){ const s = String(e || ''); if(/sign in to confirm|not a bot|bot-check/i.test(s)) return 'YouTube ne kuch der ke liye roka hai — thodi dair baad try karein'; if(/timed out|timeout|network|failed to fetch/i.test(s)) return 'Network masla — dobara try karein'; return s; }
 /* Update 196 (Item 2): Fail page (aur AI folder) par
    ASAL wajah, saaf alfaz mein — kham (raw) error
    NAHI. Pehle Fail page par sirf 'Fail ho gaya'
@@ -6928,7 +7027,7 @@ function v4FriendlyDlErr196(e){
   /* Jo paigham pehle hi saaf alfaz mein hai (native
      ke apne dostana error) wo waisa hi dikhta hai. */
   if(s.length <= 110 && /dobara try karein/i.test(s)) return s;
-  if(/timed out|timeout|network|unable to resolve|connect|ruk gaya/i.test(s)) return 'Network masla ya download ruk gaya — net check karke dobara try karein';
+  if(/timed out|timeout|network|unable to resolve|connect|ruk gaya/i.test(s)) return 'Network masla — dobara try karein';
   if(/convert/i.test(s)) return 'MP3 convert nahi ho saka — dobara try karein';
   if(/Exception|java\.|org\.schabi|at\s+[\w.]+\(/.test(s)) return 'Download fail ho gaya — ↻ se dobara try karein';
   return s.length > 110 ? s.slice(0, 110) + '…' : s;
@@ -7361,6 +7460,69 @@ function v4SheetBlockedMsg(nativeErr){
    dobara khole nah nayi sheet ko kharab kare. */
 let v4SheetSeq = 0;
 let v4SheetTimer = null;
+/* Update 226 (Items 2+3): FORMATS KA MEHFOOZ KHAZANA —
+   ek video ke formats EK dafa nikal kar mehfooz ho jate
+   hain. Dobara sheet khulne par WAHI formats aur WAHI
+   sizes foran ate hain (nayi talaash NAHI — yahi sizes
+   badalne aur page der se khulne ki asal dawa hai).
+   Sirf cache na mile ya user ↻ dabaye to nayi talaash. */
+function v4FmtCacheGet226(id){
+  try{
+    const all = JSON.parse(localStorage.getItem('pt_fmt226') || '{}');
+    const e = all[id];
+    if(e && e.d && (e.d.music || e.d.video)) return e.d;
+  }catch(e){}
+  return null;
+}
+function v4FmtCachePut226(id, d){
+  try{
+    if(!id || !d || d.error) return;
+    const all = JSON.parse(localStorage.getItem('pt_fmt226') || '{}');
+    all[id] = {t: Date.now(), d: {title: d.title || '', channel: d.channel || '', music: d.music || [], video: d.video || [], nativeMode: !!d.nativeMode, pageMode: !!d.pageMode, nativeErr: d.nativeErr || ''}};
+    const ks = Object.keys(all);
+    if(ks.length > 60){
+      ks.sort(function(a, b){ return (all[a].t || 0) - (all[b].t || 0); });
+      ks.slice(0, ks.length - 60).forEach(function(k){ delete all[k]; });
+    }
+    localStorage.setItem('pt_fmt226', JSON.stringify(all));
+  }catch(e){}
+}
+function v4FmtCacheDel226(id){
+  try{
+    const all = JSON.parse(localStorage.getItem('pt_fmt226') || '{}');
+    delete all[id];
+    localStorage.setItem('pt_fmt226', JSON.stringify(all));
+  }catch(e){}
+}
+function v4SheetRefresh226(){
+  const id = v4Sheet && v4Sheet.id;
+  if(!id) return;
+  v4FmtCacheDel226(id);
+  v4OpenSheet(id, v4Sheet.audioOnly);
+}
+/* Update 226 (Item 3): watch page khulte hi is video
+   ke formats peeche se tayyar — download tap tak
+   cache garam, sheet just-now khulti hai. */
+function v4FmtPrefetch226(id){
+  if(!id || v4FmtCacheGet226(id)) return;
+  window._v4FmtPre226 = window._v4FmtPre226 || {};
+  if(window._v4FmtPre226[id]) return;
+  window._v4FmtPre226[id] = 1;
+  (async function(){
+    try{
+      let d = null;
+      if(v4NativeMode()){
+        const nd = await v4NativeFormats(id, 20000);
+        if(nd && !nd.error){ nd.nativeMode = true; d = nd; }
+      }
+      if(!d){
+        const r = await v4Fetch('/api/formats/' + id);
+        if(r && r.ok && r.data && !r.data.error) d = r.data;
+      }
+      if(d) v4FmtCachePut226(id, d);
+    }catch(e){}
+  })();
+}
 async function v4OpenSheet(id, audioOnly){
   /* Update 186: sheet khulna Shorts se rawangi hai —
      pehle kul safai (page-player band, parat wapas,
@@ -7379,9 +7541,6 @@ async function v4OpenSheet(id, audioOnly){
   if(pl && pl.contentWindow){ try{ pl.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'); }catch(e){} }
   const vd0 = v4$('v4-video');
   if(vd0 && !vd0.paused){ try{ vd0.pause(); }catch(e){} }
-  const btn = v4$('v4-sheet-download');
-  if(v4State.config && v4State.config.toggles && v4State.config.toggles.downloads_enabled === false){ btn.disabled = true; btn.textContent = 'Downloads band hain'; }
-  else { btn.disabled = false; btn.textContent = 'Download'; }
   const list = v4$('v4-sheet-list');
   let d = null;
   window._v4NativeErr = '';
@@ -7408,15 +7567,14 @@ async function v4OpenSheet(id, audioOnly){
     if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; }
     const _blockedW = v4SheetBlockedMsg(window._v4NativeErr);
     if(_blockedW){ list.innerHTML = '<p class="v4-muted">' + _blockedW + '</p>'; return; }
-    const nerr = window._v4NativeErr ? ' Phone se bhi nahi mila: ' + v4Esc(window._v4NativeErr) : '';
-    list.innerHTML = '<p class="v4-muted">Formats nahi mil sake: ' + v4Esc(_srvWhy || 'Server se jawab nahi aya') + nerr + '</p>' +
+    list.innerHTML = '<p class="v4-muted">Formats load nahi ho sake</p>' +
       '<button data-id="' + id + '" onclick="v4OpenSheet(this.dataset.id)" style="margin-top:10px;padding:10px 22px;border:none;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;font-weight:700;font-size:15px;cursor:pointer">↻ Dobara try karein</button>';
   }
   if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; }
   v4SheetTimer = setTimeout(function(){ v4SheetTimer = null; _fail181(); }, _budgetMs181);
   const _race181 = function(p, ms){ return Promise.race([p, new Promise(function(res){ setTimeout(function(){ res(null); }, Math.max(0, ms)); })]); };
   const tryServer = async function(){
-    _stage181('Server se formats dhoondh rahe hain...');
+    _stage181('Formats load ho rahe hain...');
     const r = await _race181(v4Fetch('/api/formats/' + id), Math.max(3000, _left181()));
     if(r && r.ok && r.data && !r.data.error){ if(window._v4NativeErr) r.data.nativeErr = window._v4NativeErr; return r.data; }
     _srvWhy = (r && r.data && r.data.error) ? v4FriendlyErr(r.data.error) : 'Server se jawab nahi aya';
@@ -7424,12 +7582,15 @@ async function v4OpenSheet(id, audioOnly){
   };
   const tryNative = async function(){
     if(!v4NativeMode()) return null;
-    _stage181('📱 Phone se formats dhoondh rahe hain...');
+    _stage181('Formats load ho rahe hain...');
     const nd = await v4NativeFormats(id, Math.min(25000, Math.max(3000, _left181())));
     if(nd && !nd.error){ nd.nativeMode = true; return nd; }
     return null;
   };
-  d = await tryNative();
+  /* Update 226: pehle mehfooz formats — hon to talaash
+     hi nahi hoti, sheet foran paint hoti hai. */
+  d = v4FmtCacheGet226(id);
+  if(!d) d = await tryNative();
   if(!_alive181()) return;
   if(!d){ d = await tryServer(); if(!_alive181()) return; }
   if(!d){
@@ -7437,7 +7598,7 @@ async function v4OpenSheet(id, audioOnly){
        dono raste DOBARA try hote hain (server ki bot-lehar aur
        phone ki UNPLAYABLE aksar kuch hi seconds mein theek ho
        jati hai). Error sirf doosri nakami par. */
-    _stage181('Formats late a rahe hain — dobara koshish ho rahi hai...');
+    _stage181('Formats load ho rahe hain...');
     await new Promise(function(res){ setTimeout(res, 2000); });
     if(!_alive181()) return;
     d = await tryNative();
@@ -7454,7 +7615,7 @@ async function v4OpenSheet(id, audioOnly){
        paigham ab sirf tab hai jab page rasta bhi fail
        ho jaye. Update 181: is stage ki Java hadd ab
        20s hai (SHEET_TIMEOUT_MS) — purani 35s nahi. */
-    _stage181('Page wale raste se formats dhoondh rahe hain...');
+    _stage181('Formats load ho rahe hain...');
     const pd178 = await v4PageFormats(id);
     if(!_alive181()) return;
     if(pd178 && !pd178.error){ pd178.nativeMode = true; pd178.pageMode = true; d = pd178; }
@@ -7470,26 +7631,37 @@ async function v4OpenSheet(id, audioOnly){
   }
   _st181.done = true;
   if(v4SheetTimer){ clearTimeout(v4SheetTimer); v4SheetTimer = null; }
+  /* Update 226: mili hui formats mehfooz — agli dafa
+     sheet inhi se foran khule gi. */
+  v4FmtCachePut226(id, d);
   if(d.title) v4$('v4-sheet-title').textContent = d.title;
   if(d.channel) v4$('v4-sheet-channel').textContent = d.channel;
   const row = function(f){ const music = (f.format === 'mp3' || f.format === 'm4a'); return '<div class="v4-fmtrow" data-fmt="' + f.format + '" data-q="' + (f.quality || '') + '" data-nk="' + (f.native_key || '') + '" onclick="v4PickFmt(this)"><span class="ic">' + (music ? '🎵' : '▶') + '</span><span class="tx"><span class="nm">' + v4Esc(f.label) + '</span><span class="hint">' + v4FmtHint(f) + '</span></span>' + (f.size_mb != null ? '<span class="sz">' + (f.size_est ? '≈ ' : '') + f.size_mb + ' MB</span>' : '') + '<span class="v4-radio">✓</span></div>'; };
-  const modeNote = d.pageMode
-    ? '<div class="v4-sect" style="color:#2dd4bf">📱 Phone se formats (page wala rasta) — is video par sirf 360p mili hai; download phone se hoga</div>'
-    : d.nativeMode
-    ? '<div class="v4-sect" style="color:#2dd4bf">📱 Phone se formats — download phone se hoga, server wala bot-error nahi ayega</div>'
-    : (window.PlayTubeApp ? '<div class="v4-sect" style="color:#fbbf24">⚠ Ye formats SERVER se aye hain' + (d.nativeErr ? ' — phone wala rasta fail hua: ' + v4Esc(String(d.nativeErr).slice(0, 120)) : ' — phone download ke liye naya APK (v2.0+) install karein') + '</div>' : '');
+  /* Update 226 (Item 5): mode wali techy lines
+     (phone/server/bot-error) KHATAM — download page
+     par sirf kaam ki cheez: formats ki list. */
+  const modeNote = '';
   list.innerHTML = modeNote + '<div class="v4-sect">MUSIC / AUDIO</div>' + v4DedupeFmts(d.music).map(row).join('') + (v4Sheet.audioOnly ? '' : '<div class="v4-sect">VIDEO</div>' + v4DedupeFmts(d.video).map(row).join(''));
   let target = null;
   list.querySelectorAll('.v4-fmtrow').forEach(function(el){ if(el.getAttribute('data-q') === v4State.settings.defQuality) target = el; });
   if(!target) list.querySelectorAll('.v4-fmtrow').forEach(function(el){ if(el.getAttribute('data-q') === '360p') target = el; });
   if(!target && v4Sheet.audioOnly) target = list.querySelector('.v4-fmtrow');
-  if(target) target.click();
+  /* Update 226: auto-preselect sirf nishan hai —
+     download sirf user ke asal tap par shuru hota hai. */
+  if(target) v4PreselectFmt226(target);
 }
 
-function v4PickFmt(el){
+function v4PreselectFmt226(el){
   document.querySelectorAll('#v4-sheet-list .v4-fmtrow').forEach(function(x){ x.classList.remove('sel'); });
   el.classList.add('sel');
   v4Sheet.sel = {format: el.getAttribute('data-fmt'), quality: el.getAttribute('data-q') || null, nk: el.getAttribute('data-nk') || ''};
+}
+function v4PickFmt(el){
+  /* Update 226 (Item 4): seedha download page —
+     quality par tap = wahi download shuru (SnapTube
+     rawish); beech mein koi Download button nahi. */
+  v4PreselectFmt226(el);
+  v4SheetDownload();
 }
 function v4CloseSheet(){
   /* Update 181: band karna = chalti hui talaash
@@ -7508,6 +7680,10 @@ function v4CloseSheet(){
 }
 function v4SheetDownload(force){
   if(!v4Sheet.sel){ v4Toast('Pehle ek quality chunein'); return; }
+  if(v4State.config && v4State.config.toggles && v4State.config.toggles.downloads_enabled === false){ v4Toast('Downloads band hain'); return; }
+  /* Update 226 (Item 7): user khud dobara start kar
+     raha hai — is video ka delete-nishan saaf. */
+  try{ v4TombClearFor226(v4Sheet.id, ''); }catch(e){}
   /* Update 172: duplicate guard — phone par pehle se ho to
      SnapTube-style sawal; 'Phir bhi download karo' user ki
      apni marzi hai, wohi rasta aage chalta hai. */
@@ -7522,15 +7698,77 @@ function v4SheetDownload(force){
   v4StartDownload(params);
 }
 async function v4StartDownload(params){
+  /* Update 226 (Items 6+7): naya start — is video
+     ka purana delete-nishan saaf, aur server id is
+     device ki list mein mehfooz. */
+  try{ v4TombClearFor226(params && params.video_id, ''); }catch(e){}
   if(params && params.video_id) v4SeenAdd([params.video_id]);
   if(params && params.title) v4InterestAdd(params.title.replace(/[^a-zA-Z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 2; }).slice(0, 3).join(' '), 1);
   const body = Object.assign({}, params, {download_id: 'v4_' + Date.now()});
+  v4SrvMineAdd226(body.download_id);
   const r = await v4Post('/api/start-download', body);
   if(r.ok && r.data && r.data.success){ if(r.data.already){ const _rec172 = {videoId: params.video_id, title: params.title || '', quality: r.data.already_quality || params.quality || '', totalMB: r.data.already_size_mb || ''}; v4DupModal(_rec172, params.title || '', function(){ v4StartDownload(Object.assign({}, params, {force: 1})); }); return; } v4CloseSheet(); if(r.data.guest_remaining != null){ const left = Math.max(0, r.data.guest_remaining - 1); v4Toast(left > 0 ? ('Download shuru — guest ke ab ' + left + ' free downloads baqi hain') : 'Download shuru — ye akhri free download hai'); } else v4Toast('Download shuru ho gaya — Downloads me dekhein'); v4LoadDownloads(); return; }
   const d = r.data || {};
   if(d.login_required){ v4Pending = {type:'start', params:params}; v4CloseSheet(); v4OpenAuth('signin', false, d.guest_limit ? 'limit' : ''); return; }
   if(d.premium_required){ v4CloseSheet(); v4Toast('HD quality ke liye Premium chahiye'); v4Show('premium'); return; }
   v4Toast(v4FriendlyErr(d.error) || 'Download start nahi ho saka');
+}
+
+/* ---------- Update 226 (Item 7): DELETE PAKKA ----------
+   Har delete par tombstone (nishan) mehfooz hota hai.
+   Khud-kar raste (auto-retry scan, queue ki mehfooz
+   line) tomb wali cheez ko dobara NAHI late. User
+   KHUD dobara download start kare to us video ka
+   nishan saaf ho jata hai. */
+function v4Tomb226(){ try{ return JSON.parse(localStorage.getItem('pt_tomb226') || '[]'); }catch(e){ return []; } }
+function v4TombAdd226(keys){
+  try{
+    const t = v4Tomb226();
+    (keys || []).forEach(function(k){ if(k && t.indexOf(k) < 0) t.push(k); });
+    localStorage.setItem('pt_tomb226', JSON.stringify(t.slice(-300)));
+  }catch(e){}
+}
+function v4TombHas226(k){ if(!k) return false; try{ return v4Tomb226().indexOf(k) >= 0; }catch(e){ return false; } }
+function v4TombClearFor226(videoId, fileName){
+  try{
+    if(!videoId && !fileName) return;
+    const t = v4Tomb226().filter(function(k){
+      if(videoId && (k === 'v:' + videoId || k.indexOf('q:' + videoId + '|') === 0)) return false;
+      if(fileName && k === 'f:' + fileName) return false;
+      return true;
+    });
+    localStorage.setItem('pt_tomb226', JSON.stringify(t));
+  }catch(e){}
+}
+/* Server wali download is device ki pehchan (Item 6):
+   is device se shuru hui server downloads ke ids. */
+function v4SrvMine226(){ try{ return JSON.parse(localStorage.getItem('pt_srv_mine226') || '[]'); }catch(e){ return []; } }
+function v4SrvMineAdd226(id){
+  try{
+    if(!id) return;
+    const mm = v4SrvMine226();
+    if(mm.indexOf(id) < 0){ mm.push(id); localStorage.setItem('pt_srv_mine226', JSON.stringify(mm.slice(-300))); }
+  }catch(e){}
+}
+/* Update 226 (Item 6): server record Downloads mein
+   tab dikhe jab wo IS device ki ho — is device se
+   shuru hui ho; ya us ki file is phone ke Playza
+   folder mein asal maujud ho (us surat mein phone
+   wali row hi asal hai, server row nahi banti).
+   Browser mein server hi device hai — filter nahi. */
+function v4SrvVisible226(d){
+  if(!v4NativeMode()) return true;
+  if(!d) return false;
+  try{ if(v4SrvMine226().indexOf(d.downloadId) >= 0) return true; }catch(e){}
+  return false;
+}
+function v4SrvOnPhone226(d){
+  if(!d || !d.file_name) return false;
+  try{
+    const stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]');
+    for(let i = 0; i < stored.length; i++){ if(stored[i] && stored[i].fileName === d.file_name) return true; }
+  }catch(e){}
+  return false;
 }
 
 /* ---------- downloads view (unified registry — Bug #3/#9) ---------- */
@@ -7554,6 +7792,9 @@ function v4AiQueueList(live){
     const job = jobs[jk]; if(!job || !job.items) return;
     job.items.forEach(function(it, i){
       if(!it || it._st === 'deleted' || it._st === 'done') return;
+      /* Update 226 (Item 7): delete shuda item
+         mehfooz line se bhi wapas nahi ati. */
+      if(it.video_id && v4TombHas226('q:' + it.video_id + '|' + (job.quality || ''))) return;
       if(it.video_id && liveVids[it.video_id]) return;
       let st = 'waiting';
       if(it._st === 'failed') st = 'failed';
@@ -7678,7 +7919,9 @@ function v4FailQueueRowHtml187(q){
     const isS = !!v4FailSel187.set[fk];
     return '<div class="v4-dlrow' + (isS ? ' sel' : '') + '" data-lp187="fail" data-fk="' + v4Esc(fk) + '" onclick="v4FailToggle187(this)" style="cursor:pointer"><span class="v4-check' + (isS ? ' on' : '') + '">✓</span><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
   }
-  return '<div class="v4-dlrow" data-lp187="fail" data-fk="' + v4Esc(fk) + '"><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div></div>';
+  /* Update 226 (Item 10): queue ki fail row par
+     bhi Retry — job ki wahi quality par dobara. */
+  return '<div class="v4-dlrow" data-lp187="fail" data-fk="' + v4Esc(fk) + '"><span style="width:64px;text-align:center;font-size:22px">🤖</span><div class="tt"><div class="t1">' + v4Esc(q.title || '') + '</div><div class="t2">' + t2 + '</div></div><button class="v4-roundbtn teal" title="Retry" data-jk="' + v4Esc(q.jobKey) + '" data-idx="' + q.idx + '" onclick="event.stopPropagation();v4FailRestartQueue187(this.dataset.jk, Number(this.dataset.idx))">↻</button></div>';
 }
 /* Ek mehfooz-line item ka dobara start — AI folder ke
    ↻ (v4PhoneJobRetryItem) wala hi tareeqa: purani item
@@ -7894,7 +8137,10 @@ function v4PhoneRowHtml(p){
        204/208/212 ki friendly-wajah + grey diag
        lines user ko technical lagti theen. */
     t2 = '<span style="color:var(--v4danger)">Download nahi ho saki</span>';
-    btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
+    /* Update 226 (Item 10): fail row par Retry —
+       native record ki apni quality/size par seedha
+       dobara start, format page NAHI khulta. */
+    btns = '<button class="v4-roundbtn teal" title="Retry" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="retry">↻</button>';
   } else {
     t2 = 'Band kar diya';
     btns = ''; /* Update 185 (Part 4): remove sirf selection mode se */
@@ -8108,6 +8354,9 @@ function v4PhoneAct(btn){
     else if(act === 'resume' && PlayTubeApp.phoneDlResume) PlayTubeApp.phoneDlResume(id);
     else if(act === 'cancel' && PlayTubeApp.phoneDlCancel) PlayTubeApp.phoneDlCancel(id);
     else if(act === 'remove' && PlayTubeApp.phoneDlRemove) PlayTubeApp.phoneDlRemove(id);
+    /* Update 226 (Item 10): retry = wahi record,
+       wahi quality/size — seedha dobara start. */
+    else if(act === 'retry' && PlayTubeApp.phoneDlRetry){ try{ const _rp226 = (window._v4LastLive || []).filter(function(x){ return x.id === id; })[0]; if(_rp226) v4TombClearFor226(_rp226.videoId || '', _rp226.fileName || ''); }catch(e){} PlayTubeApp.phoneDlRetry(id); }
   }catch(e){}
   window._v4phSig = '';
   /* Update 207: tap ke fauran baad hi render —
@@ -8122,6 +8371,12 @@ function v4PhoneStoredDel(btn){
   v4PhoneStoredDelByKey(btn.getAttribute('data-t') || '', btn.getAttribute('data-q') || '');
 }
 function v4PhoneStoredDelByKey(t, q){
+  /* Update 226 (Item 7): is record ka nishan —
+     adopt/restore use dobara na laye. */
+  try{
+    const _sd226 = (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).filter(function(s){ return s && (s.title || '') === t && (s.quality || '') === q; })[0];
+    if(_sd226) v4TombAdd226([_sd226.videoId ? 'v:' + _sd226.videoId : '', _sd226.fileName ? 'f:' + _sd226.fileName : '', 'q:' + (_sd226.videoId || '') + '|' + q]);
+  }catch(e){}
   try{
     if(window.PlayTubeApp && PlayTubeApp.phoneDlState && PlayTubeApp.phoneDlRemove){
       const live = JSON.parse(PlayTubeApp.phoneDlState() || '[]');
@@ -8582,6 +8837,9 @@ function v4SheetRetryScan191(live){
     (live || []).forEach(function(p){
       if(!p || p.status !== 'failed' || !p.videoId) return;
       if(claims[p.id]) return;
+      /* Update 226 (Item 7): user ki delete hui
+         cheez scan dobara NAHI chalata. */
+      if(v4TombHas226('n:' + p.id) || v4TombHas226('v:' + p.videoId) || v4TombHas226('f:' + (p.fileName || ''))) return;
       const mb = parseFloat(p.totalMB);
       if(!(mb > 0) || mb >= 50) return;
       const key = p.videoId + '|' + (p.fileName || '');
@@ -8761,7 +9019,11 @@ function v4PhoneDlRender(){
     if(boxF) boxF.innerHTML = bad.map(v4PhoneRowHtml).join('') + queue.filter(function(q){ return q.st === 'failed'; }).map(v4FailQueueRowHtml187).join('');
     let doneHtml = '';
     const _fq192 = ((v4$('v4-dl-filter') || {}).value || '').toLowerCase();
-  stored.forEach(function(s){ if(s.priv) return; if(liveKeys[(s.title || '') + '|' + (s.quality || '')]) return; if(_fq192 && (s.title || '').toLowerCase().indexOf(_fq192) < 0) return; doneHtml += v4PhoneStoredRow(s); });
+  /* Update 226 (Item 6): ek hi file ki do rows
+     kabhi nahi — pehchan fileName se (phir title+
+     quality se); pehli row rehti hai. */
+  const _seenStored226 = {};
+  stored.forEach(function(s){ if(s.priv) return; if(liveKeys[(s.title || '') + '|' + (s.quality || '')]) return; const _dk226 = s.fileName ? ('f:' + s.fileName) : ('t:' + (s.title || '') + '|' + (s.quality || '')); if(_seenStored226[_dk226]) return; _seenStored226[_dk226] = 1; if(_fq192 && (s.title || '').toLowerCase().indexOf(_fq192) < 0) return; doneHtml += v4PhoneStoredRow(s); });
     boxD.innerHTML = doneHtml;
   } else {
     liveOpen218.forEach(function(p){
@@ -8828,7 +9090,7 @@ function v4Lock(on){ try{ document.body.style.overflow = on ? 'hidden' : ''; doc
 function v4DlSelectMode(){ v4DlSel.on = !v4DlSel.on; if(!v4DlSel.on) v4DlSel.set = {}; window._v4phSig = ''; v4RenderDownloads(); try{ v4PhoneDlRender(); }catch(e){} }
 function v4DlToggleSel(id){ if(v4DlSel.set[id]) delete v4DlSel.set[id]; else v4DlSel.set[id] = 1; window._v4phSig = ''; v4RenderDownloads(); try{ v4PhoneDlRender(); }catch(e){} }
 function v4DlSelectAll(){
-  const ids = (v4DlData.list || []).map(function(d){ return d.downloadId; });
+  const ids = (v4DlData.list || []).filter(function(d){ return v4SrvVisible226(d); }).map(function(d){ return d.downloadId; });
   /* Update 185 (Part 4): phone ke completed records
      bhi Select all mein (key 'ph:...'). */
   try{ (JSON.parse(localStorage.getItem('pt_phone_dl') || '[]')).forEach(function(s){ ids.push('ph:' + encodeURIComponent(s.title || '') + '|' + encodeURIComponent(s.quality || '')); }); }catch(e){}
@@ -8956,7 +9218,7 @@ function v4MenuPlay(){ const id = v4MenuId; v4CloseDlMenu(); v4PlayFile(id); }
 function v4MenuShare(){ const d = v4DlMap[v4MenuId] || {}; const id = v4MenuId; v4CloseDlMenu(); v4ShareDl(id, d.title || '', d.format || 'MP4'); }
 function v4MenuPrivate(){ const d = v4DlMap[v4MenuId] || {}; const id = v4MenuId; v4CloseDlMenu(); v4PrivToggle(id, !d.private); }
 function v4MenuDelete(){ const id = v4MenuId; v4CloseDlMenu(); v4DeleteDl(id); }
-function v4MenuRetry(el){ const vid = el.getAttribute('data-vid'); v4CloseDlMenu(); v4OpenSheet(vid); }
+function v4MenuRetry(el){ const id = v4MenuId; v4CloseDlMenu(); /* Update 226 (Item 10): menu se Retry bhi WAHI quality/size par seedha start — format page dobara nahi khulta. */ v4RetryDl(id); }
 function v4FailSectSync(){
   const a = v4$('v4-dl-failed'), b = v4$('v4-phone-failed');
   const n = (a ? a.querySelectorAll('.v4-dlrow').length : 0) + (b ? b.children.length : 0);
@@ -9271,6 +9533,21 @@ async function v4ActBulkDelete(){
      waisi ki waisi rehti hai. */
   v4ConfirmDel185(total, async function(){
   const liveById = {}; (window._v4LastLive || []).forEach(function(p){ liveById[p.id] = p; });
+  /* Update 226 (Item 7): delete ka nishan pehle —
+     koi khud-kar rasta inhen wapas na laye. */
+  const _tomb226 = [];
+  part.phone.forEach(function(pid){
+    const _tp = liveById[pid];
+    _tomb226.push('n:' + pid);
+    if(_tp){ if(_tp.videoId) _tomb226.push('v:' + _tp.videoId); if(_tp.fileName) _tomb226.push('f:' + _tp.fileName); }
+  });
+  part.queue.forEach(function(q){
+    const _qj = (window._v4PhoneJobs || {})[q.jobKey];
+    const _qi = _qj && (_qj.items || [])[q.idx];
+    if(_qi && _qi.video_id) _tomb226.push('q:' + _qi.video_id + '|' + (_qj.quality || ''));
+  });
+  part.srv.forEach(function(sid){ _tomb226.push('s:' + sid); });
+  v4TombAdd226(_tomb226);
   part.phone.forEach(function(pid){
     const p = liveById[pid];
     if(p && p.src === 'ai'){
@@ -9434,7 +9711,11 @@ function v4RenderDownloads(){
     v4DlMap[d.downloadId] = d;
     return v4DlRowHtml(d, v4DlSel.on);
   };
-  const doneList = (v4DlData.list || []).filter(function(d){ return !actIds[d.downloadId] && v4DlTypeMatch(d); });
+  /* Update 226 (Item 6): server list ab is device
+     ki pehchan par — doosre phone/account ki
+     downloads yahan 'downloaded' nahi banein gi;
+     file is phone par ho to sirf phone wali row. */
+  const doneList = (v4DlData.list || []).filter(function(d){ return !actIds[d.downloadId] && v4DlTypeMatch(d) && v4SrvVisible226(d) && !v4SrvOnPhone226(d); });
   const statsEl = v4$('v4-dl-stats');
   if(statsEl){
     const comp = doneList.filter(function(d){ return d.status === 'completed'; });
@@ -9536,8 +9817,8 @@ async function v4PauseDl(id){ await v4Post('/api/cancel-download/' + id, {}); v4
 async function v4ResumeDl(id){ const r = await v4Post('/api/resume-download/' + id, {}); if(!r.ok) v4Toast((r.data && r.data.error) || 'Resume nahi ho saka'); v4LoadDownloads(); }
 async function v4RestartDl(id){ const r = await v4Post('/api/restart-download/' + id, {}); if(r.ok && r.data && r.data.success){ v4Toast('Download dobara start ho gaya'); } else v4Toast((r.data && r.data.error) || 'Restart nahi ho saka'); v4LoadDownloads(); }
 function v4RetryDl(id){ const d = v4DlMap[id]; if(!d || !d.videoId){ v4Toast('Is video ki maloomat nahi mili'); return; } const isMusic = ['MP3','M4A'].indexOf((d.format || '').toUpperCase()) >= 0; let q = String(d.quality || ''); if(isMusic){ const m = /(\d{2,3})/.exec(q); q = m ? m[1] : '128'; } else if(!(/^\d+p$/.test(q) || /^3gp$/i.test(q))) q = '360p'; v4Toast('Dobara download shuru ho raha hai...'); v4StartDownload({video_id:d.videoId, format: isMusic ? 'mp3' : 'mp4', quality:q, title:d.title || ''}); }
-async function v4DeleteActiveDl(id){ if(!confirm('Ye downloading video delete kar dein?')) return; await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4Toast('Download delete ho gaya'); v4LoadDownloads(); }
-async function v4DeleteDl(id){ if(!confirm('Ye download delete kar dein?')) return; await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4LoadDownloads(); }
+async function v4DeleteActiveDl(id){ if(!confirm('Ye downloading video delete kar dein?')) return; v4TombAdd226(['s:' + id]); await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4Toast('Download delete ho gaya'); v4LoadDownloads(); }
+async function v4DeleteDl(id){ if(!confirm('Ye download delete kar dein?')) return; v4TombAdd226(['s:' + id]); await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4LoadDownloads(); }
 async function v4DeleteAll(){ if(!confirm('Saare downloads delete kar dein?')) return; await v4Fetch('/api/delete-all-downloads', {method:'DELETE'}); v4LoadDownloads(); v4Toast('Saare downloads delete ho gaye'); }
 function v4Tick(){
   v4Fetch('/api/download-progress').then(function(r){
@@ -13275,7 +13556,7 @@ async function v4SocialDownload(fmt){
   window._v4SocDlLock222[_lk222] = 1;
   const _rel222 = function(keep){ if(keep){ setTimeout(function(){ delete window._v4SocDlLock222[_lk222]; }, 15000); } else delete window._v4SocDlLock222[_lk222]; };
   const r = await v4Post('/api/download-social', {url:v4SocialInfo.url, format:fmt, direct_url:(v4SocialInfo.info && v4SocialInfo.info.direct_url) || '', title:(v4SocialInfo.info && v4SocialInfo.info.title) || '', thumbnail:(v4SocialInfo.info && v4SocialInfo.info.thumbnail) || ''});
-  if(r.ok && r.data && r.data.success){ _rel222(true); v4Toast('Download shuru ho gaya'); v4LoadDownloads(); v4Show('downloads'); return; }
+  if(r.ok && r.data && r.data.success){ _rel222(true); v4SrvMineAdd226(r.data.download_id); v4Toast('Download shuru ho gaya'); v4LoadDownloads(); v4Show('downloads'); return; }
   _rel222(false);
   const d = r.data || {};
   if(d.login_required){ v4Pending = {type:'social', url:v4SocialInfo.url, format:fmt}; v4OpenAuth('signin', false, d.guest_limit ? 'limit' : ''); return; }
@@ -14821,6 +15102,10 @@ function v4BackDepth218(){
     if(v4State.view === 'failed' && v4FailSel187.on) return 1;
     const ids = ['v4-cmtwrap', 'v4-filterwrap', 'v4-dlmenuwrap', 'v4-sheetwrap', 'v4-searchwrap', 'v4-shorts', 'v4-playerwrap', 'v4-card-menu198'];
     for(let i = 0; i < ids.length; i++){ const el = v4$(ids[i]); if(el && el.classList.contains('open')) return 1; }
+    /* Update 226 (Item 8): JS overlays + Empire
+       filter bhi gehrai (depth) hain. */
+    if(document.getElementById('v4-dup-modal') || document.getElementById('v4-confirmdel-ov')) return 1;
+    if(v4State.view === 'empire199' && ((v4Emp199.cat && v4Emp199.cat !== 'all') || v4Emp199.genre216 || v4Emp199.sec216 || v4Emp199.q)) return 1;
     if(v4State.view === 'home' && v4SearchState.q) return 1;
     if(v4State.view === 'drama199' && v4Emp199.epsQ216) return 2;
     if(v4State.view !== 'home') return 1;
@@ -15269,9 +15554,16 @@ def api_search():
             return jsonify(data)
 
     # Method 4: Fallback
-    data = {'items': POPULAR_VIDEOS[:max_results]}
-    _enrich_channels(data.get('items'))
-    return jsonify(data)
+    # Update 226 (Item 1): asal search par POPULAR wali
+    # tayyar list KABHI nahi — wo is search ka natija hi
+    # nahi (user ko lagta tha cheez gayab ho gayi). Khali
+    # jawab behtar hai: app phone wale raste se asal
+    # natija le ayegi. Popular sirf trending par.
+    if 'trend' in query.lower():
+        data = {'items': POPULAR_VIDEOS[:max_results]}
+        _enrich_channels(data.get('items'))
+        return jsonify(data)
+    return jsonify({'items': []})
 
 
 # ============ INFINITE FEED (Update 33) ============
@@ -16144,6 +16436,14 @@ def api_feed():
     # sort=date (nayi pehle), min_dur (lambi videos wala filter)
     _seen_ids = set(x for x in (request.args.get('seen', '') or '')
                     .split(',') if x)
+    # Update 226 (Item 1): asal search (exact=1) par
+    # seen-filter NAHI — user jo dhoondh raha hai wo
+    # pehle dekhi hui ho tab bhi lazmi aye (device
+    # saboot: Ruposh pehli search mein ayi, seen mein
+    # jane ke baad doosri search se gayab ho gayi).
+    # Browse/trending par seen rawish pehle ki tarah.
+    if (request.args.get('exact', '') or '') == '1':
+        _seen_ids = set()
     _sort = (request.args.get('sort', '') or '').strip().lower()
     try:
         _min_dur = int(request.args.get('min_dur', 0))
@@ -18558,7 +18858,7 @@ def download_in_background(video_id, format_type, quality, download_id, user_id=
 
     # Unified registry (Bug #3): failed downloads bhi usi store me jate
     # hain jahan se Downloads page padhta hai.
-    if download_id not in downloaded_files:
+    if download_id not in downloaded_files and download_id not in _dl_gone226:
         _meta = download_meta.get(download_id, {})
         downloaded_files[download_id] = {
             'downloadId': download_id, 'videoId': video_id,
@@ -19026,6 +19326,7 @@ def clear_history():
 
 @app.route('/api/download-progress')
 def get_download_progress():
+    _dl_janitor226()  # Update 226: delete shuda ids progress mein bhi nahi
     merged = {}
     for _did, _st in download_progress.items():
         _m = dict(download_meta.get(_did, {}))
@@ -19276,6 +19577,8 @@ def get_downloads_list():
     scope = request.args.get('scope')
     if scope == 'private' and not session.get('pt_private'):
         return jsonify({"downloads": [], "locked": True})
+    # Update 226 (Item 7): delete shuda ids pehle saaf.
+    _dl_janitor226()
     downloads = []
     for download_id, info in downloaded_files.items():
         is_priv = bool(info.get('private'))
@@ -19294,6 +19597,9 @@ def get_downloads_list():
             'error': info.get('error'),
             'private': is_priv,
             'file_size': info.get('file_size', 0),
+            # Update 226 (Item 6): file ka naam — app is
+            # se pehchanta hai ke file is phone par hai.
+            'file_name': os.path.basename(info.get('file_path') or ''),
             'thumbnail': info.get('thumbnail', ''),
             'timestamp': info.get('timestamp', datetime.now().isoformat())
         })
@@ -19442,6 +19748,10 @@ def api_downloads_private():
 
 @app.route('/api/delete-download/<download_id>', methods=['DELETE'])
 def delete_download(download_id):
+    # Update 226 (Item 7): delete ka pakka nishan —
+    # ye id ab dobara list/progress mein nahi ayegi.
+    _dl_gone226.add(download_id)
+    _dl_gone_save226()
     # Update 69: chalti hui (downloading/paused) download bhi delete —
     # cancel+deleted flag se thread ruk jata hai, progress/meta aur
     # aadhi (.part) file bhi saaf hoti hai.
@@ -19826,14 +20136,23 @@ def api_formats(video_id):
         return round(total / (1024 * 1024), 1)
 
     def _fmt_size_est(fmt):
-        # (mb, is_est): asal filesize ho to wahi; warna tbr
-        # (kbps) x duration se andaza — row khali nahi rehti.
-        vs = fmt.get('filesize') or fmt.get('filesize_approx')
+        # (mb, is_est): asal filesize ho to wahi aur
+        # est=False; filesize_approx ANDAZA hai —
+        # Update 226 (Item 2): use 'asal' kehna band,
+        # est=True lazmi (approx har extraction mein
+        # badal sakta tha — sizes ghoomne ki ek wajah).
+        vs = fmt.get('filesize')
         if vs:
             total = vs
             if fmt.get('acodec') in (None, 'none') and best_audio_size:
                 total += best_audio_size
             return round(total / (1024 * 1024), 1), False
+        vs = fmt.get('filesize_approx')
+        if vs:
+            total = vs
+            if fmt.get('acodec') in (None, 'none') and best_audio_size:
+                total += best_audio_size
+            return round(total / (1024 * 1024), 1), True
         tbr = fmt.get('tbr') or fmt.get('vbr') or 0
         if fmt.get('acodec') in (None, 'none') and best_audio:
             tbr = tbr + (best_audio.get('tbr') or best_audio.get('abr') or 128)
@@ -19875,7 +20194,8 @@ def api_formats(video_id):
     for br in (70, 128, 160, 320):
         est = round(duration * br * 1000 / 8 / (1024 * 1024), 1) if duration else None
         music_group.append({'label': f'MP3 ({br}K)', 'format': 'mp3',
-                            'quality': str(br), 'size_mb': est})
+                            'quality': str(br), 'size_mb': est,
+                            'size_est': True})
 
     return jsonify({
         'video_id': video_id,
@@ -25466,7 +25786,7 @@ def api_empire_list216():
 def api_empire_drama216(slug):
     d = _emp216_detail(slug, private=False)
     if not d:
-        return jsonify({'success': False, 'error': 'Drama nahi mila'})
+        return jsonify({'success': False, 'error': 'Ye title abhi available nahi hai'})
     out = dict(d['slim'])
     out['info'] = d['info']
     out['story'] = d['story']
