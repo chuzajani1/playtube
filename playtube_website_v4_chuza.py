@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 133  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 134  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -13068,6 +13068,11 @@ function v4SocialPhoneResult(jsonStr){
   const w = window._v4SocialWait; window._v4SocialWait = null;
   const box = v4$('v4-social-result'); if(!box || !w) return;
   let d = null; try{ d = jsonStr ? JSON.parse(jsonStr) : null; }catch(e){}
+  /* Update 224 (Item 2): save-time fresh re-resolve
+     ka intezar yahin pura hota hai — natija usi
+     wade ko bhi milta hai jo download wala flow
+     kar raha hai. */
+  if(window._v4SocRe224){ const _rr224 = window._v4SocRe224; window._v4SocRe224 = null; try{ _rr224(d); }catch(e){} }
   /* Update 219 (Item 1): login wall — platform ka apna
      login page app ke andar khule ga; login ke baad
      resolve khud dobara chalegi. */
@@ -13084,7 +13089,14 @@ function v4SocialPhoneResult(jsonStr){
     box.innerHTML = '<p class="v4-muted">' + v4Esc(w.srvErr || 'Video nahi mil saki') + '</p>';
     return;
   }
-  v4SocialPhone = {url:w.url, video:d.video || '', image:d.image || '', isImage:!!d.isImage, title:d.title || '', thumb:d.thumb || ''};
+  /* Update 224 (Item 1): tamam candidate media
+     URLs mehfooz (gehri pakar) — pehla na chale
+     to doosra; native ki di hui tartib (page ne
+     jo asal chalaya, wahi pehle) barqarar. */
+  let _cands224 = [];
+  if(d.cands && d.cands.length){ for(let _ci = 0; _ci < d.cands.length; _ci++){ const _cu = String(d.cands[_ci] || ''); if(_cu && _cands224.indexOf(_cu) < 0) _cands224.push(_cu); } }
+  if(d.video && _cands224.indexOf(d.video) < 0) _cands224.push(d.video);
+  v4SocialPhone = {url:w.url, video:d.video || '', image:d.image || '', isImage:!!d.isImage, title:d.title || '', thumb:d.thumb || '', cands:_cands224};
   box.innerHTML = '<div class="v4-dlrow">' + (d.thumb ? '<img src="' + v4Esc(d.thumb) + '" onerror="this.style.opacity=0.25">' : '<span style="width:64px;text-align:center;font-size:22px">🎬</span>') + '<div class="tt"><div class="t1">' + v4Esc(d.title || (d.isImage ? 'Picture' : 'Video')) + '</div><div class="t2">' + v4Esc(v4SocialPlatformName(w.url)) + ' • Phone se mili</div></div></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="v4-bigbtn" style="margin-top:4px" onclick="v4SocialPhoneDl()">' + (d.isImage ? '🖼 Picture Download' : '⬇ Video Download') + '</button></div>';
 }
@@ -13105,38 +13117,101 @@ function v4SocialLoginDone219(url, ok){
   if(box) box.innerHTML = '<div class="v4-dlrow"><span style="width:64px;text-align:center;font-size:22px">🔗</span><div class="tt"><div class="t1">' + v4Esc(v4SocialPlatformName(url)) + ' video</div><div class="t2">Info aa rahi hai...</div></div></div>';
   v4SocialPhoneKick(url, '', false);
 }
-function v4SocialPhoneDl(){
-  if(!v4SocialPhone) return;
-  if(!v4GuestGate()){ v4OpenAuth('signin', false, 'limit'); v4Toast('Guest limit khatam — pehle account banayein'); return; }
-  let t = (v4SocialPhone.title || (v4SocialPhone.isImage ? 'picture' : 'video')).replace(/[\/:*?"<>|]/g, ' ').trim().slice(0, 80);
-  if(!t) t = v4SocialPhone.isImage ? 'playza_picture' : 'playza_video';
-  const media = v4SocialPhone.isImage ? v4SocialPhone.image : v4SocialPhone.video;
-  if(!media){ v4Toast('Download shuru nahi ho saka'); return; }
-  let ext = '.mp4';
-  if(v4SocialPhone.isImage){ const em = String(media).split('?')[0].match(/\.(jpg|jpeg|png|webp)$/i); ext = em ? ('.' + em[1].toLowerCase()) : '.jpg'; }
-  /* Update 222 (Item 1): asal rasta ab PDl engine
-     hai (socialDlStart222) — Downloads mein record
-     + live progress ke sath; "started" sirf tab jab
-     record asal mein ban jaye. Item 3: confirmed
-     start ke baad Downloads wala page khulta hai. */
-  if(window.PlayTubeApp && PlayTubeApp.socialDlStart222){
-    let _id222 = '';
-    try{ _id222 = PlayTubeApp.socialDlStart222(JSON.stringify({url:media, ref:v4SocialPhone.url || '', title:t, file:t + ext, thumb:(v4SocialPhone.thumb || (v4SocialPhone.isImage ? media : '')), img:v4SocialPhone.isImage ? 1 : 0})) || ''; }catch(e){ _id222 = ''; }
-    if(_id222){
-      v4Toast('Download shuru ho gaya');
-      try{ v4PhoneDlRender(); }catch(e){}
-      v4Show('downloads');
-      return;
-    }
-    v4Toast('Download shuru nahi ho saka');
-    return;
+/* Update 224 (Item 3): fail ki wajah support
+   store mein likhne ka ek hi rasta. */
+function v4SocErr224(what){
+  try{ if(window.PlayTubeApp && PlayTubeApp.socialErrSet222) PlayTubeApp.socialErrSet222(String(what).slice(0, 130)); }catch(e){}
+}
+/* Update 224 (Item 2): ek candidate ko PDl engine
+   par start karne ki koshish — kamyab par record
+   id, warna ''. Nakami par native apni wajah
+   pehle hi record kar chuka hota hai (ERR: wali
+   wapsi ke sath). */
+function v4SocTryStart224(media, t, ext){
+  try{
+    const r = PlayTubeApp.socialDlStart222(JSON.stringify({url:media, ref:v4SocialPhone.url || '', title:t, file:t + ext, thumb:(v4SocialPhone.thumb || (v4SocialPhone.isImage ? media : '')), img:v4SocialPhone.isImage ? 1 : 0})) || '';
+    if(r && String(r).indexOf('ERR:') !== 0) return String(r);
+  }catch(e){}
+  return '';
+}
+/* Update 224 (Item 1/2): is waqt ke tamam
+   candidate media URLs, tartib ke sath. */
+function v4SocCands224(){
+  let list = [];
+  if(v4SocialPhone){
+    if(v4SocialPhone.cands && v4SocialPhone.cands.length) list = v4SocialPhone.cands.slice();
+    const prim = v4SocialPhone.isImage ? v4SocialPhone.image : v4SocialPhone.video;
+    if(prim && list.indexOf(prim) < 0) list.push(prim);
   }
-  /* Purana APK (bridge nahi): 220 wala saveNamed
-     rasta fallback ke tor par barqarar. */
-  let _sr220 = 'err';
-  try{ _sr220 = (PlayTubeApp.saveNamedRef ? PlayTubeApp.saveNamedRef(media, t + ext, v4SocialPhone.url || '') : PlayTubeApp.saveNamed(media, t + ext)); }catch(e){ _sr220 = 'err'; }
-  if(_sr220 == null || _sr220 === 'ok'){ v4Toast('Download shuru ho gaya — Downloads me dekhein'); v4Show('downloads'); }
-  else { v4Toast('Download shuru nahi ho saka'); try{ if(PlayTubeApp.socialErrSet222) PlayTubeApp.socialErrSet222('Social save: start nahi hua'); }catch(e){} }
+  return list.filter(function(u){ return !!u; });
+}
+/* Update 224 (Item 2): fresh resolve ka wada —
+   natija v4SocialPhoneResult ke hook se milta
+   hai (gehri pakar ke sath dobara resolve). */
+function v4SocReResolve224(){
+  return new Promise(function(res){
+    if(!(window.PlayTubeApp && PlayTubeApp.socialPageInfo)){ res(null); return; }
+    let done = false;
+    window._v4SocRe224 = function(d){ if(!done){ done = true; res(d); } };
+    setTimeout(function(){ if(!done){ done = true; window._v4SocRe224 = null; res(null); } }, 45000);
+    try{ v4SocialPhoneKick(v4SocialPhone.url, '', false); }
+    catch(e){ if(!done){ done = true; window._v4SocRe224 = null; res(null); } }
+  });
+}
+/* Update 224 (Item 2): EK TAP MEIN CONFIRM —
+   candidates ek ek karke try; media khali ho ya
+   sab fail hon to fail dene se pehle KHUD ek
+   fresh re-resolve, phir naye candidates par
+   dobara try. Sirf sab kuch fail ho tab hi fail
+   message — aur wajah har surat mein record
+   (Item 3, guest gate ke ilawa). */
+async function v4SocialPhoneDl(){
+  if(!v4SocialPhone) return;
+  if(window._v4SocDlBusy224) return;
+  if(!v4GuestGate()){ v4OpenAuth('signin', false, 'limit'); v4Toast('Guest limit khatam — pehle account banayein'); return; }
+  window._v4SocDlBusy224 = true;
+  try{
+    const hasBridge = !!(window.PlayTubeApp && PlayTubeApp.socialDlStart222);
+    for(let round = 0; round < 2; round++){
+      let t = (v4SocialPhone.title || (v4SocialPhone.isImage ? 'picture' : 'video')).replace(/[\\/:*?\"<>|]/g, ' ').trim().slice(0, 80);
+      if(!t) t = v4SocialPhone.isImage ? 'playza_picture' : 'playza_video';
+      const cands = v4SocCands224();
+      for(let ci = 0; ci < cands.length; ci++){
+        const media = cands[ci];
+        let ext = '.mp4';
+        if(v4SocialPhone.isImage){ const em = String(media).split('?')[0].match(/\.(jpg|jpeg|png|webp)$/i); ext = em ? ('.' + em[1].toLowerCase()) : '.jpg'; }
+        else { const vm = String(media).split('?')[0].match(/\.(mp4|webm|mkv|mov)$/i); if(vm) ext = '.' + vm[1].toLowerCase(); }
+        if(hasBridge){
+          const id = v4SocTryStart224(media, t, ext);
+          if(id){
+            v4Toast('Download shuru ho gaya');
+            try{ v4PhoneDlRender(); }catch(e){}
+            v4Show('downloads');
+            return;
+          }
+        } else {
+          /* Purana APK (bridge nahi): 220 wala
+             saveNamed rasta fallback. */
+          let _sr220 = 'err';
+          try{ _sr220 = (PlayTubeApp.saveNamedRef ? PlayTubeApp.saveNamedRef(media, t + ext, v4SocialPhone.url || '') : PlayTubeApp.saveNamed(media, t + ext)); }catch(e){ _sr220 = 'err'; }
+          if(_sr220 == null || _sr220 === 'ok'){ v4Toast('Download shuru ho gaya — Downloads me dekhein'); v4Show('downloads'); return; }
+        }
+      }
+      if(round === 0){
+        v4Toast('Ek lamha — dobara try ho raha hai');
+        const d2 = await v4SocReResolve224();
+        if(d2 && d2.login){ v4SocErr224('Social save: re-resolve par login manga gaya'); v4Toast('Download shuru nahi ho saka'); return; }
+        if(!d2 || (!d2.video && !d2.image && !(d2.cands && d2.cands.length))){ break; }
+        /* v4SocialPhoneResult ne v4SocialPhone ko
+           naye candidates ke sath taza kar diya
+           hai — doosra round unhi par chalega. */
+      }
+    }
+    v4SocErr224(v4SocCands224().length ? 'Social save: koi media link start nahi hua (sab candidates fail)' : 'Social save: media link nahi mila (re-resolve ke baad bhi)');
+    v4Toast('Download shuru nahi ho saka');
+  } finally {
+    window._v4SocDlBusy224 = false;
+  }
 }
 async function v4SocialDownload(fmt){
   if(!v4SocialInfo) return;
