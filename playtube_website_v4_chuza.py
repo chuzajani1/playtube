@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 131  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 132  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -2577,7 +2577,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <div id="v4-player-title" style="flex:1;font-size:13.5px;font-weight:600"></div>
       <button class="v4-iconbtn" onclick="v4ClosePlayer()">✕</button>
     </div>
-    <video id="v4-filevideo" controls playsinline style="width:100%;max-height:64vh;border-radius:12px;background:#000"></video>
+    <video id="v4-filevideo" controls controlsList="nodownload" playsinline style="width:100%;max-height:64vh;border-radius:12px;background:#000"></video>
   </div>
 </div>
 
@@ -7832,7 +7832,9 @@ function v4PhoneRowHtml(p){
      POSTER (portrait, gol kone) — mobile-emoji sirf
      tab jab poster hi na ho. Baqi items purane
      rawaj par. */
-  const th = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>');
+  /* Update 222 (Item 4): social item par bhi asal
+     pic — record ka info-card thumbnail. */
+  const th = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : ((p.soc && p.socThumb) ? '<img loading="lazy" src="' + v4Esc(p.socThumb) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>'));
   let t2 = '', btns = '';
   const pid = v4Esc(p.id || '');
   /* Update 215 (Item 4): is row ki kul size —
@@ -8029,11 +8031,36 @@ function v4DlDate220(ts){
   const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   return d.getDate() + ' ' + M[d.getMonth()] + ' ko download hui';
 }
+/* Update 222 (Item 4): frame-grab ka JS hissa —
+   jis video file ki pic record/source se na mili
+   ho, us ka frame native se lo (session cache ke
+   sath; native apni file cache bhi rakhta hai). */
+function v4FrameThumb222(fileName){
+  if(!fileName) return '';
+  window._v4FrameCache222 = window._v4FrameCache222 || {};
+  if(Object.prototype.hasOwnProperty.call(window._v4FrameCache222, fileName)) return window._v4FrameCache222[fileName];
+  let u = '';
+  try{ if(window.PlayTubeApp && PlayTubeApp.frameThumb222) u = PlayTubeApp.frameThumb222(fileName) || ''; }catch(e){ u = ''; }
+  window._v4FrameCache222[fileName] = u;
+  return u;
+}
 function v4PhoneStoredRow(s){
   /* Update 207: mukammal Empire item par bhi wahi
      asal poster jo download ke waqt record par
      mehfooz hua tha. */
-  const th = (s.emp && s.poster) ? '<img loading="lazy" src="' + v4Esc(s.poster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="">' : (s.videoId ? v4Img(s.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>');
+  /* Update 222 (Item 4): thumbnail ki zamanat ki
+     tartib AB sab rows par — record ki pic (Empire
+     poster / social thumbnail dono s.poster mein
+     ate hain) -> source ki pic (YouTube videoId)
+     -> phone par file se frame-grab. Grey/emoji
+     sirf tab jab teeno na hon. */
+  let th;
+  if(s.poster) th = '<img loading="lazy" src="' + v4Esc(s.poster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="">';
+  else if(s.videoId) th = v4Img(s.videoId);
+  else {
+    const _fu222 = /\.(mp4|mkv|webm|mov|3gp)$/i.test(s.fileName || '') ? v4FrameThumb222(s.fileName) : '';
+    th = _fu222 ? '<img src="' + _fu222 + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="">' : '<span style="width:64px;text-align:center;font-size:22px">📱</span>';
+  }
   /* Update 220 (Item 6): '✓ Phone ke Playza
      folder mein hai' wala default jumla khatam
      (user ko fazool laga) — meta ka teesra hissa
@@ -8634,6 +8661,19 @@ function v4PhoneDlRender(){
      aam Done list s.priv wali pehle hi chhodti
      hai). */
   const liveOpen218 = live.filter(function(p){ return !p.empPriv; });
+  /* Update 222 (Item 6): social record fail ho to
+     asal wajah support store mein mehfooz (About
+     page par dikhe gi) — har record ki sirf ek
+     dafa; aam UI mein koi techy text nahi ata. */
+  try{
+    window._v4SocErrSeen222 = window._v4SocErrSeen222 || {};
+    live.forEach(function(p){
+      if(p && p.soc && p.status === 'failed' && !window._v4SocErrSeen222[p.id]){
+        window._v4SocErrSeen222[p.id] = 1;
+        if(window.PlayTubeApp && PlayTubeApp.socialErrSet222) PlayTubeApp.socialErrSet222('Social download fail: ' + String(p.rdiag || p.error || 'wajah nahi mili').slice(0, 110));
+      }
+    });
+  }catch(e){}
   window._v4PrivLive218 = live.filter(function(p){ return p.empPriv; });
   let stored = []; try{ stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
   let changed = false;
@@ -8651,6 +8691,10 @@ function v4PhoneDlRender(){
       /* Update 207: poster bhi stored record mein —
          Done list ki row par asal pic isi se ati hai. */
       if(_ex202 && p.empPoster && !_ex202.poster){ _ex202.poster = p.empPoster; changed = true; }
+      /* Update 222 (Item 4): social record ka
+         thumbnail bhi stored poster ban jata hai. */
+      if(_ex202 && p.socThumb && !_ex202.poster){ _ex202.poster = p.socThumb; changed = true; }
+      if(_ex202 && p.soc && !_ex202.soc){ _ex202.soc = 1; changed = true; }
       /* Update 218 (Item 8): purana stored record
          priv jhande ke baghair ban gaya ho to ab
          laga do — aam Done list se foran gayab. */
@@ -8664,7 +8708,7 @@ function v4PhoneDlRender(){
          callback se ata tha — app mar jaye to
          convert ka koi nishan hi nahi bachta tha. */
       if(_ex202 && p.emp && p.error && !_ex202.empErr){ _ex202.empErr = p.error; _ex202.empDiag = p.cdiag || ''; changed = true; }
-      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || '', priv: p.empPriv ? 1 : 0}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; /* Update 213: Empire ki mukammal download bhi USI guest ginati mein — is ki videoId nahi hoti, is liye fileName hi is ki pakki pehchan hai (har drama+episode+quality ki alag file). Pehle '' jata tha aur v4GuestPhoneDone fauran wapas ho jati thi — Empire ki ginati kabhi lagti hi nahi thi. */ if(!p.already) v4GuestPhoneDone(p.videoId || (p.emp ? (p.fileName || '') : '')); }
+      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || p.socThumb || '', soc: p.soc ? 1 : 0, priv: p.empPriv ? 1 : 0}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; /* Update 213: Empire ki mukammal download bhi USI guest ginati mein — is ki videoId nahi hoti, is liye fileName hi is ki pakki pehchan hai (har drama+episode+quality ki alag file). Pehle '' jata tha aur v4GuestPhoneDone fauran wapas ho jati thi — Empire ki ginati kabhi lagti hi nahi thi. */ if(!p.already) v4GuestPhoneDone(p.videoId || ((p.emp || p.soc) ? (p.fileName || '') : '')); }
     }
   });
   if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 50))); }catch(e){} }
@@ -8817,12 +8861,23 @@ function v4DlRowHtml(d, selOn){
   const isMusic = ['MP3','M4A'].indexOf((d.format || '').toUpperCase()) >= 0;
   const failed = d.status === 'failed';
   const playAttr = failed ? '' : ' data-id="' + d.downloadId + '" onclick="v4PlayFile(this.dataset.id)"';
-  const thumb = '<div class="v4-dlthumb' + (isMusic ? ' music' : '') + '"' + playAttr + '>' + (vid ? v4Img(vid) : '') + (failed ? '' : '<span class="v4-playdot">▶</span>') + '</div>';
+  /* Update 222 (Item 4): asal pic pehle record ke
+     thumbnail se (social records info card ki pic
+     carry karte hain); YouTube wala rasta sirf tab
+     jab asal YouTube videoId ho — social ki
+     downloadId par v4Img ghalat pic banata tha,
+     is liye wahan grey placeholder reh jata tha. */
+  const _isSoc222 = !!(d.platform && d.platform !== 'YouTube');
+  const thumb = '<div class="v4-dlthumb' + (isMusic ? ' music' : '') + '"' + playAttr + '>' + (d.thumbnail ? '<img src="' + v4Esc(d.thumbnail) + '" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">' : (!_isSoc222 && vid ? v4Img(vid) : '')) + (failed ? '' : '<span class="v4-playdot">▶</span>') + '</div>';
   /* Update 218: server fail row par bhi sirf saaf
      line — d.error (asal wajah) row par NAHI. */
+  /* Update 222 (Item 4): meta mein date wala hissa
+     bhi — baqi (phone) rows wali hi rawish:
+     quality • size • "5 Dec ko download hui"
+     (record ke timestamp se; na ho to hissa nahi). */
   const meta = failed
     ? '<div class="v4-dlmeta" style="color:var(--v4danger)">Download nahi ho saki</div>'
-    : '<div class="v4-dlmeta">' + v4Esc([d.quality || d.format || '', v4MB(d.file_size)].filter(Boolean).join(' • ')) + '</div>';
+    : '<div class="v4-dlmeta">' + v4Esc([d.quality || d.format || '', v4MB(d.file_size), v4DlDate220(d.timestamp ? Date.parse(d.timestamp) : 0)].filter(Boolean).join(' • ')) + '</div>';
   const info = '<div class="v4-dlinfo"' + playAttr + '><div class="v4-dltitle">' + v4Esc(d.title || '') + '</div>' + meta + '</div>';
   /* Update 187 (Part C): Failed page par server ki fail
      rows FailSel se paint hoti hain (ye rows sirf wahin
@@ -8840,6 +8895,16 @@ function v4PlayFile(id){
   const d = v4DlMap[id] || {};
   v4$('v4-player-title').textContent = d.title || '';
   const vid = v4$('v4-filevideo');
+  /* Update 222 (Item 5): ye player SIRF pehle se
+     downloaded file chalata hai — is ke menu mein
+     Download option fazool hai. controlsList
+     (HTML wali rok) ke sath long-press wala
+     context menu bhi band: Download wahan se bhi
+     nahi ayega. */
+  try{
+    vid.setAttribute('controlsList', 'nodownload');
+    if(!vid._v4NoCtx222){ vid._v4NoCtx222 = 1; vid.addEventListener('contextmenu', function(e){ e.preventDefault(); }); }
+  }catch(e){}
   vid.src = '/api/download-file/' + id + '?play=1';
   v4$('v4-playerwrap').classList.add('open'); v4Lock(true);
   if(vid.play){ const p = vid.play(); if(p && p.catch) p.catch(function(){}); }
@@ -8937,7 +9002,7 @@ function v4DlMiniRow(a){
        Downloading page par poster tha. Ab yahan bhi
        wahi empPoster (54x76); poster na ho tab hi
        purana rasta. */
-    const _th208 = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>');
+    const _th208 = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : ((p.soc && p.socThumb) ? '<img loading="lazy" src="' + v4Esc(p.socThumb) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>'));
     return '<div class="v4-dlrow" data-prow="' + v4Esc(p.id || '') + '">' + _th208 + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div><div class="v4-bar"><i data-pdbar style="width:' + pct + '%"></i></div><div class="t2">' + meta + '</div></div></div>';
   }
   if(a.kind === 'srv'){
@@ -9410,8 +9475,29 @@ function v4AutoSaveOnce(){
   (v4DlData.list || []).forEach(function(it){
     if(!it || it.status !== 'completed' || !it.downloadId || it.private) return;
     if(saved[it.downloadId]) return;
+    /* Update 222 (Item 2): exclusivity ka asal
+       gate ab NATIVE claim store hai (file/source
+       ki pehchan par) — localStorage sirf backup
+       parat hai. 'done' mile to hamesha ke liye
+       skip; 'busy' mile to is render par skip
+       (save kisi aur koshish ke paas hai); 'go'
+       mile to save SIRF is koshish ki hai. */
+    const _hasClaim222 = !!(PlayTubeApp.saveClaim222 && PlayTubeApp.saveClaimDone222);
+    const _ckId222 = 'id:' + it.downloadId;
+    const _ckF222 = 'f:' + v4SaveFileName(it);
+    if(_hasClaim222){
+      let _c1 = 'go', _c2 = 'go';
+      try{ _c1 = PlayTubeApp.saveClaim222(_ckId222); _c2 = PlayTubeApp.saveClaim222(_ckF222); }catch(e){ _c1 = 'go'; _c2 = 'go'; }
+      if(_c1 === 'done' || _c2 === 'done'){ saved[it.downloadId] = now; return; }
+      if(_c1 === 'busy' || _c2 === 'busy') return;
+    }
     saved[it.downloadId] = now;
-    if(!v4AutoSaveBase) return; /* pehli list = purani downloads, inhe auto-save nahi karna */
+    if(!v4AutoSaveBase){ if(_hasClaim222){ try{ PlayTubeApp.saveClaimDone222(_ckId222, false); PlayTubeApp.saveClaimDone222(_ckF222, false); }catch(e){} } return; } /* pehli list = purani downloads, inhe auto-save nahi karna */
+    /* Anchor fallback SIRF tab jab native save na
+       hua ho — aur ye is koshish ke andar hi hai
+       (claim apne paas 'busy'), is liye doosri copy
+       nahi banti; native save kamyab ho to fallback
+       kabhi nahi chalta. */
     if(!v4PhoneSave(it)){
       try{
         const a = document.createElement('a');
@@ -9419,6 +9505,7 @@ function v4AutoSaveOnce(){
         document.body.appendChild(a); a.click(); a.remove();
       }catch(e){}
     }
+    if(_hasClaim222){ try{ PlayTubeApp.saveClaimDone222(_ckId222, true); PlayTubeApp.saveClaimDone222(_ckF222, true); }catch(e){} }
     if(PlayTubeApp.notifyDone){ try{ PlayTubeApp.notifyDone(it.title || 'Video'); }catch(e){} }
     v4Toast('📥 Auto-save: ' + (it.title || 'Video'));
   });
@@ -12997,7 +13084,7 @@ function v4SocialPhoneResult(jsonStr){
     box.innerHTML = '<p class="v4-muted">' + v4Esc(w.srvErr || 'Video nahi mil saki') + '</p>';
     return;
   }
-  v4SocialPhone = {url:w.url, video:d.video || '', image:d.image || '', isImage:!!d.isImage, title:d.title || ''};
+  v4SocialPhone = {url:w.url, video:d.video || '', image:d.image || '', isImage:!!d.isImage, title:d.title || '', thumb:d.thumb || ''};
   box.innerHTML = '<div class="v4-dlrow">' + (d.thumb ? '<img src="' + v4Esc(d.thumb) + '" onerror="this.style.opacity=0.25">' : '<span style="width:64px;text-align:center;font-size:22px">🎬</span>') + '<div class="tt"><div class="t1">' + v4Esc(d.title || (d.isImage ? 'Picture' : 'Video')) + '</div><div class="t2">' + v4Esc(v4SocialPlatformName(w.url)) + ' • Phone se mili</div></div></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="v4-bigbtn" style="margin-top:4px" onclick="v4SocialPhoneDl()">' + (d.isImage ? '🖼 Picture Download' : '⬇ Video Download') + '</button></div>';
 }
@@ -13027,21 +13114,51 @@ function v4SocialPhoneDl(){
   if(!media){ v4Toast('Download shuru nahi ho saka'); return; }
   let ext = '.mp4';
   if(v4SocialPhone.isImage){ const em = String(media).split('?')[0].match(/\.(jpg|jpeg|png|webp)$/i); ext = em ? ('.' + em[1].toLowerCase()) : '.jpg'; }
-  /* Update 220 (Fix 2): saveNamed ab asal status
-     deta hai — success toast SIRF confirmed start
-     par; purana APK (void return) par purana
-     behavior (undefined = start mana jata hai). */
+  /* Update 222 (Item 1): asal rasta ab PDl engine
+     hai (socialDlStart222) — Downloads mein record
+     + live progress ke sath; "started" sirf tab jab
+     record asal mein ban jaye. Item 3: confirmed
+     start ke baad Downloads wala page khulta hai. */
+  if(window.PlayTubeApp && PlayTubeApp.socialDlStart222){
+    let _id222 = '';
+    try{ _id222 = PlayTubeApp.socialDlStart222(JSON.stringify({url:media, ref:v4SocialPhone.url || '', title:t, file:t + ext, thumb:(v4SocialPhone.thumb || (v4SocialPhone.isImage ? media : '')), img:v4SocialPhone.isImage ? 1 : 0})) || ''; }catch(e){ _id222 = ''; }
+    if(_id222){
+      v4Toast('Download shuru ho gaya');
+      try{ v4PhoneDlRender(); }catch(e){}
+      v4Show('downloads');
+      return;
+    }
+    v4Toast('Download shuru nahi ho saka');
+    return;
+  }
+  /* Purana APK (bridge nahi): 220 wala saveNamed
+     rasta fallback ke tor par barqarar. */
   let _sr220 = 'err';
   try{ _sr220 = (PlayTubeApp.saveNamedRef ? PlayTubeApp.saveNamedRef(media, t + ext, v4SocialPhone.url || '') : PlayTubeApp.saveNamed(media, t + ext)); }catch(e){ _sr220 = 'err'; }
-  if(_sr220 == null || _sr220 === 'ok') v4Toast('Download shuru ho gaya — Downloads me dekhein');
-  else v4Toast('Download shuru nahi ho saka');
+  if(_sr220 == null || _sr220 === 'ok'){ v4Toast('Download shuru ho gaya — Downloads me dekhein'); v4Show('downloads'); }
+  else { v4Toast('Download shuru nahi ho saka'); try{ if(PlayTubeApp.socialErrSet222) PlayTubeApp.socialErrSet222('Social save: start nahi hua'); }catch(e){} }
 }
 async function v4SocialDownload(fmt){
   if(!v4SocialInfo) return;
-  const r = await v4Post('/api/download-social', {url:v4SocialInfo.url, format:fmt, direct_url:(v4SocialInfo.info && v4SocialInfo.info.direct_url) || '', title:(v4SocialInfo.info && v4SocialInfo.info.title) || ''});
-  if(r.ok && r.data && r.data.success){ v4Toast('Download shuru ho gaya — Downloads me dekhein'); v4LoadDownloads(); return; }
+  /* Update 222 (Item 2): in-flight guard — ek
+     URL+format par ek hi darkhwast; double-tap ya
+     pending-resume ka dobara fire doosra download
+     NAHI banata (server par dedupe is ka backstop
+     hai). Lock kamyabi par 15s rehta hai, nakami
+     par foran khul jata hai taake retry ho sake. */
+  window._v4SocDlLock222 = window._v4SocDlLock222 || {};
+  const _lk222 = (v4SocialInfo.url || '') + '|' + fmt;
+  if(window._v4SocDlLock222[_lk222]) return;
+  window._v4SocDlLock222[_lk222] = 1;
+  const _rel222 = function(keep){ if(keep){ setTimeout(function(){ delete window._v4SocDlLock222[_lk222]; }, 15000); } else delete window._v4SocDlLock222[_lk222]; };
+  const r = await v4Post('/api/download-social', {url:v4SocialInfo.url, format:fmt, direct_url:(v4SocialInfo.info && v4SocialInfo.info.direct_url) || '', title:(v4SocialInfo.info && v4SocialInfo.info.title) || '', thumbnail:(v4SocialInfo.info && v4SocialInfo.info.thumbnail) || ''});
+  if(r.ok && r.data && r.data.success){ _rel222(true); v4Toast('Download shuru ho gaya'); v4LoadDownloads(); v4Show('downloads'); return; }
+  _rel222(false);
   const d = r.data || {};
   if(d.login_required){ v4Pending = {type:'social', url:v4SocialInfo.url, format:fmt}; v4OpenAuth('signin', false, d.guest_limit ? 'limit' : ''); return; }
+  /* Update 222 (Item 6): asal wajah support store
+     mein — About page par dikhe gi. */
+  try{ if(window.PlayTubeApp && PlayTubeApp.socialErrSet222) PlayTubeApp.socialErrSet222('Social (' + fmt + '): ' + String(d.error || 'server error').slice(0, 110)); }catch(e){}
   v4Toast(v4FriendlyErr(d.error) || 'Download start nahi ho saka');
 }
 
@@ -13111,6 +13228,13 @@ function v4RenderInfo(){
     h += v4InfoCard('⚡ Our Features', ['✅ YouTube Video Download (MP3/MP4)', '✅ Social Media Downloader', '✅ Playlist Download (Premium)', '✅ Batch Download (Premium)', '✅ HD Quality Downloads', '✅ Thumbnail Download', '✅ Subtitle Download']);
     h += v4InfoCard('💎 Premium Plans', ['Weekly: Rs. 200', 'Monthly: Rs. 500', 'Yearly: Rs. 3000']);
     h += v4InfoCard('📞 Contact Us', ['Email: chuzajani1@gmail.com', v4InfoPayText('JazzCash', 'jazzcash', false), v4InfoPayText('EasyPaisa', 'easypaisa', false)]);
+    /* Update 222 (Item 6): support line — sirf tab
+       jab koi social fail record hua ho; wajah
+       native store se ati hai. */
+    try{
+      const _se222 = (window.PlayTubeApp && PlayTubeApp.socialErrGet222) ? String(PlayTubeApp.socialErrGet222() || '') : '';
+      if(_se222) h += v4InfoCard('🛠 Support', ['Last error: ' + v4Esc(_se222)]);
+    }catch(e){}
   }
   t.textContent = title;
   b.innerHTML = h;
@@ -16480,6 +16604,44 @@ def fetch_social_info():
     return jsonify({"error": "Could not fetch video information"}), 400
 
 
+# Update 222 (Item 2): social dedupe — wahi (owner +
+# normalized URL + format) dobara aye to EXISTING
+# download_id wapas; doosra thread/download NAHI banta
+# (double download ki asal jar yahi thi). Normalized
+# URL: scheme/host chhota, tracking/share params
+# (utm_*, igsh, fbclid, si waghera) saaf, aakhri slash
+# khatam. In-progress ho ya pichhle 30 min mein
+# complete hua ho — dono par dedupe lagta hai.
+_soc_dedupe222 = {}
+
+
+def _soc_norm_url222(u):
+    try:
+        from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
+        p = urlparse((u or '').strip())
+        _drop = ('share_id', 'sharer', '_t', '_r', 'igsh', 'igshid',
+                 'fbclid', 'si', 'utm_source', 'utm_medium',
+                 'utm_campaign', 'utm_term', 'utm_content')
+        q = [(k, v) for (k, v) in parse_qsl(p.query, keep_blank_values=True)
+             if k.lower() not in _drop
+             and not k.lower().startswith('utm_')]
+        host = (p.hostname or '').lower()
+        netloc = host
+        try:
+            if p.port and not ((p.scheme == 'http' and p.port == 80)
+                               or (p.scheme == 'https' and p.port == 443)):
+                netloc = host + ':' + str(p.port)
+        except Exception:
+            netloc = host
+        path = p.path or ''
+        if len(path) > 1 and path.endswith('/'):
+            path = path[:-1]
+        return urlunparse(((p.scheme or 'https').lower(), netloc,
+                           path, '', urlencode(q), ''))
+    except Exception:
+        return (u or '').strip().lower()
+
+
 @app.route('/api/download-social', methods=['POST'])
 def download_social_media():
     try:
@@ -16492,14 +16654,43 @@ def download_social_media():
     download_id = data.get('download_id', '')
     direct_url = data.get('direct_url', '').strip()
     title_hint = data.get('title', '').strip()
+    thumb_hint = data.get('thumbnail', '').strip()
 
     if not url:
         return jsonify({"error": "URL is required"}), 400
 
+    platform = detect_platform(url)
+
+    # Update 222 (Item 2): dedupe guest gate se PEHLE —
+    # dedupe hit par naya download hai hi nahi, is liye
+    # guest ginati bhi dobara nahi lagti.
+    _owner222 = (('u:%s' % session.get('user_id'))
+                 if session.get('user_id')
+                 else ('g:%s' % _guest_device_id()))
+    _dkey222 = (_owner222 + '|' + _soc_norm_url222(url)
+                + '|' + str(format_type))
+    _ex222 = _soc_dedupe222.get(_dkey222)
+    if _ex222:
+        _eid222 = _ex222.get('id')
+        _st222 = (download_progress.get(_eid222) or {}).get('status')
+        if _st222 in ('starting', 'downloading', 'processing'):
+            return jsonify({"success": True, "download_id": _eid222,
+                            "platform": platform, "format": format_type,
+                            "deduped": True})
+        if (_eid222 in downloaded_files
+                and (time.time() - _ex222.get('ts', 0)) < 1800):
+            return jsonify({"success": True, "download_id": _eid222,
+                            "platform": platform, "format": format_type,
+                            "deduped": True})
+
     if not download_id:
         download_id = f"social_{int(time.time())}_{random.randint(1000, 9999)}"
-
-    platform = detect_platform(url)
+    _soc_dedupe222[_dkey222] = {'id': download_id, 'ts': time.time()}
+    if len(_soc_dedupe222) > 200:
+        _old222 = sorted(_soc_dedupe222.items(),
+                         key=lambda kv: kv[1].get('ts', 0))[:100]
+        for _k222, _v222 in _old222:
+            _soc_dedupe222.pop(_k222, None)
 
     # Update 79: social download par bhi wohi shared guest limit
     if not session.get('user_id'):
@@ -16520,7 +16711,8 @@ def download_social_media():
     }
 
     thread = threading.Thread(target=download_social_in_background, args=(
-        url, format_type, platform, download_id, direct_url, title_hint))
+        url, format_type, platform, download_id, direct_url, title_hint,
+        thumb_hint))
     thread.daemon = True
     thread.start()
 
@@ -16552,7 +16744,8 @@ def detect_platform(url):
 
 
 def download_social_in_background(url, format_type, platform, download_id,
-                                  direct_url='', title_hint=''):
+                                  direct_url='', title_hint='',
+                                  thumb_hint=''):
     if direct_url and format_type == 'video':
         # Update 136: og: se mili seedhi file — bina yt-dlp ke
         try:
@@ -16587,6 +16780,7 @@ def download_social_in_background(url, format_type, platform, download_id,
                 'title': _title, 'format': 'MP4', 'quality': 'Best',
                 'platform': platform, 'file_path': _path,
                 'file_size': _size, 'status': 'completed',
+                'thumbnail': thumb_hint or '',
                 'timestamp': datetime.now().isoformat()
             }
             save_downloads_db()
@@ -16703,7 +16897,9 @@ def download_social_in_background(url, format_type, platform, download_id,
                         'quality': 'Picture' if _is_image else 'Best',
                         'platform': platform,
                         'file_path': file_path, 'file_size': file_size,
-                        'status': 'completed', 'timestamp': datetime.now().isoformat()
+                        'status': 'completed',
+                        'thumbnail': thumb_hint or (info.get('thumbnail', '') if info else ''),
+                        'timestamp': datetime.now().isoformat()
                     }
                     save_downloads_db()
 
@@ -18880,6 +19076,7 @@ def get_downloads_list():
             'error': info.get('error'),
             'private': is_priv,
             'file_size': info.get('file_size', 0),
+            'thumbnail': info.get('thumbnail', ''),
             'timestamp': info.get('timestamp', datetime.now().isoformat())
         })
 
