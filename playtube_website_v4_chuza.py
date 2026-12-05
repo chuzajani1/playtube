@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 134  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 135  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -8015,10 +8015,21 @@ function v4DupModal(rec, title, onAnyway){
 }
 function v4PlayStored(el){
   const fn = el.getAttribute('data-fn') || '', t = el.getAttribute('data-t') || '';
+  /* Update 225 (Item 3): TASVEER wali row video
+     player mein NAHI — full-screen image viewer
+     mein khulti hai. Pehchan: record ka socImg
+     jhanda (data-img) ya file ka image extension
+     (adopted tasveeron ke liye bhi). Bridge na ho
+     (purana APK) to purani rawish hi rehti hai. */
+  const isImg225 = el.getAttribute('data-img') === '1' || /\.(jpe?g|png|webp|gif)$/i.test(fn);
+  if(isImg225 && window.PlayTubeApp && PlayTubeApp.openImage225){ PlayTubeApp.openImage225(fn, t); return; }
   if(window.PlayTubeApp && PlayTubeApp.playDownloaded){ PlayTubeApp.playDownloaded(fn, t); }
   else v4Toast('Downloaded video sirf Playza app mein chalti hai');
 }
 function v4LocalPlayResult(ok){ if(!ok) v4Toast('Video ki file phone mein nahi mili — shayad delete ho gayi hai'); }
+/* Update 225 (Item 3): image viewer file na
+   dhoond paye to saaf message. */
+function v4ImageResult225(ok){ if(!ok) v4Toast('Tasveer ki file phone mein nahi mili — shayad delete ho gayi hai'); }
 /* Update 220 (Item 6): Downloads row ki date
    line — "4 Dec ko download hui" (record ke ts
    se; ts na ho ya samajh na aye to khali — ye
@@ -8075,7 +8086,10 @@ function v4PhoneStoredRow(s){
      line UI se khatam — raw diag sirf record mein
      rehta hai; row par sirf saaf wajah (empErr). */
   const errHtml = s.empErr ? ('<div style="color:var(--v4danger);font-size:12.5px;margin-top:2px">' + v4Esc(s.empErr) + '</div>') : '';
-  const attrs = ' data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" onclick="v4PlayStored(this)"';
+  /* Update 225 (Item 3): tasveer wali row par
+     data-img=1 — tap image viewer par jayega,
+     video player par nahi. */
+  const attrs = ' data-fn="' + v4Esc(s.fileName || '') + '" data-t="' + v4Esc(s.title || '') + '" data-img="' + ((s.socImg || /\.(jpe?g|png|webp|gif)$/i.test(s.fileName || '')) ? '1' : '0') + '" onclick="v4PlayStored(this)"';
   /* Update 185 (Part 4): selection mode mein phone
      wali completed row bhi checkbox + toggle
      (key 'ph:<title>|<quality>' — v4DlSel mein). */
@@ -8217,7 +8231,7 @@ function v4PmListHtml(rec){
   h += '<button class="v4-menurow" style="color:var(--v4danger)" onclick="v4PmDelete()">🗑 File delete karein</button>';
   return h;
 }
-function v4PmPlay(){ const rec = v4MenuRec; v4CloseDlMenu(); if(!rec) return; if(window.PlayTubeApp && PlayTubeApp.playDownloaded){ PlayTubeApp.playDownloaded(rec.fileName || '', rec.title || ''); } else v4Toast('Downloaded video sirf Playza app mein chalti hai'); }
+function v4PmPlay(){ const rec = v4MenuRec; v4CloseDlMenu(); if(!rec) return; /* Update 225 (Item 3): menu se bhi tasveer image viewer mein hi khule */ if(/\.(jpe?g|png|webp|gif)$/i.test(rec.fileName || '') && window.PlayTubeApp && PlayTubeApp.openImage225){ PlayTubeApp.openImage225(rec.fileName || '', rec.title || ''); } else if(window.PlayTubeApp && PlayTubeApp.playDownloaded){ PlayTubeApp.playDownloaded(rec.fileName || '', rec.title || ''); } else v4Toast('Downloaded video sirf Playza app mein chalti hai'); }
 function v4PmShare(){ const rec = v4MenuRec; v4CloseDlMenu(); if(rec && window.PlayTubeApp && PlayTubeApp.shareDownloaded){ try{ PlayTubeApp.shareDownloaded(rec.fileName); }catch(e){ v4Toast('Share nahi ho saka'); } } }
 function v4PmPrivate(){
   const rec = v4MenuRec; if(!rec) return;
@@ -8695,6 +8709,10 @@ function v4PhoneDlRender(){
          thumbnail bhi stored poster ban jata hai. */
       if(_ex202 && p.socThumb && !_ex202.poster){ _ex202.poster = p.socThumb; changed = true; }
       if(_ex202 && p.soc && !_ex202.soc){ _ex202.soc = 1; changed = true; }
+      /* Update 225 (Item 3): tasveer wali pehchan
+         purane stored record par bhi aa jaye — row
+         ka tap isi se image viewer par jata hai. */
+      if(_ex202 && p.socImg && !_ex202.socImg){ _ex202.socImg = 1; changed = true; }
       /* Update 218 (Item 8): purana stored record
          priv jhande ke baghair ban gaya ho to ab
          laga do — aam Done list se foran gayab. */
@@ -8708,7 +8726,7 @@ function v4PhoneDlRender(){
          callback se ata tha — app mar jaye to
          convert ka koi nishan hi nahi bachta tha. */
       if(_ex202 && p.emp && p.error && !_ex202.empErr){ _ex202.empErr = p.error; _ex202.empDiag = p.cdiag || ''; changed = true; }
-      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || p.socThumb || '', soc: p.soc ? 1 : 0, priv: p.empPriv ? 1 : 0}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; /* Update 213: Empire ki mukammal download bhi USI guest ginati mein — is ki videoId nahi hoti, is liye fileName hi is ki pakki pehchan hai (har drama+episode+quality ki alag file). Pehle '' jata tha aur v4GuestPhoneDone fauran wapas ho jati thi — Empire ki ginati kabhi lagti hi nahi thi. */ if(!p.already) v4GuestPhoneDone(p.videoId || ((p.emp || p.soc) ? (p.fileName || '') : '')); }
+      if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || p.socThumb || '', soc: p.soc ? 1 : 0, socImg: p.socImg ? 1 : 0, priv: p.empPriv ? 1 : 0}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; /* Update 213: Empire ki mukammal download bhi USI guest ginati mein — is ki videoId nahi hoti, is liye fileName hi is ki pakki pehchan hai (har drama+episode+quality ki alag file). Pehle '' jata tha aur v4GuestPhoneDone fauran wapas ho jati thi — Empire ki ginati kabhi lagti hi nahi thi. */ if(!p.already) v4GuestPhoneDone(p.videoId || ((p.emp || p.soc) ? (p.fileName || '') : '')); }
     }
   });
   if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 50))); }catch(e){} }
@@ -13096,7 +13114,13 @@ function v4SocialPhoneResult(jsonStr){
   let _cands224 = [];
   if(d.cands && d.cands.length){ for(let _ci = 0; _ci < d.cands.length; _ci++){ const _cu = String(d.cands[_ci] || ''); if(_cu && _cands224.indexOf(_cu) < 0) _cands224.push(_cu); } }
   if(d.video && _cands224.indexOf(d.video) < 0) _cands224.push(d.video);
-  v4SocialPhone = {url:w.url, video:d.video || '', image:d.image || '', isImage:!!d.isImage, title:d.title || '', thumb:d.thumb || '', cands:_cands224};
+  /* Update 225 (Item 2): tasveer ke umeedwar bhi
+     mehfooz (og:image ke ilawa display_url / DOM
+     img / intercepted image requests) — pehla link
+     asal image na de to baqi khud try hote hain. */
+  let _icands225 = [];
+  if(d.icands && d.icands.length){ for(let _cj = 0; _cj < d.icands.length; _cj++){ const _cu2 = String(d.icands[_cj] || ''); if(_cu2 && _icands225.indexOf(_cu2) < 0) _icands225.push(_cu2); } }
+  v4SocialPhone = {url:w.url, video:d.video || '', image:d.image || '', isImage:!!d.isImage, title:d.title || '', thumb:d.thumb || '', cands:_cands224, icands:_icands225};
   box.innerHTML = '<div class="v4-dlrow">' + (d.thumb ? '<img src="' + v4Esc(d.thumb) + '" onerror="this.style.opacity=0.25">' : '<span style="width:64px;text-align:center;font-size:22px">🎬</span>') + '<div class="tt"><div class="t1">' + v4Esc(d.title || (d.isImage ? 'Picture' : 'Video')) + '</div><div class="t2">' + v4Esc(v4SocialPlatformName(w.url)) + ' • Phone se mili</div></div></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="v4-bigbtn" style="margin-top:4px" onclick="v4SocialPhoneDl()">' + (d.isImage ? '🖼 Picture Download' : '⬇ Video Download') + '</button></div>';
 }
@@ -13127,12 +13151,30 @@ function v4SocErr224(what){
    id, warna ''. Nakami par native apni wajah
    pehle hi record kar chuka hota hai (ERR: wali
    wapsi ke sath). */
-function v4SocTryStart224(media, t, ext){
+/* Update 225 (Item 2): rest = is candidate ke baad
+   wale umeedwar — native ko bhej diye jate hain
+   taake download ke andar gate fail ho to worker
+   khud agla try kare (JS ko poll karke dobara
+   start nahi karna parta). */
+function v4SocTryStart224(media, t, ext, rest){
   try{
-    const r = PlayTubeApp.socialDlStart222(JSON.stringify({url:media, ref:v4SocialPhone.url || '', title:t, file:t + ext, thumb:(v4SocialPhone.thumb || (v4SocialPhone.isImage ? media : '')), img:v4SocialPhone.isImage ? 1 : 0})) || '';
+    const r = PlayTubeApp.socialDlStart222(JSON.stringify({url:media, ref:v4SocialPhone.url || '', title:t, file:t + ext, thumb:(v4SocialPhone.thumb || (v4SocialPhone.isImage ? media : '')), img:v4SocialPhone.isImage ? 1 : 0, icands:(rest && rest.length) ? rest : []})) || '';
     if(r && String(r).indexOf('ERR:') !== 0) return String(r);
   }catch(e){}
   return '';
+}
+/* Update 225 (Item 2): tasveer ke tamam umeedwar,
+   native ki di hui tartib mein (intercepted pehle
+   — page ne asal mein jo mangi), aakhir mein asal
+   image field agar list mein na ho. */
+function v4SocIcands225(){
+  let list = [];
+  if(v4SocialPhone){
+    if(v4SocialPhone.icands && v4SocialPhone.icands.length) list = v4SocialPhone.icands.slice();
+    const prim = v4SocialPhone.image;
+    if(prim && list.indexOf(prim) < 0) list.push(prim);
+  }
+  return list.filter(function(u){ return !!u; });
 }
 /* Update 224 (Item 1/2): is waqt ke tamam
    candidate media URLs, tartib ke sath. */
@@ -13175,14 +13217,20 @@ async function v4SocialPhoneDl(){
     for(let round = 0; round < 2; round++){
       let t = (v4SocialPhone.title || (v4SocialPhone.isImage ? 'picture' : 'video')).replace(/[\\/:*?\"<>|]/g, ' ').trim().slice(0, 80);
       if(!t) t = v4SocialPhone.isImage ? 'playza_picture' : 'playza_video';
-      const cands = v4SocCands224();
+      /* Update 225 (Item 2): tasveer ho to umeedwar
+         image wali list se (icands), warna video
+         wali (cands) — tartib native ki di hui. */
+      const cands = v4SocialPhone.isImage ? v4SocIcands225() : v4SocCands224();
       for(let ci = 0; ci < cands.length; ci++){
         const media = cands[ci];
         let ext = '.mp4';
         if(v4SocialPhone.isImage){ const em = String(media).split('?')[0].match(/\.(jpg|jpeg|png|webp)$/i); ext = em ? ('.' + em[1].toLowerCase()) : '.jpg'; }
         else { const vm = String(media).split('?')[0].match(/\.(mp4|webm|mkv|mov)$/i); if(vm) ext = '.' + vm[1].toLowerCase(); }
         if(hasBridge){
-          const id = v4SocTryStart224(media, t, ext);
+          /* Update 225 (Item 2): baqi umeedwar bhi
+             sath bhejo — gate fail par native khud
+             agla try karega. */
+          const id = v4SocTryStart224(media, t, ext, cands.slice(ci + 1));
           if(id){
             v4Toast('Download shuru ho gaya');
             try{ v4PhoneDlRender(); }catch(e){}
@@ -13207,7 +13255,7 @@ async function v4SocialPhoneDl(){
            hai — doosra round unhi par chalega. */
       }
     }
-    v4SocErr224(v4SocCands224().length ? 'Social save: koi media link start nahi hua (sab candidates fail)' : 'Social save: media link nahi mila (re-resolve ke baad bhi)');
+    v4SocErr224(((v4SocialPhone && v4SocialPhone.isImage) ? v4SocIcands225() : v4SocCands224()).length ? 'Social save: koi media link start nahi hua (sab candidates fail)' : 'Social save: media link nahi mila (re-resolve ke baad bhi)');
     v4Toast('Download shuru nahi ho saka');
   } finally {
     window._v4SocDlBusy224 = false;
