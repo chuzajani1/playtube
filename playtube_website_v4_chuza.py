@@ -276,7 +276,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 132  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 133  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -13761,9 +13761,104 @@ async function v4ClipCheck(){
        sessionStorage wala purana tareeqa app band hote
        hi bhool jata tha. */
     if(v4WasHandled(url)) return;
+    /* Update 223: social link par auto-card wala rasta —
+       handled mark card DIKHNE ke lamhe hota hai, pehle
+       nahi. Baqi (YouTube waghera) rawish waisi ki waisi. */
+    if(v4IsSocialLink223(url)){ v4AutoOffer223(url); return; }
     v4MarkHandled(url);
     v4HandleShared(url);
   }catch(e){}
+}
+
+/* ---------- Update 223: social auto-card ----------
+   User ki pakki hidayat (2026-12-05, SnapTube wali
+   rawish): link copy karke Playza kholo to social
+   link ka download card KHUD samne aye — Social tab
+   mein ja kar paste na karna pare. Aur card ek link
+   ke liye SIRF EK DAFA: dikhne ke lamhe hi link
+   handled mark ho jata hai (download ho ya na ho,
+   card band ho ya ignore) — us ke baad app kitni
+   bhi dafa on/off ho, wahi link khud KABHI dobara
+   nahi aye ga. Dobara chahiye to naya link, ya
+   Social tab mein khud paste (wo hamesha chalta
+   hai — v4HandleShared/v4SocialFetch bilkul
+   achhoote hain). */
+let _v4AutoPend223 = null;   /* {url, key, tries} */
+let _v4AutoTimer223 = null;
+function v4IsSocialLink223(url){
+  const u0 = String(url || '');
+  try{
+    const h = new URL(u0).hostname.replace(/^(www\.|m\.)/, '').toLowerCase();
+    return h === 'instagram.com' || h === 'tiktok.com' || h.endsWith('.tiktok.com')
+      || h === 'facebook.com' || h.endsWith('.facebook.com') || h === 'fb.watch'
+      || h === 'twitter.com' || h === 'x.com';
+  }catch(e){
+    return /instagram\.com|tiktok\.com|facebook\.com|fb\.watch|twitter\.com|x\.com/i.test(u0);
+  }
+}
+/* Neutral halat: koi sheet/modal khula na ho, Shorts
+   player na chal raha ho, watch view par video na
+   chal rahi ho — warna offer beech mein NAHI ghusti,
+   pending reh kar UI khali hone ka intezar karti hai. */
+function v4UiNeutral223(){
+  try{
+    if(v4State && v4State.view === 'watch') return false;
+    const wraps = document.querySelectorAll('.v4-wrap');
+    for(let i = 0; i < wraps.length; i++){
+      const el = wraps[i];
+      if(el.style && el.style.display && el.style.display !== 'none') return false;
+      if(window.getComputedStyle && getComputedStyle(el).display !== 'none') return false;
+    }
+    const sh = v4$('v4-shorts');
+    if(sh && sh.classList && sh.classList.contains('open')) return false;
+    if(document.querySelector('.v4-shorts-sheet197.open')) return false;
+  }catch(e){}
+  return true;
+}
+function v4AutoShow223(p){
+  _v4AutoPend223 = null;
+  if(_v4AutoTimer223){ clearInterval(_v4AutoTimer223); _v4AutoTimer223 = null; }
+  /* Pakka rule: card DIKHNE ke lamhe hi handled —
+     is ke baad ye link khud kabhi dobara nahi aye ga. */
+  v4MarkHandled(p.url);
+  /* Wahi rasta jo paste karne par chalta hai — koi
+     parallel implementation nahi. */
+  v4Show('social');
+  const inp = v4$('v4-social-url'); if(inp) inp.value = p.url;
+  setTimeout(function(){ v4SocialFetch(null); }, 400);
+}
+function v4AutoTry223(){
+  const p = _v4AutoPend223;
+  if(!p){
+    if(_v4AutoTimer223){ clearInterval(_v4AutoTimer223); _v4AutoTimer223 = null; }
+    return;
+  }
+  p.tries++;
+  if(p.tries > 75){
+    /* ~90 sec is foregrounding ki koshish khatam —
+       link handled NAHI hua (card dikha hi nahi),
+       agli foregrounding par naya moqa mile ga. */
+    _v4AutoPend223 = null;
+    if(_v4AutoTimer223){ clearInterval(_v4AutoTimer223); _v4AutoTimer223 = null; }
+    return;
+  }
+  if(!v4UiNeutral223()) return;
+  v4AutoShow223(p);
+}
+function v4AutoOffer223(url){
+  if(!url) return;
+  /* Social ke ilawa kuch aye to purana rasta hi. */
+  if(!v4IsSocialLink223(url)){ v4HandleShared(url); return; }
+  const key = v4ClipKey219(url);
+  if(!key || v4WasHandled(url)) return;
+  /* Ek foregrounding par zyada se zyada ek offer —
+     wahi link doosri dafa deliver ho to nazar-andaz. */
+  if(_v4AutoPend223 && _v4AutoPend223.key === key) return;
+  _v4AutoPend223 = {url: url, key: key, tries: 0};
+  v4AutoTry223();
+  if(_v4AutoPend223 && !_v4AutoTimer223){
+    _v4AutoTimer223 = setInterval(v4AutoTry223, 1200);
+  }
 }
 
 /* Update 190: shell purana ho to EK dafa khud fresh
