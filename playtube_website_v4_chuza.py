@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 141  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 142  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -8188,7 +8188,7 @@ function v4PhoneRowHtml(p){
      rawaj par. */
   /* Update 222 (Item 4): social item par bhi asal
      pic — record ka info-card thumbnail. */
-  const th = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : ((p.soc && p.socThumb) ? '<img loading="lazy" src="' + v4Esc(p.socThumb) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>'));
+  const th = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : ((p.soc && p.socThumb) ? '<img loading="lazy" src="' + v4Esc(p.socThumb) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : v4LocalThumb232(p.fileName)));
   let t2 = '', btns = '';
   const pid = v4Esc(p.id || '');
   /* Update 215 (Item 4): is row ki kul size —
@@ -8209,7 +8209,7 @@ function v4PhoneRowHtml(p){
          user ko lambi/technical lagti theen). */
       t2 = 'Shuru ho raha hai…' + _sz230;
     } else {
-      t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + v4ConvTxt230(p) + '</span>' : '') /* 229 (Item 5): MP4 convert par MP3 wala label kabhi nahi — pehchan convKind se */;
+      t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + v4DispPct232(p) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + v4ConvTxt230(p) + '</span>' : '') /* 229 (Item 5): MP4 convert par MP3 wala label kabhi nahi — pehchan convKind se */;
     }
     /* Update 208: DM line mein / net ke intezar
        mein atki item ki wajah (waitNote) bhi yahin —
@@ -8219,7 +8219,7 @@ function v4PhoneRowHtml(p){
     if(p.waitNote) t2 += '<div style="margin-top:1px">' + (v4IsNetWait227(p) ? 'No internet 🛜' : v4Esc(p.waitNote)) + '</div>';
     btns = '<button class="v4-roundbtn" title="Pause" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="pause">❚❚</button><button class="v4-roundbtn" title="Band karein" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="cancel">✕</button>';
   } else if(p.status === 'paused'){
-    t2 = ((String(_etot215) !== '?' && String(_etot215) !== '') ? (v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB') : '') + (p.quality ? ' • ' + v4Esc(p.quality) : '') + ' • ' + (p.percent || 0) + '% • Paused'; /* 230 (style): paused par sirf simple 'Paused' — 'Ruka hua'/'Pause hai' nahi (user) */
+    t2 = ((String(_etot215) !== '?' && String(_etot215) !== '') ? (v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB') : '') + (p.quality ? ' • ' + v4Esc(p.quality) : '') + ' • ' + v4DispPct232(p) + '% • Paused'; /* 230 (style): paused par sirf simple 'Paused' — 'Ruka hua'/'Pause hai' nahi (user) */
     /* Update 208: ruki hui item ki wajah bhi —
        net-wait (207 wali note, error ka saaf hissa)
        ya waitNote (Wi-Fi/DM wajah). */
@@ -8269,7 +8269,7 @@ function v4PhoneRowHtml(p){
        (phoneDlRetry ab 'stopped' bhi sunta hai). */
     btns = '<button class="v4-roundbtn teal" title="Retry" data-pid="' + pid + '" onclick="v4PhoneAct(this)" data-act="retry">↻</button>';
   }
-  const bar = (p.status === 'running' || p.status === 'paused') ? '<div class="v4-bar"><i data-pdbar style="width:' + (p.percent || 0) + '%"></i></div>' : '';
+  const bar = (p.status === 'running' || p.status === 'paused') ? '<div class="v4-bar"><i data-pdbar style="width:' + v4DispPct232(p) + '%"></i></div>' : '';
   /* Update 187 (Part C): fail/stopped rows sirf Failed
      page par ati hain — wahan ki selection FailSel hai
      (ActSel ke bars dusre page par hain). */
@@ -9239,10 +9239,10 @@ function v4PhoneDlRender(){
     liveOpen218.forEach(function(p){
       if(p.status !== 'running') return;
       const row = boxA.querySelector('[data-prow="' + p.id + '"]'); if(!row) return;
-      const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = (p.percent || 0) + '%';
+      const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = v4DispPct232(p) + '%';
       const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = v4EmpMbTxt215(p);
       const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
-      const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
+      const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = v4DispPct232(p) + '%';
       const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = v4ConvTxt230(p);
     });
   }
@@ -9491,7 +9491,7 @@ function v4DlSummary(liveActive, queue, srvActives){
 }
 function v4DlMiniRow(a){
   if(a.kind === 'phone'){
-    const p = a.it, pct = p.percent || 0;
+    const p = a.it, pct = v4DispPct232(p);
     let meta;
     if(p.status === 'running' || p.status === 'starting') meta = p.phase === 'convert' ? '<span data-pdconv>' + v4ConvTxt230(p) + '</span>' : (p.emp && p.phase === 'resolve' ? 'Shuru ho raha hai…' : '<span data-pdmb>' + v4Esc(v4EmpMbTxt215(p)) + '</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + pct + '%</span>' + (p.waitNote ? '<div style="margin-top:1px">' + (v4IsNetWait227(p) ? 'No internet 🛜' : v4Esc(p.waitNote)) + '</div>' : ''));
     else if(p.status === 'paused') meta = v4Esc(v4EmpMbTxt215(p)) + ' • ' + pct + '% • Paused' + (v4IsNetWait227(p) ? '<div style="margin-top:1px">No internet 🛜</div>' : (p.waitNote ? '<div style="margin-top:1px">' + v4Esc(p.waitNote) + '</div>' : '') + (p.empWait ? v4StuckSpan212(p) : ''));
@@ -9504,7 +9504,7 @@ function v4DlMiniRow(a){
        Downloading page par poster tha. Ab yahan bhi
        wahi empPoster (54x76); poster na ho tab hi
        purana rasta. */
-    const _th208 = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : ((p.soc && p.socThumb) ? '<img loading="lazy" src="' + v4Esc(p.socThumb) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : '<span style="width:64px;text-align:center;font-size:22px">📱</span>'));
+    const _th208 = (p.emp && p.empPoster) ? '<img loading="lazy" src="' + v4Esc(p.empPoster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : ((p.soc && p.socThumb) ? '<img loading="lazy" src="' + v4Esc(p.socThumb) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">' : (p.videoId ? v4Img(p.videoId) : v4LocalThumb232(p.fileName)));
     return '<div class="v4-dlrow" data-prow="' + v4Esc(p.id || '') + '">' + _th208 + '<div class="tt"><div class="t1">' + v4Esc(p.title || '') + '</div><div class="v4-bar"><i data-pdbar style="width:' + pct + '%"></i></div><div class="t2">' + meta + '</div></div></div>';
   }
   if(a.kind === 'srv'){
@@ -9571,10 +9571,10 @@ function v4DlingRender(){
   if(sig191 === window._v4DlingSig){
     active.forEach(function(p){
       const row = box.querySelector('[data-prow="' + p.id + '"]'); if(!row) return;
-      const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = (p.percent || 0) + '%';
+      const b = row.querySelector('[data-pdbar]'); if(b) b.style.width = v4DispPct232(p) + '%';
       const m = row.querySelector('[data-pdmb]'); if(m) m.textContent = v4EmpMbTxt215(p);
       const sp = row.querySelector('[data-pdsp]'); if(sp) sp.textContent = p.speed || '';
-      const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = (p.percent || 0) + '%';
+      const pc = row.querySelector('[data-pdpct]'); if(pc) pc.textContent = v4DispPct232(p) + '%';
       const cv = row.querySelector('[data-pdconv]'); if(cv) cv.textContent = v4ConvTxt230(p);
     });
     srv.forEach(function(a){
@@ -11544,7 +11544,34 @@ function v4RowThumb230(o){
   if(pst) return '<img loading="lazy" src="' + v4Esc(pst) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">';
   const vid = (o && (o.video_id || o.videoId)) || '';
   if(vid) return v4Img(vid);
+  /* Update 232 (Item 3): local file ho to us ki apni
+     frame-pic pehle — 🤖 sirf tab jab pic hi na bane. */
+  const fn232 = (o && o.fileName) || '';
+  if(/\.(mp4|mkv|webm|mov|3gp)$/i.test(fn232)){
+    const ft232 = v4LocalThumb232(fn232);
+    if(ft232.indexOf('<img') === 0) return ft232;
+  }
   return '<span style="width:64px;text-align:center;font-size:22px">🤖</span>';
+}
+/* Update 232 (Item 4): row par dikhne wali % hamesha USI
+   kaam ki jo asal mein chal raha hai — convert chal raha
+   ho to convert ki %, warna download ki %. Notification
+   bhi yehi convPct dikhati hai; ab row aur notification
+   ek hi sach kahenge (pehle row download ka 100% aur
+   poori bhari line dikhati thi jabke convert 63-99%
+   chal raha hota tha — user ki 22:16 wali tasveer). */
+function v4DispPct232(p){
+  if(p && p.phase === 'convert' && typeof p.convPct === 'number' && p.convPct >= 0) return Math.max(0, Math.min(100, p.convPct));
+  return (p && p.percent) || 0;
+}
+/* Update 232 (Item 3): local/imported file ki APNI pic —
+   file ke frame ka thumbnail (native frameThumb222);
+   pic ban jaye to wahi show ho, warna purana phone icon. */
+function v4LocalThumb232(fn){
+  if(fn && /\.(mp4|mkv|webm|mov|3gp)$/i.test(fn)){
+    try{ const u = v4FrameThumb222(fn); if(u) return '<img loading="lazy" src="' + u + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px;flex:none" alt="">'; }catch(e){}
+  }
+  return '<span style="width:64px;text-align:center;font-size:22px">📱</span>';
 }
 /* Update 230 (Item 4): net hai ya nahi — pakka jawab native se
    (APK), warna browser ka apna signal. Shak ho to ONLINE mano
