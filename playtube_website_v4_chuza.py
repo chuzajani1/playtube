@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 143  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 144  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -8456,10 +8456,22 @@ function v4DlDate220(ts){
 function v4FrameThumb222(fileName){
   if(!fileName) return '';
   window._v4FrameCache222 = window._v4FrameCache222 || {};
-  if(Object.prototype.hasOwnProperty.call(window._v4FrameCache222, fileName)) return window._v4FrameCache222[fileName];
+  window._v4FrameCacheTs222 = window._v4FrameCacheTs222 || {};
+  if(Object.prototype.hasOwnProperty.call(window._v4FrameCache222, fileName)){
+    const _c222 = window._v4FrameCache222[fileName];
+    if(_c222) return _c222;
+    /* Update 234: khali jawab session bhar ke liye
+       mohar nahi — 5 minute baad dobara koshish (file
+       dair se index hui ho ya pehli koshish waqti
+       fail hui ho to pic khud a jayegi; native apni
+       file-cache/'none' mohar se fizool kaam rokti
+       hai). */
+    if(Date.now() - (window._v4FrameCacheTs222[fileName] || 0) < 300000) return '';
+  }
   let u = '';
   try{ if(window.PlayTubeApp && PlayTubeApp.frameThumb222) u = PlayTubeApp.frameThumb222(fileName) || ''; }catch(e){ u = ''; }
   window._v4FrameCache222[fileName] = u;
+  window._v4FrameCacheTs222[fileName] = Date.now();
   return u;
 }
 function v4PhoneStoredRow(s){
@@ -14236,9 +14248,16 @@ function v4RenderInfo(){
     /* Update 222 (Item 6): support line — sirf tab
        jab koi social fail record hua ho; wajah
        native store se ati hai. */
+    /* Update 234: convert ke aakhri stage ki line
+       bhi isi card mein — convert kahin ruke to
+       stage ka naam yahan se mil jayega. */
     try{
       const _se222 = (window.PlayTubeApp && PlayTubeApp.socialErrGet222) ? String(PlayTubeApp.socialErrGet222() || '') : '';
-      if(_se222) h += v4InfoCard('🛠 Support', ['Last error: ' + v4Esc(_se222)]);
+      const _cs234 = (window.PlayTubeApp && PlayTubeApp.convStageGet234) ? String(PlayTubeApp.convStageGet234() || '') : '';
+      const _lines222 = [];
+      if(_se222) _lines222.push('Last error: ' + v4Esc(_se222));
+      if(_cs234) _lines222.push('Convert: ' + v4Esc(_cs234));
+      if(_lines222.length) h += v4InfoCard('🛠 Support', _lines222);
     }catch(e){}
     h += '<p class="v4-muted" style="text-align:center">Coded by Chuza</p>'; /* Update 233: naam header se hata — About mein mehfooz */
   }
