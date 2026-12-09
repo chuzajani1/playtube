@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 140  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 141  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1937,6 +1937,24 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   #v4-view-ai.active{position:fixed;z-index:55;display:flex;flex-direction:column;background:var(--v4bg);padding:2px 0 8px;box-sizing:border-box}
   #v4-view-ai .v4-h, #v4-view-ai .v4-chips, #v4-view-ai #v4-ai-tip, #v4-view-ai .v4-fixchips{flex:none}
   #v4-ai-msgs{flex:1 1 auto;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  /* Update 231 (Item 1): AI page par bahar wala page BILKUL
+     na hile — chat kinare (sab se upar/neeche) par pahunche
+     to scroll chain/bounce body tak na jaye: Total Visits
+     patti aur header har halat mein sabit. #v4-ai-msgs par
+     overscroll containment; AI active ho to document ka
+     scroll lock (v4AiLock231 html/body par class lagata hai). */
+  #v4-ai-msgs{overscroll-behavior:contain}
+  #v4-view-ai.active{overscroll-behavior:none}
+  html.v4-ailock231,body.v4-ailock231{overflow:hidden !important;overscroll-behavior:none !important}
+  /* Update 231 (Item 2): mode chips ka FOLDER — default BAND
+     (sirf folder ki ek line), tap par khulta hai. Folder
+     band ho to darmiyan ki tamam jagah chat ki hai —
+     #v4-ai-msgs flex:1 se POORI chat nazar ati hai, choti
+     strip bilkul nahi (user ki pakki line). Trending chips
+     (#v4-ai-chips) folder se bahar, bilkul untouched. */
+  #v4-view-ai .v4-aifolder231{flex:none;margin:0 0 8px}
+  .v4-folderbtn231{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}
+  #v4-aifolder-body231{padding-top:8px}
   #v4-view-ai .v4-airow{position:static;flex:none;margin-top:8px}
   #v4-toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#26224a;color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;z-index:300;display:none;max-width:92%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
   @media (min-width:1024px){ #v4-toast{bottom:30px} }
@@ -2264,6 +2282,9 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-chip" onclick="v4AiChip(this)">Drama episode 1 to 3, 360p download karo</button>
         <button class="v4-chip" onclick="v4AiChip(this)">Sab se chhoti quality me gana download karo</button>
       </div>
+      <div class="v4-aifolder231" id="v4-ai-folder231">
+        <button class="v4-chip v4-folderbtn231" id="v4-ai-folderbtn231" type="button" onclick="v4AiFolderToggle231()"><span>📁 Modes</span><span id="v4-ai-folderchev231">▾</span></button>
+        <div id="v4-aifolder-body231" style="display:none">
       <p class="v4-muted" id="v4-ai-tip" style="margin:2px 0 8px"></p>
       <div class="v4-fixchips" id="v4-ai-fixchips">
         <button class="v4-chip" type="button" onclick="v4AiTazaOpen()">🆕 Aaj ki taza</button>
@@ -2276,6 +2297,8 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-chip" type="button" onclick="v4Show('singer192');v4RenderSinger192('')">🎤 Singer/Actor</button>
         <button class="v4-chip" type="button" onclick="v4AllNewEpisodes192()">🆕 Saare naye episodes</button>
         <button class="v4-chip" type="button" onclick="v4PhotoListStart192()">🖼 Photo se list</button>
+      </div>
+        </div>
       </div>
       <div id="v4-ai-msgs">
         <div class="v4-bubble ai">Assalam-o-Alaikum! Main Playza AI hoon. Bas command likhein — masalan kisi drama ke episodes, gana, ya quality bata kar download karwayein. Downloads background me one by one chalte rahen ge, aur tayyar videos Downloads me milen ge.</div>
@@ -2827,8 +2850,8 @@ function v4Show(view){
   v4State.view = view;
   document.querySelectorAll('#v4-toptabs button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tt') === (V4_TTMAP[view] || '')); });
   document.querySelectorAll('#v4-bottomnav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-bn') === (V4_BNMAP[view] || '')); });
-  if(view === 'ai'){ const _sb109 = function(){ try{ v4AiFit230(); v4AiScroll230(); }catch(e){} }; setTimeout(_sb109, 50); setTimeout(_sb109, 400); } /* 230 (Item 6): AI page set — fit + chat ki apni scroll */
-  else window.scrollTo(0, 0);
+  if(view === 'ai'){ v4AiLock231(true); const _sb109 = function(){ try{ v4AiFit230(); v4AiScroll230(); }catch(e){} }; setTimeout(_sb109, 50); setTimeout(_sb109, 400); } /* 230 (Item 6): AI page set — fit + chat ki apni scroll | 231 (Item 1): document scroll lock — bahar wala page sabit */
+  else { v4AiLock231(false); window.scrollTo(0, 0); }
   if(view === 'downloads' || view === 'failed' || view === 'downloading'){
     /* Update 197 (Item 7): Downloads page FORAN khule —
        pichli asal list cache se usi lamhe paint; taaza
@@ -10197,6 +10220,27 @@ function v4AiScroll230(){
    global header (topwrap) ke neeche se, neeche bottom-nav ke
    upar tak; left/right #v4-main ki chaudai ke mutabiq (desktop
    par sidebar wali shakl bhi isi se durust rehti hai). */
+/* Update 231 (Item 1): AI view active ho to document ka
+   scroll LOCK — bahar wala page (Total Visits patti, Playza
+   header) bilkul na hile; chat kinare par bhi koi scroll
+   chain ya bounce na ho. AI se bahar jane par lock khulta
+   hai aur baqi pages purani rawish par chalte hain. */
+function v4AiLock231(on){
+  const de = document.documentElement, bd = document.body;
+  if(!de || !bd) return;
+  if(on){ de.classList.add('v4-ailock231'); bd.classList.add('v4-ailock231'); }
+  else { de.classList.remove('v4-ailock231'); bd.classList.remove('v4-ailock231'); }
+}
+/* Update 231 (Item 2): Modes folder — default band, tap par
+   khulta hai, dobara tap par band. Band ho to chat ko
+   darmiyan ki poori jagah milti hai (chat FULL). */
+function v4AiFolderToggle231(){
+  const b = v4$('v4-aifolder-body231'); if(!b) return;
+  const open = b.style.display !== 'none';
+  b.style.display = open ? 'none' : 'block';
+  const c = v4$('v4-ai-folderchev231'); if(c) c.textContent = open ? '▾' : '▴';
+  try{ v4AiFit230(); }catch(e){}
+}
 function v4AiFit230(){
   const v = v4$('v4-view-ai'); if(!v) return;
   if(!v.classList.contains('active')) return;
