@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 142  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 143  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1428,33 +1428,8 @@ HTML = '''
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-    <!-- Visitor Counter -->
-    <div id="v4-topband" style="text-align:center; padding:15px; background:#1a1a1a; margin-top:30px; border-top:1px solid #333;">
-        <p style="color:#aaa; margin:0;">
-            👥 Total Visits: <span id="visitorCount" style="color:#4CAF50; font-weight:bold;">0</span>
-            <span style="color:#555; margin:0 6px;">|</span>
-            🕒 <span id="liveClock" style="color:#4CAF50; font-weight:bold;">--:--:--</span>
-        </p>
-        <p style="color:#666; margin:5px 0 0; font-size:0.8rem;">
-            © 2026 Playza - Coded by Chuza
-        </p>
-    </div>
-
-    <script>
-    (function(){ function tick(){ var el = document.getElementById('liveClock'); if(el){ el.textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); } } tick(); setInterval(tick, 1000); })();
-    </script>
-    <script>
-    fetch('/api/visitor-stats')
-        .then(res => res.json())
-        .then(data => {
-            document.getElementById(
-                'visitorCount').innerText = data.total_visitors;
-        })
-        .catch(err => {
-            document.getElementById('visitorCount').innerText = '...';
-        });
-    </script>
-<style id="v4-css">
+    <!-- Update 233: visits + live time ab header card ki pill mein hain (neeche header ke sath scripts) -->
+    <style id="v4-css">
   html,body{overflow-x:hidden!important;max-width:100%;color:var(--v4text);background:var(--v4bg)}
   :root{
     --v4bg:#12101f; --v4card:#1a1730; --v4border:#2c2852; --v4violet:#7c5cff;
@@ -1975,14 +1950,59 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-stars{font-size:34px;letter-spacing:6px;cursor:pointer;color:#4a4570;line-height:1.35;user-select:none}
   .v4-stars .on{color:#ffc93c;text-shadow:0 0 14px rgba(255,201,60,.45)}
   .v4-rate-msg{color:#2fe6c8;font-size:13px;min-height:18px;margin:6px 0 0;font-weight:600}
+
+  /* ===== Update 233: naya header card (ek gol card: logo + visits/time
+     pill + gol theme/lang buttons + segmented tabs) — purani topband
+     patti aur us ki "Coded by Chuza" line khatam. ===== */
+  .v4-topwrap229{padding-top:8px}
+  .v4-headcard233{margin:0 auto;width:min(1100px,calc(100% - 16px));max-width:1100px;background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(20,184,166,.10));border:1px solid var(--v4border);border-radius:16px;overflow:hidden;box-sizing:border-box}
+  .v4-headcard233 .v4-head{padding:10px 12px 2px;max-width:none;margin:0}
+  .v4-statpill233{background:var(--v4card);border:1px solid var(--v4border);border-radius:999px;padding:5px 10px;font-size:11px;color:var(--v4muted);white-space:nowrap;flex:none}
+  .v4-statpill233 #visitorCount,.v4-statpill233 #liveClock{color:var(--v4text);font-weight:700}
+  .v4-roundbtn233{width:34px;height:34px;border-radius:50%;background:var(--v4card);border:1px solid var(--v4border);color:var(--v4text);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0;line-height:1}
+  .v4-headcard233 #v4-toptabs{background:var(--v4nav);border:1px solid var(--v4border);border-radius:999px;margin:8px 10px 10px;padding:4px;gap:2px;max-width:none}
+  .v4-headcard233 #v4-toptabs button{border-bottom:none;border-radius:999px;padding:8px 2px}
+  .v4-headcard233 #v4-toptabs button.active{background:linear-gradient(90deg,var(--v4violet),#5a3ee0);color:#fff;border-bottom:none}
+  html.epage183 .v4-headcard233{visibility:hidden!important}
+  /* ===== Update 233 (Item 1a): AI page — side drift KHATAM. Jad: #v4-ai-msgs
+     par sirf overflow-y tha; CSS usool se dusri axis bhi auto ho jati hai,
+     aur andar ke unbreakable lambe alfaaz (paste kiye link, .v4-ep/.t1 ke
+     lambe title — bubble/rows par overflow-wrap nahi tha) scroll area ko
+     screen se bara kar dete thay — diagonal scroll par chat side se bhi
+     hilti thi. Ab: view + msgs par overflow-x hidden, andar ke alfaaz
+     wrap/clip. ===== */
+  #v4-view-ai{overflow-x:hidden;max-width:100%}
+  #v4-ai-msgs{overflow-x:hidden;max-width:100%}
+  #v4-ai-msgs .v4-bubble{overflow-wrap:anywhere;word-break:break-word}
+  #v4-ai-msgs .v4-dlrow .t1{overflow-wrap:anywhere}
+  #v4-ai-msgs .v4-ep>*{min-width:0}
+  #v4-ai-msgs .v4-ep span{overflow-wrap:anywhere}
+  /* ===== Update 233 (Item 1b): AI page compact — title + Modes folder
+     button EK line (folder div ke andar head row); trending chips EK
+     line (side scroll). Visual tartib flex order se: folder(1) chips(2)
+     msgs(3) bar(4) — DOM mein chips pehle hain (231 ke contracts
+     mehfooz), folder khulne par body apne button ke neeche hi khulta
+     hai. Chips ka content/render (v4RenderAiChips) bilkul untouched. ===== */
+  #v4-view-ai .v4-aifolder231{order:1}
+  #v4-view-ai #v4-ai-chips{order:2}
+  #v4-view-ai #v4-ai-msgs{order:3}
+  #v4-view-ai .v4-airow{order:4}
+  #v4-view-ai .v4-aihead233{display:flex;align-items:center;gap:8px}
+  #v4-view-ai .v4-aihead233 .v4-h{flex:1;min-width:0;margin:0}
+  .v4-folderbtn233{flex:none;width:auto;display:inline-flex;align-items:center;gap:6px}
+  #v4-view-ai #v4-ai-chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:2px;margin-bottom:8px}
+  #v4-view-ai #v4-ai-chips::-webkit-scrollbar{display:none}
+  #v4-view-ai #v4-ai-chips .v4-chip{flex:none;white-space:nowrap}
 </style>
 
 <div id="v4app">
   <div class="v4-topwrap229" id="v4-topwrap229">
+  <div class="v4-headcard233">
   <div class="v4-head">
     <div class="v4-logo">Playza</div>
-    <button class="v4-iconbtn" onclick="v4ToggleLang()" id="v4-langbtn">اردو</button>
-    <button class="v4-iconbtn" onclick="v4ToggleTheme()" id="v4-themebtn">☀️ Light</button>
+    <span class="v4-statpill233">👥 <span id="visitorCount">0</span> • 🕐 <span id="liveClock">--:--:--</span></span>
+    <button class="v4-roundbtn233" onclick="v4ToggleTheme()" id="v4-themebtn" title="Theme">☀️</button>
+    <button class="v4-roundbtn233" onclick="v4ToggleLang()" id="v4-langbtn" title="Language">اردو</button>
   </div>
 
   <nav id="v4-toptabs">
@@ -1993,6 +2013,21 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     <button data-tt="more" onclick="v4TopTab('more')">More</button>
   </nav>
   </div>
+  </div>
+    <script>
+        (function(){ function tick(){ var el = document.getElementById('liveClock'); if(el){ el.textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); } } tick(); setInterval(tick, 1000); })();
+        </script>
+    <script>
+        fetch('/api/visitor-stats')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById(
+                    'visitorCount').innerText = data.total_visitors;
+            })
+            .catch(err => {
+                document.getElementById('visitorCount').innerText = '...';
+            });
+        </script>
 
   <main id="v4-main">
     <section id="v4-view-home" class="v4-view active">
@@ -2275,7 +2310,6 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     </section>
 
     <section id="v4-view-ai" class="v4-view">
-      <div class="v4-h">✦ AI Assistant</div>
       <div class="v4-chips" id="v4-ai-chips">
         <button class="v4-chip" onclick="v4AiChip(this)">Motu Patlu episode 1, 3GP download karo</button>
         <button class="v4-chip" onclick="v4AiChip(this)">Naat sharif MP3 320K me download karo</button>
@@ -2283,7 +2317,10 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
         <button class="v4-chip" onclick="v4AiChip(this)">Sab se chhoti quality me gana download karo</button>
       </div>
       <div class="v4-aifolder231" id="v4-ai-folder231">
-        <button class="v4-chip v4-folderbtn231" id="v4-ai-folderbtn231" type="button" onclick="v4AiFolderToggle231()"><span>📁 Modes</span><span id="v4-ai-folderchev231">▾</span></button>
+        <div class="v4-aihead233">
+          <div class="v4-h">✦ AI Assistant</div>
+          <button class="v4-chip v4-folderbtn233" id="v4-ai-folderbtn231" type="button" onclick="v4AiFolderToggle231()"><span>📁 Modes</span><span id="v4-ai-folderchev231">▾</span></button>
+        </div>
         <div id="v4-aifolder-body231" style="display:none">
       <p class="v4-muted" id="v4-ai-tip" style="margin:2px 0 8px"></p>
       <div class="v4-fixchips" id="v4-ai-fixchips">
@@ -14203,6 +14240,7 @@ function v4RenderInfo(){
       const _se222 = (window.PlayTubeApp && PlayTubeApp.socialErrGet222) ? String(PlayTubeApp.socialErrGet222() || '') : '';
       if(_se222) h += v4InfoCard('🛠 Support', ['Last error: ' + v4Esc(_se222)]);
     }catch(e){}
+    h += '<p class="v4-muted" style="text-align:center">Coded by Chuza</p>'; /* Update 233: naam header se hata — About mein mehfooz */
   }
   t.textContent = title;
   b.innerHTML = h;
@@ -14302,8 +14340,8 @@ function v4SaveSettings(silent){
   if(!silent) v4Toast('Settings save ho gayi');
 }
 function v4SyncThemeBtn(){
-  const b = v4$('v4-themebtn'); if(b) b.textContent = (document.documentElement.getAttribute('data-theme') === 'light') ? '🌙 Dark' : '☀️ Light';
-  const lb = v4$('v4-langbtn'); if(lb) lb.textContent = (localStorage.getItem('pt_lang') === 'ur') ? 'English' : 'اردو';
+  const b = v4$('v4-themebtn'); if(b) b.textContent = (document.documentElement.getAttribute('data-theme') === 'light') ? '🌙' : '☀️'; /* 233: gol button — sirf icon */
+  const lb = v4$('v4-langbtn'); if(lb) lb.textContent = (localStorage.getItem('pt_lang') === 'ur') ? 'EN' : 'اردو'; /* 233: gol button — short label */
 }
 function v4ToggleTheme(){
   if(typeof toggleTheme === 'function') toggleTheme();
