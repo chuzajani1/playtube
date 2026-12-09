@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 138  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 139  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1479,9 +1479,14 @@ HTML = '''
   #v4app *{box-sizing:border-box;max-width:100%}
   #v4app img{max-width:100%}
   .v4-head{display:flex;align-items:center;gap:8px;padding:12px 14px 4px;max-width:1100px;margin:0 auto}
+  /* Update 229 (Item 3): upar wala bar + tabs hamesha sabit — scroll par
+     kabhi nahi hat-te (hide-on-scroll kahin nahi). Per-view headers bhi
+     is ke neeche chipke rehte hain. */
+  .v4-topwrap229{position:sticky;top:0;z-index:56;background:var(--v4bg)}
+  .v4-vhead229{position:sticky;top:var(--v4topH229,0px);z-index:45;background:var(--v4bg)}
   .v4-logo{font-size:24px;font-weight:800;background:linear-gradient(90deg,var(--v4violet2),var(--v4teal));-webkit-background-clip:text;background-clip:text;color:transparent;flex:1}
   .v4-iconbtn{background:var(--v4card);border:1px solid var(--v4border);color:var(--v4text);border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer}
-  #v4-toptabs{position:sticky;top:0;z-index:50;display:flex;background:var(--v4bg);border-bottom:1px solid var(--v4border);max-width:1100px;margin:0 auto}
+  #v4-toptabs{position:relative;z-index:50;display:flex;background:var(--v4bg);border-bottom:1px solid var(--v4border);max-width:1100px;margin:0 auto} /* 229: sticky ab wrapper (.v4-topwrap229) karta hai — head + tabs ek sath sabit */
   #v4-toptabs button{flex:1;background:none;border:none;border-bottom:2px solid transparent;color:var(--v4muted);font-size:13px;padding:12px 2px;cursor:pointer;min-width:0}
   #v4-toptabs button.active{color:var(--v4text);font-weight:700;border-bottom:2px solid var(--v4violet)}
   #v4-main{padding:12px 12px 96px;max-width:1100px;margin:0 auto}
@@ -1942,6 +1947,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
 </style>
 
 <div id="v4app">
+  <div class="v4-topwrap229" id="v4-topwrap229">
   <div class="v4-head">
     <div class="v4-logo">Playza</div>
     <button class="v4-iconbtn" onclick="v4ToggleLang()" id="v4-langbtn">اردو</button>
@@ -1955,11 +1961,12 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     <button data-tt="social" id="v4-tt-social" onclick="v4TopTab('social')">Social</button>
     <button data-tt="more" onclick="v4TopTab('more')">More</button>
   </nav>
+  </div>
 
   <main id="v4-main">
     <section id="v4-view-home" class="v4-view active">
       <div id="v4-announce" class="v4-announce"></div>
-      <form class="v4-searchrow" onsubmit="v4HomeSearch(event)">
+      <form class="v4-searchrow v4-vhead229" onsubmit="v4HomeSearch(event)">
         <input id="v4-q-home" placeholder="Video dhundein ya link paste karein..." autocomplete="off">
         <button class="v4-searchbtn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
       </form>
@@ -2015,7 +2022,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     </section>
 
     <section id="v4-view-youtube" class="v4-view">
-      <form class="v4-searchrow" onsubmit="v4FeedSearch(event,'youtube')">
+      <form class="v4-searchrow v4-vhead229" onsubmit="v4FeedSearch(event,'youtube')">
         <input id="v4-q-youtube" placeholder="YouTube par search karein..." autocomplete="off">
         <button class="v4-searchbtn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
       </form>
@@ -2058,7 +2065,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     </section>
 
     <section id="v4-view-music" class="v4-view">
-      <form class="v4-searchrow" onsubmit="v4FeedSearch(event,'music')">
+      <form class="v4-searchrow v4-vhead229" onsubmit="v4FeedSearch(event,'music')">
         <input id="v4-q-music" placeholder="Gana / naat / song search karein..." autocomplete="off">
         <button class="v4-searchbtn" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
       </form>
@@ -2077,7 +2084,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     <section id="v4-view-social" class="v4-view">
       <div class="v4-h">Social Media Downloader</div>
       <p class="v4-muted" style="margin:0 2px 10px">Kisi bhi app ka video link paste karein — Facebook, Instagram, TikTok, X, Pinterest waghera.</p>
-      <form class="v4-searchrow" onsubmit="v4SocialFetch(event)">
+      <form class="v4-searchrow v4-vhead229" onsubmit="v4SocialFetch(event)">
         <input id="v4-social-url" placeholder="Video ka link yahan paste karein..." autocomplete="off">
         <button class="v4-searchbtn" type="submit"><i class="fa-solid fa-link"></i></button>
       </form>
@@ -2145,7 +2152,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       </div>
       <div id="v4-dl-selbar" class="v4-selbar" style="display:none"></div>
       <div id="v4-dl-delbar"></div>
-      <div class="v4-searchrow" style="margin-top:6px">
+      <div class="v4-searchrow v4-vhead229" style="margin-top:6px">
         <input id="v4-dl-filter" placeholder="Downloads me dhundein..." oninput="v4RenderDownloads();try{v4PhoneDlRender();}catch(e){}" autocomplete="off">
         <button class="v4-searchbtn" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
       </div>
@@ -2163,7 +2170,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     </section>
 
     <section id="v4-view-downloading" class="v4-view">
-      <div style="display:flex;align-items:center;gap:8px">
+      <div class="v4-vhead229" style="display:flex;align-items:center;gap:8px">
         <button class="v4-btn2" onclick="v4Show('downloads')">← Downloads</button>
         <div class="v4-h" style="flex:1;margin:4px 2px">Downloading</div>
         <span id="v4-dling-ctl"></span>
@@ -2174,9 +2181,11 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     </section>
 
     <section id="v4-view-failed" class="v4-view">
+      <div class="v4-vhead229">
       <button class="v4-btn2" onclick="v4Show('tools')">← Tools</button>
       <div class="v4-h" style="margin-top:10px">❌ Fail Hui <span id="v4-dl-failcount"></span></div>
       <button class="v4-bigbtn" style="margin:8px 0" onclick="v4FailAllRetry192()">↻ Sab dobara try karein</button>
+      </div>
       <div id="v4-fail-selbar" class="v4-selbar" style="display:none"></div>
       <div id="v4-phone-failed"></div>
       <div id="v4-dl-failed"><p class="v4-muted">Koi fail download nahi</p></div>
@@ -2193,7 +2202,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     <section id="v4-view-singer192" class="v4-view">
       <button class="v4-btn2" onclick="v4Back()">← Back</button>
       <div class="v4-h" style="margin-top:10px">🎤 Singer / Actor</div>
-      <div class="v4-searchrow" style="margin-top:6px">
+      <div class="v4-searchrow v4-vhead229" style="margin-top:6px">
         <input id="v4-singer-q192" placeholder="Singer / actor / channel ka naam..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();v4RenderSinger192(this.value);}">
         <button class="v4-searchbtn" type="button" onclick="v4RenderSinger192(document.getElementById('v4-singer-q192').value)"><i class="fa-solid fa-magnifying-glass"></i></button>
       </div>
@@ -2204,7 +2213,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
       <button class="v4-btn2" onclick="v4Show('home')">← Home</button>
       <div class="v4-h" style="margin-top:10px">👑 Drama Empire</div>
       <p class="v4-muted">Korean, Chinese, Turkish — Hindi Dubbed</p>
-      <div class="v4-searchrow" style="margin-top:6px">
+      <div class="v4-searchrow v4-vhead229" style="margin-top:6px">
         <input id="v4-emp-q199" placeholder="Drama ka naam search karo..." autocomplete="off" oninput="v4EmpireSearch199(this.value)">
         <button class="v4-searchbtn" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
       </div>
@@ -2752,7 +2761,18 @@ function v4GoBack191(){
 function v4MiniOn(){ document.body.classList.add('v4-mini-on'); }
 function v4MiniOff(){ document.body.classList.remove('v4-mini-on'); }
 function v4MiniClose(){ v4MiniOff(); v4FrameStop(); }
+/* Update 229 (Item 3): sticky headers ka top offset = upar wale
+   wrapper ki ASAL unchai (naap kar lagta hai, andaza nahi). */
+function v4TopH229(){
+  try{
+    const w = document.getElementById('v4-topwrap229');
+    if(w && w.offsetHeight) document.documentElement.style.setProperty('--v4topH229', w.offsetHeight + 'px');
+  }catch(e){}
+}
+try{ window.addEventListener('resize', v4TopH229); }catch(e){}
+try{ setTimeout(v4TopH229, 300); }catch(e){}
 function v4Show(view){
+  try{ v4TopH229(); }catch(e){}
   /* Update 185 (Part 4): selection mode khula ho aur
      user is view se bahir ja raha ho to pehli
      navigation sirf selection band karti hai (SnapTube
@@ -7903,9 +7923,10 @@ function v4FailToggle187(el){
    seekh: ginati barh jaye aur tick na lage, ye na ho). */
 function v4FailKeys187(){
   const keys = [];
-  (window._v4LastLive || []).forEach(function(p){ if(p.status === 'failed' || p.status === 'stopped') keys.push('n:' + p.id); });
-  try{ v4AiQueueList(window._v4LastLive || []).forEach(function(q){ if(q.st === 'failed') keys.push('q:' + q.jobKey + ':' + q.idx); }); }catch(e){}
-  (v4DlData.list || []).forEach(function(d){ if(d.status === 'failed') keys.push('s:' + d.downloadId); });
+  const vids229 = {}; /* 229 (e): ek video ki fail key sirf EK source se */
+  (window._v4LastLive || []).forEach(function(p){ if(p.status === 'failed' || p.status === 'stopped'){ keys.push('n:' + p.id); if(p.videoId) vids229[p.videoId] = 1; } });
+  try{ v4AiQueueList(window._v4LastLive || []).forEach(function(q){ if(q.st !== 'failed') return; const job229 = (window._v4PhoneJobs || {})[q.jobKey]; const it229 = job229 && (job229.items || [])[q.idx]; if(it229 && it229.video_id && vids229[it229.video_id]) return; keys.push('q:' + q.jobKey + ':' + q.idx); if(it229 && it229.video_id) vids229[it229.video_id] = 1; }); }catch(e){}
+  (v4DlData.list || []).forEach(function(d){ if(d.status === 'failed'){ if(d.videoId && vids229[d.videoId]) return; keys.push('s:' + d.downloadId); } });
   return keys;
 }
 function v4FailSelectAll187(){
@@ -7964,7 +7985,19 @@ async function v4FailTryAgain187(){
   const liveById = {}; (window._v4LastLive || []).forEach(function(p){ liveById[p.id] = p; });
   let restarted = 0;
   const doneKeys = [];
-  keys.forEach(function(k){
+  const natRetry229 = [];
+  /* 229 (e): ek hi video do sources se select ho to sirf pehli key chale —
+     dusri se duplicate download nahi banti. */
+  const seenVid229 = {};
+  const keys229 = keys.filter(function(k){
+    let vid229 = '';
+    if(k.indexOf('n:') === 0){ const e229 = liveById[k.slice(2)]; vid229 = (e229 && e229.videoId) || ''; }
+    else if(k.indexOf('s:') === 0){ const d229 = v4DlMap[k.slice(2)]; vid229 = (d229 && d229.videoId) || ''; }
+    else if(k.indexOf('q:') === 0){ const p229 = k.slice(2).split(':'); const i229 = Number(p229.pop()); const j229 = (window._v4PhoneJobs || {})[p229.join(':')] || {}; const it229 = j229.items && j229.items[i229]; vid229 = (it229 && it229.video_id) || ''; }
+    if(vid229){ if(seenVid229[vid229]){ doneKeys.push(k); return false; } seenVid229[vid229] = 1; }
+    return true;
+  });
+  keys229.forEach(function(k){
     if(k.indexOf('q:') === 0){
       const parts = k.slice(2).split(':'); const idx = Number(parts.pop()); const jk = parts.join(':');
       if(v4FailRestartQueue187(jk, idx)){ restarted++; doneKeys.push(k); }
@@ -7983,11 +8016,11 @@ async function v4FailTryAgain187(){
            hai, phoneDlRetry usi par seedha start karta
            hai (failed ho ya stopped). 226 mein yahan
            sheet khulti thi — device par FAIL hua tha. */
-        try{ PlayTubeApp.phoneDlRetry(pid); restarted++; doneKeys.push(k); }catch(e){}
+        try{ PlayTubeApp.phoneDlRetry(pid); natRetry229.push(pid); doneKeys.push(k); }catch(e){} /* 229: ginti neeche asal state se hogi */
       }
     } else if(k.indexOf('s:') === 0){
       const id = k.slice(2);
-      if(v4DlMap[id] && v4DlMap[id].videoId){ v4RetryDl(id); restarted++; doneKeys.push(k); }
+      if(v4DlMap[id] && v4DlMap[id].videoId){ if(v4RetryDl(id)) restarted++; doneKeys.push(k); }
     }
   });
   doneKeys.forEach(function(k){ delete v4FailSel187.set[k]; });
@@ -7996,7 +8029,23 @@ async function v4FailTryAgain187(){
   try{ v4PhoneDlRender(); }catch(e){}
   try{ v4LoadDownloads(); }catch(e){}
   v4FailRender187();
+  if(natRetry229.length && window.PlayTubeApp && PlayTubeApp.phoneDlState){
+    /* 229 (f): native retry ki ginti ASAL haalat se — thori dair baad state
+       dobara parho; jo entry ab bhi failed/stopped hai wo 'start' nahi
+       gini jayegi (jhoota toast nahi). */
+    await new Promise(function(r){ setTimeout(r, 1200); });
+    try{
+      const st229 = JSON.parse(PlayTubeApp.phoneDlState() || '[]');
+      natRetry229.forEach(function(pid){
+        const e229 = st229.find(function(x){ return String(x.id) === String(pid); });
+        if(!e229 || (e229.status !== 'failed' && e229.status !== 'stopped')) restarted++;
+      });
+    }catch(e){ restarted += natRetry229.length; }
+    try{ v4PhoneDlRender(); }catch(e){}
+    try{ v4FailRender187(); }catch(e){}
+  }
   if(restarted) v4Toast('↻ ' + restarted + ' downloads dobara start ho gayin');
+  else if(keys.length) v4Toast('Download start nahi ho saki');
 }
 async function v4FailBulkDelete187(){
   const keys = Object.keys(v4FailSel187.set);
@@ -8104,7 +8153,7 @@ function v4PhoneRowHtml(p){
          user ko lambi/technical lagti theen). */
       t2 = 'Shuru ho raha hai…';
     } else {
-      t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + (p.emp ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '');
+      t2 = '<span data-pdmb>' + v4Esc(p.doneMB || '0') + ' / ' + v4Esc(_etot215) + ' MB</span> • <span data-pdsp>' + v4Esc(p.speed || '') + '</span> • <span data-pdpct>' + (p.percent || 0) + '%</span>' + (p.quality ? ' • ' + v4Esc(p.quality) : '') + (p.phase === 'convert' ? ' • <span data-pdconv>' + ((p.emp || p.convKind === 'mp4') ? v4EmpConvTxt202(p) : v4ConvTxt193(p)) + '</span>' : '') /* 229 (Item 5): MP4 convert par MP3 wala label kabhi nahi — pehchan convKind se */;
     }
     /* Update 208: DM line mein / net ke intezar
        mein atki item ki wajah (waitNote) bhi yahin —
@@ -8984,6 +9033,27 @@ function v4AdoptScan219(){
     return true;
   }catch(e){ return false; }
 }
+/* Update 229 Item 1(e): ek video = ek hi row. Duplicate entries (ek hi
+   video+quality ki 2 PDL entries) mein sab se aage barhi hui haalat wali
+   rakho (running > starting > waiting > paused > failed/stopped; barabar ho
+   to zyada downloaded wali). Empire/social entries (videoId khali) kabhi
+   dedupe nahi hoti. */
+function v4DlDedupe229(live){
+  if (!live || !live.length) return live || [];
+  const rank = { running: 5, starting: 4, waiting: 3, paused: 2, failed: 1, stopped: 1 };
+  const seen = {}; const out = [];
+  live.forEach(function(p){
+    const vid = String((p && p.videoId) || '').trim();
+    if (!vid) { out.push(p); return; }
+    const key = vid + '|' + String(p.quality || p.format || '');
+    const prev = seen[key];
+    if (!prev) { seen[key] = p; out.push(p); return; }
+    const rp = rank[prev.status] || 0, rn = rank[p.status] || 0;
+    const better = rn > rp || (rn === rp && (p.doneBytes || 0) > (prev.doneBytes || 0));
+    if (better) { out[out.indexOf(prev)] = p; seen[key] = p; }
+  });
+  return out;
+}
 function v4PhoneDlRender(){
   /* Update 191 (Part 8): paint se pehle folder se mila
      lo — bahar se delete hui file ka record is render
@@ -9016,7 +9086,7 @@ function v4PhoneDlRender(){
      (PIN folder ki stored list wahi dikhati hai,
      aam Done list s.priv wali pehle hi chhodti
      hai). */
-  const liveOpen218 = live.filter(function(p){ return !p.empPriv; });
+  const liveOpen218 = v4DlDedupe229(live.filter(function(p){ return !p.empPriv; })); /* 229: duplicates ghayab — ek video ek row */
   /* Update 222 (Item 6): social record fail ho to
      asal wajah support store mein mehfooz (About
      page par dikhe gi) — har record ki sirf ek
@@ -9079,7 +9149,7 @@ function v4PhoneDlRender(){
   /* Update 196 (Item 3): active list pehle tartib
      se — Downloading upar, Waiting beech mein,
      Paused aakhir mein; group ke andar FIFO. */
-  const active = v4DlSortActive196(liveOpen218.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; }));
+  const active = v4DlSortActive196(liveOpen218.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; }).slice().reverse()); /* 229 Item2: line upar-se-neeche — pehle shuru hui download sab se upar; function ko oldest-first do, tartib pehle-darshan par mustahkam rehti hai */
   const bad = liveOpen218.filter(function(p){ return p.status === 'failed' || p.status === 'stopped'; });
   const queue = v4AiQueueList(liveOpen218);
   window._v4LastLive = liveOpen218;
@@ -9417,7 +9487,7 @@ function v4DlingRender(){
      sath jo rows pehle se dikhati hain), beech mein
      Waiting, aakhir mein Paused — har group mein
      FIFO. */
-  const active = v4DlSortActive196(live.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; }));
+  const active = v4DlSortActive196(live.filter(function(p){ return p.status === 'running' || p.status === 'paused' || p.status === 'starting' || p.status === 'waiting'; }).slice().reverse()); /* 229 Item2: wahi usool — line upar-se-neeche */
   /* Update 227 (Item 1b): fail/stopped rows bhi ISI
      page par — kisi alag page par exile nahi; halat
      aur Retry wahin milta hai. */
@@ -9929,7 +9999,7 @@ v4RenderDownloads = function(){ _v4RenderDlOrig(); try{ v4AutoSaveOnce(); }catch
 async function v4PauseDl(id){ await v4Post('/api/cancel-download/' + id, {}); v4LoadDownloads(); }
 async function v4ResumeDl(id){ const r = await v4Post('/api/resume-download/' + id, {}); if(!r.ok) v4Toast(v4SimpleErr227(r.data && r.data.error) || 'Resume nahi ho saka'); v4LoadDownloads(); }
 async function v4RestartDl(id){ const r = await v4Post('/api/restart-download/' + id, {}); if(r.ok && r.data && r.data.success){ v4Toast('Download dobara start ho gaya'); } else v4Toast(v4SimpleErr227(r.data && r.data.error) || 'Restart nahi ho saka'); v4LoadDownloads(); }
-function v4RetryDl(id){ const d = v4DlMap[id]; if(!d || !d.videoId){ v4Toast('Is video ki maloomat nahi mili'); return; } const isMusic = ['MP3','M4A'].indexOf((d.format || '').toUpperCase()) >= 0; let q = String(d.quality || ''); if(isMusic){ const m = /(\d{2,3})/.exec(q); q = m ? m[1] : '128'; } else if(!(/^\d+p$/.test(q) || /^3gp$/i.test(q))) q = '360p'; v4Toast('Dobara download shuru ho raha hai...'); v4StartDownload({video_id:d.videoId, format: isMusic ? 'mp3' : 'mp4', quality:q, title:d.title || ''}); }
+function v4RetryDl(id){ const d = v4DlMap[id]; if(!d || !d.videoId){ v4Toast('Is video ki maloomat nahi mili'); return false; } /* 229: return = start asal hua ya nahi */ const isMusic = ['MP3','M4A'].indexOf((d.format || '').toUpperCase()) >= 0; let q = String(d.quality || ''); if(isMusic){ const m = /(\d{2,3})/.exec(q); q = m ? m[1] : '128'; } else if(!(/^\d+p$/.test(q) || /^3gp$/i.test(q))) q = '360p'; v4Toast('Dobara download shuru ho raha hai...'); v4StartDownload({video_id:d.videoId, format: isMusic ? 'mp3' : 'mp4', quality:q, title:d.title || ''}); return true; }
 async function v4DeleteActiveDl(id){ if(!confirm('Ye downloading video delete kar dein?')) return; v4TombAdd226(['s:' + id]); await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4Toast('Download delete ho gaya'); v4LoadDownloads(); }
 async function v4DeleteDl(id){ if(!confirm('Ye download delete kar dein?')) return; v4TombAdd226(['s:' + id]); await v4Fetch('/api/delete-download/' + id, {method:'DELETE'}); v4LoadDownloads(); }
 async function v4DeleteAll(){ if(!confirm('Saare downloads delete kar dein?')) return; await v4Fetch('/api/delete-all-downloads', {method:'DELETE'}); v4LoadDownloads(); v4Toast('Saare downloads delete ho gaye'); }
