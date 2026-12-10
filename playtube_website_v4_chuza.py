@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 144  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 145  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1732,7 +1732,13 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-footlinks p{color:var(--v4muted);font-size:11.5px;margin:9px 0 0}
   .v4-dlrow img{width:64px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:#26224a}
   .v4-dlrow .tt{flex:1;min-width:0}
-  .v4-dlrow .t1{font-size:12.5px;font-weight:600}
+  .v4-dlrow .t1{font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+  /* Update 235 (Item E): lamba naam (baghair space wale
+     file naam, masalan _Hyde_Jekyll_Me_S01E12_..._DL)
+     kisi bhi title wali jagah se bahar na behe —
+     folder head aur menu sheet ke title par bhi
+     wahi wrap usool jo 233 mein AI rows ko mila tha. */
+  .v4-dlf-head .t1{overflow-wrap:anywhere}
   .v4-dlrow .t2{font-size:10.5px;color:var(--v4muted);margin-top:2px}
   .v4-bar{height:5px;border-radius:3px;background:var(--v4border);margin-top:6px}
   .v4-bar i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--v4violet),var(--v4teal))}
@@ -2643,7 +2649,7 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
     <div style="display:flex;gap:10px;align-items:center">
       <img id="v4-dlmenu-thumb" style="width:76px;height:46px;object-fit:cover;border-radius:8px;background:#26224a" alt="">
       <div style="flex:1;min-width:0">
-        <div id="v4-dlmenu-title" style="font-size:13.5px;font-weight:600"></div>
+        <div id="v4-dlmenu-title" style="font-size:13.5px;font-weight:600;overflow-wrap:anywhere"></div>
         <div id="v4-dlmenu-meta" class="v4-muted"></div>
       </div>
       <button class="v4-iconbtn" onclick="v4CloseDlMenu()">✕</button>
@@ -8676,7 +8682,7 @@ function v4PmDetails(){
   const ls = v4$('v4-dlmenu-list'); if(!ls) return;
   const isAudio = v4RecKind(rec) === 'audio';
   const dt = rec.ts ? new Date(rec.ts) : null;
-  const row = function(k, v){ return '<div style="padding:10px 14px;border-bottom:1px solid var(--v4border);font-size:13.5px"><span class="v4-muted" style="min-width:64px;display:inline-block">' + k + '</span> ' + v4Esc(String(v || '—')) + '</div>'; };
+  const row = function(k, v){ return '<div style="padding:10px 14px;border-bottom:1px solid var(--v4border);font-size:13.5px;overflow-wrap:anywhere;word-break:break-word"><span class="v4-muted" style="min-width:64px;display:inline-block">' + k + '</span> ' + v4Esc(String(v || '—')) + '</div>'; }; /* Update 235 (Item E): Details mein lamba file naam poora parha jaye — wrap ho, bahar na behe */
   ls.innerHTML = row('Title', rec.title) + row('Quality', rec.quality) + row('Size', rec.totalMB ? rec.totalMB + ' MB' : '') + row('Jagah', 'Download/Playza/' + (isAudio ? 'Audio' : 'Video')) + row('File', rec.fileName) + row('Date', dt ? dt.toLocaleString() : '') + '<button class="v4-menurow" onclick="v4PmBack()">← Wapas</button>';
 }
 function v4PmBack(){ const ls = v4$('v4-dlmenu-list'); if(v4MenuRec && ls) ls.innerHTML = v4PmListHtml(v4MenuRec); }
