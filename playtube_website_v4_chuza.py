@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 146  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 147  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -8848,6 +8848,64 @@ function v4EmpLangPick211(sel){
    .mkv waisa ka waisa, wajah + chhoti grey diag line
    record par mehfooz (row par error ke neeche dikhti
    hai — screenshot se asal stage samajh aye ga). */
+
+/* Update 237: ek file = ek hi Downloaded row.
+   Convert ke baad purane records alag pehchanon se
+   reh jate thay (import wali .mkv pehchan, adopted
+   .mp4 pehchan, live done pehchan) — device par
+   Ep11 ki DO rows, dono purani 149.7 MB size ke
+   sath. Pehchan ab file ke stem + quality hai:
+   extension aur quality suffix hata kar jo bache
+   wahi asal item hai. Dedupe MP4 wale record ko
+   rakhta hai, poster/emp/adopted jhande mila
+   deta hai — purani duplicate rows khud ek ho
+   jayengi, size adopt/live sync se asal ho jayega. */
+function v4StoredKey237(s){
+  if(!s) return '';
+  let stem = String(s.fileName || '');
+  stem = stem.replace(/\.[a-z0-9]{2,4}$/i, '');
+  let q = String(s.quality || '');
+  const m = stem.match(/[ _]\((\d{3,4}p)\)$/i) || stem.match(/_(\d{3,4}p)(?:_|$)/i);
+  if(m && !q) q = m[1];
+  stem = stem.replace(/[ _]\(\d{3,4}p\)$/i, '').replace(/_\d{3,4}p(_.*)?$/i, '');
+  if(!stem) stem = String(s.title || '');
+  stem = stem.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return stem + '|' + q.toLowerCase();
+}
+function v4StoredScore237(s){
+  let sc = 0;
+  const fn = String((s && s.fileName) || '').toLowerCase();
+  if(fn.slice(-4) === '.mp4') sc += 4;
+  if(s && s.poster) sc += 2;
+  if(s && s.emp) sc += 1;
+  if(s && s.adopted) sc += 1;
+  return sc;
+}
+function v4StoredDedupe237(arr){
+  if(!arr || !arr.length) return arr || [];
+  const seen = {}; const out = [];
+  arr.forEach(function(s){
+    if(!s) return;
+    const k = v4StoredKey237(s);
+    if(!k || k === '|'){ out.push(s); return; }
+    const prev = seen[k];
+    if(!prev){ seen[k] = s; out.push(s); return; }
+    const keep = (v4StoredScore237(s) > v4StoredScore237(prev)
+      || (v4StoredScore237(s) === v4StoredScore237(prev)
+          && (s.ts || 0) > (prev.ts || 0))) ? s : prev;
+    const drop = keep === s ? prev : s;
+    if(!keep.poster && drop.poster) keep.poster = drop.poster;
+    if(drop.emp) keep.emp = 1;
+    if(drop.adopted) keep.adopted = 1;
+    if(drop.priv) keep.priv = 1;
+    if(!keep.id && drop.id) keep.id = drop.id;
+    if(!keep.videoId && drop.videoId) keep.videoId = drop.videoId;
+    if(!keep.quality && drop.quality) keep.quality = drop.quality;
+    if(!keep.totalMB && drop.totalMB) keep.totalMB = drop.totalMB;
+    if(keep !== prev){ out[out.indexOf(prev)] = keep; seen[k] = keep; }
+  });
+  return out;
+}
 function v4EmpConvertResult202(jsonStr){
   let r = null; try{ r = JSON.parse(jsonStr || '{}'); }catch(e){}
   if(!r || !r.oldFileName) return;
@@ -8858,10 +8916,20 @@ function v4EmpConvertResult202(jsonStr){
      record nayi MP4 par switch kar chuka hota hai,
      yahan bhi wahi record fileName badalta hai.
      Alag entry NAHI banti (ek file, ek record). */
+  /* Update 237: SAARE milte-julte records update
+     karo (sirf pehla nahi) aur asal output size
+     likho — pehle size purani source wali reh
+     jati thi (149.7 MB vs asal 101 MB). Phir
+     dedupe: ek item, ek row. */
+  const _newKey237 = v4StoredKey237({fileName: r.fileName || r.oldFileName, quality: r.quality || ''});
   for(let i = 0; i < arr.length; i++){
-    if(arr[i].fileName === r.oldFileName){
+    if(arr[i].fileName === r.oldFileName
+        || (r.fileName && arr[i].fileName === r.fileName)
+        || v4StoredKey237(arr[i]) === _newKey237){
       if(r.ok){
         arr[i].fileName = r.fileName || arr[i].fileName;
+        if(r.totalMB) arr[i].totalMB = r.totalMB;
+        if(r.quality && !arr[i].quality) arr[i].quality = r.quality;
         /* Update 215 (Item 5): emp jhanda AB saaf
            NAHI hota — 214 tak ye delete drama row ki
            stored-adoption (jo sirf emp records dekhti
@@ -8876,9 +8944,9 @@ function v4EmpConvertResult202(jsonStr){
         arr[i].empErr = r.error || 'MP4 convert nahi ho saka — dobara try karein';
         arr[i].empDiag = r.cdiag || '';
       }
-      break;
     }
   }
+  arr = v4StoredDedupe237(arr);
   try{ localStorage.setItem('pt_phone_dl', JSON.stringify(arr.slice(0, 300))); }catch(e){}
   window._v4phSig = '';
   v4PhoneDlRender();
@@ -9122,23 +9190,41 @@ function v4AdoptScan219(){
     list.forEach(function(a){
       if(!a || !a.fileName) return;
       if(have[a.fileName]){
-        /* Update 220 (Item 5): file pehle se hai
-           lekin us ka size pehli scan mein na
-           mila ho (SAF size kabhi dair se deta
-           hai) aur ab mil gaya ho to purane
-           record ka khali size bhar do. */
+        /* Update 237: folder ki asal size hamesha
+           jeetegi — purani row convert ke baad bhi
+           source size dikhati thi. Khali size
+           bharna (220) bhi isi mein aa gaya. */
         if(a.totalMB){
           for(let i = 0; i < stored.length; i++){
             const s = stored[i];
-            if(s && s.fileName === a.fileName && !s.totalMB){ s.totalMB = a.totalMB; added++; break; }
+            if(s && s.fileName === a.fileName
+                && String(s.totalMB || '') !== String(a.totalMB)){
+              s.totalMB = a.totalMB; added++;
+            }
           }
         }
         return;
+      }
+      /* Update 237: wahi item alag pehchan se pehle
+         se ho (masalan .mkv record, folder mein
+         .mp4) to dusri row NA banao — usi record
+         ko asal file + asal size par le ao. */
+      const _ak237 = v4StoredKey237(a);
+      for(let i = 0; i < stored.length; i++){
+        const s = stored[i];
+        if(s && v4StoredKey237(s) === _ak237){
+          s.fileName = a.fileName;
+          if(a.totalMB) s.totalMB = a.totalMB;
+          if(a.quality && !s.quality) s.quality = a.quality;
+          have[a.fileName] = 1; added++;
+          return;
+        }
       }
       have[a.fileName] = 1;
       stored.unshift({title: a.title || '', quality: a.quality || '', videoId: '', totalMB: a.totalMB || '', fileName: a.fileName, src: 'web', ts: a.ts || now, id: '', emp: 0, adopted: 1});
       added++;
     });
+    stored = v4StoredDedupe237(stored); /* 237 */
     if(!added) return false;
     try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 300))); }catch(e){}
     return true;
@@ -9223,7 +9309,26 @@ function v4PhoneDlRender(){
       /* Update 202: Empire pehchan (emp) + native id bhi
          record mein — Downloads ke MP4 Convert option ke
          liye. Purana record ho to usi par likh do. */
-      const _ex202 = stored.filter(function(s){ return ((s.title || '') + '|' + (s.quality || '')) === k; })[0];
+      /* Update 237: pehchan fileName / stem se bhi
+         — title|quality akela purane duplicate
+         record ko pakad kar asal file/size kabhi
+         update nahi karta tha. */
+      const _pk237 = v4StoredKey237(p);
+      const _ex202 = stored.filter(function(s){
+        return (p.fileName && s.fileName === p.fileName)
+          || ((s.title || '') + '|' + (s.quality || '')) === k
+          || v4StoredKey237(s) === _pk237;
+      })[0];
+      if(_ex202 && p.fileName && _ex202.fileName !== p.fileName){
+        _ex202.fileName = p.fileName; changed = true;
+      }
+      if(_ex202 && p.totalMB
+          && String(_ex202.totalMB || '') !== String(p.totalMB)){
+        _ex202.totalMB = p.totalMB; changed = true;
+      }
+      if(_ex202 && p.quality && !_ex202.quality){
+        _ex202.quality = p.quality; changed = true;
+      }
       if(_ex202 && p.emp && !_ex202.emp){ _ex202.emp = 1; _ex202.id = p.id || ''; changed = true; }
       /* Update 207: poster bhi stored record mein —
          Done list ki row par asal pic isi se ati hai. */
@@ -9252,7 +9357,12 @@ function v4PhoneDlRender(){
       if(!_ex202){ stored.unshift({title: p.title || '', quality: p.quality || '', videoId: p.videoId || '', totalMB: p.totalMB || '', fileName: p.fileName || '', src: p.src || '', ts: Date.now(), id: p.id || '', emp: p.emp ? 1 : 0, poster: p.empPoster || p.socThumb || '', soc: p.soc ? 1 : 0, socImg: p.socImg ? 1 : 0, priv: p.empPriv ? 1 : 0}); if(!p.already){ try{ v4LifetimeReport191(p.videoId || '', v4RecKind({quality: p.quality || '', fileName: p.fileName || ''}), p.fileName || '', Math.round((parseFloat(p.totalMB) || 0) * 1048576)); }catch(e){} } changed = true; /* Update 213: Empire ki mukammal download bhi USI guest ginati mein — is ki videoId nahi hoti, is liye fileName hi is ki pakki pehchan hai (har drama+episode+quality ki alag file). Pehle '' jata tha aur v4GuestPhoneDone fauran wapas ho jati thi — Empire ki ginati kabhi lagti hi nahi thi. */ if(!p.already) v4GuestPhoneDone(p.videoId || ((p.emp || p.soc) ? (p.fileName || '') : '')); }
     }
   });
-  if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 50))); }catch(e){} }
+  /* Update 237: purani duplicate rows har render
+     par khud ek ho jayen (self-heal). */
+  const _before237 = stored.length;
+  stored = v4StoredDedupe237(stored);
+  if(stored.length !== _before237) changed = true;
+  if(changed){ try{ localStorage.setItem('pt_phone_dl', JSON.stringify(stored.slice(0, 300))); }catch(e){} }
   const liveKeys = {}; live.forEach(function(p){ if(p.status !== 'done') liveKeys[(p.title || '') + '|' + (p.quality || '')] = 1; });
   /* Update 146 (user ka hukum badla): Downloads tab
      par SAB — AI wali bhi, Home/YouTube wali bhi, aur
@@ -9288,7 +9398,7 @@ function v4PhoneDlRender(){
      kabhi nahi — pehchan fileName se (phir title+
      quality se); pehli row rehti hai. */
   const _seenStored226 = {};
-  stored.forEach(function(s){ if(s.priv) return; if(liveKeys[(s.title || '') + '|' + (s.quality || '')]) return; const _dk226 = s.fileName ? ('f:' + s.fileName) : ('t:' + (s.title || '') + '|' + (s.quality || '')); if(_seenStored226[_dk226]) return; _seenStored226[_dk226] = 1; if(_fq192 && (s.title || '').toLowerCase().indexOf(_fq192) < 0) return; doneHtml += v4PhoneStoredRow(s); });
+  stored.forEach(function(s){ if(s.priv) return; if(liveKeys[(s.title || '') + '|' + (s.quality || '')]) return; const _dk226 = v4StoredKey237(s); if(_seenStored226[_dk226]) return; _seenStored226[_dk226] = 1; /* 237: stem pehchan */ if(_fq192 && (s.title || '').toLowerCase().indexOf(_fq192) < 0) return; doneHtml += v4PhoneStoredRow(s); });
     boxD.innerHTML = doneHtml;
   } else {
     liveOpen218.forEach(function(p){
