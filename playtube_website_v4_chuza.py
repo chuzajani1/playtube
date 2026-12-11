@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 148  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 149  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1841,6 +1841,11 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-emp-poster199 img{width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
   .emp238-pfall{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:54px;background:linear-gradient(150deg,#2a1e5c,#14102e);color:#c9c6f5;font-weight:800;font-size:22px;border-radius:10px}
   .v4-emp-toprow199 .emp238-pfall{width:38px;height:54px;flex:none;font-size:15px;border-radius:6px}
+  .emp239-langrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 2px}
+  .emp239-langlab{font-size:13px;font-weight:700;color:var(--v4mut,#c9c6f5)}
+  .emp239-lchip{border:1px solid #4c3d99;background:#241e4e;color:#c9c6f5;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+  .emp239-lchip.on{background:var(--v4violet,#7c3aed);color:#fff;border-color:var(--v4violet,#7c3aed)}
+  .emp239-watch{background:var(--v4violet,#7c3aed);color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:6px}
   .v4-emp-new199{position:absolute;top:6px;right:6px;background:#d4a017;color:#111;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:800}
   .v4-emp-ctitle199{font-size:12px;font-weight:600;margin-top:5px;color:var(--v4text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .v4-emp-cmeta199{font-size:10px;color:var(--v4muted,#9a94b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2952,13 +2957,90 @@ function v4EmpMeta199(it){
 /* Update 238: poster fallback — purani posts ke poster
    link maray hue hote hain (404); tooti hui khali card
    ki jagah title ke pehle harf wala saaf placeholder. */
+function v4EmpPosterErr239(img){
+  try{
+    const d = document.createElement('div');
+    d.className = 'emp238-pfall';
+    d.textContent = img.getAttribute('data-ini239') || '?';
+    if(img.getAttribute('data-w239')) d.style.width = img.getAttribute('data-w239');
+    if(img.getAttribute('data-h239')) d.style.height = img.getAttribute('data-h239');
+    img.parentNode.replaceChild(d, img);
+  }catch(e){ try{ img.style.display = 'none'; }catch(e2){} }
+}
 function v4EmpPoster238(it){
   const t = String((it && it.title) || '?').trim();
   const ini = v4EmpEsc199((t.charAt(0) || '?').toUpperCase());
   if(it && it.poster){
-    return '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="" onerror="this.outerHTML=&quot;<div class=\\&quot;emp238-pfall\\&quot;>' + ini + '</div>&quot;">';
+    return '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="" data-ini239="' + ini + '" onerror="v4EmpPosterErr239(this)">';
   }
   return '<div class="emp238-pfall">' + ini + '</div>';
+}
+/* Update 239 WATCH: drama ki asal zubaanein post ki
+   maloomat se — sirf jo asal mein hain wohi chips.
+   Hindi hamesha pehle/default (user ki pasand). */
+function v4EmpLangs239(dr){
+  /* Subtitle wali zubaan audio nahi hoti — woh
+     hissa kaat do, warna jhooti chip bane gi. */
+  const txt = String(((dr && dr.info && dr.info.language) || '') + ' ' + ((dr && dr.lang) || '')).split(/subtitle/i)[0];
+  const defs = [['hin','Hindi'],['tam','Tamil'],['tel','Telugu'],['kan','Kannada'],['mal','Malayalam'],['eng','English'],['kor','Korean'],['urd','Urdu']];
+  const out = [];
+  defs.forEach(function(d){ if(new RegExp(d[1], 'i').test(txt)) out.push({code: d[0], name: d[1]}); });
+  if(!out.length) out.push({code: 'hin', name: 'Hindi'});
+  return out;
+}
+function v4EmpLangChips239(){
+  const langs = v4Emp199.langs239 || [];
+  if(langs.length < 2) return '';
+  return '<div class="emp239-langrow"><span class="emp239-langlab">Language</span>'
+    + langs.map(function(l){
+        const on = (v4Emp199.langSel239 || v4Emp199.langDef239) === l.code;
+        return '<button class="emp239-lchip' + (on ? ' on' : '') + '" onclick="v4EmpLangTap239(&quot;' + l.code + '&quot;)">' + (on ? '✓ ' : '') + l.name + '</button>';
+      }).join('') + '</div>';
+}
+function v4EmpLangTap239(code){
+  v4Emp199.langSel239 = code;
+  document.querySelectorAll('.emp239-lchip').forEach(function(b){
+    const on = b.getAttribute('onclick').indexOf("'" + code + "'") >= 0;
+    b.classList.toggle('on', on);
+    b.textContent = (on ? '✓ ' : '') + b.textContent.replace('✓ ', '');
+  });
+}
+/* Update 239: Watch tap — asal link phone par ban
+   kar player mein live play (download nahi hota). */
+function v4EmpWatch239(n){
+  const dr = v4Emp199.drama; if(!dr) return;
+  if(!(window.PlayTubeApp && PlayTubeApp.empireWatch)){
+    v4Toast('Watch sirf naye Playza app mein hai'); return;
+  }
+  const lk = v4Emp199.links[n] || {};
+  if(!lk.hub && !lk.gd){ v4EmpRowMsg199(n, 'Is episode ka link nahi mila'); return; }
+  const langs = v4Emp199.langs239 || [{code:'hin', name:'Hindi'}];
+  const code = v4Emp199.langSel239 || v4Emp199.langDef239 || 'hin';
+  let lname = 'Hindi';
+  langs.forEach(function(l){ if(l.code === code) lname = l.name; });
+  const single = !!(v4Emp199.single218 && n === 1);
+  const eps = [];
+  Object.keys(v4Emp199.links).forEach(function(k){
+    const e = v4Emp199.links[k];
+    eps.push({n: parseInt(k, 10), hub: e.hub || '', gd: e.gd || '',
+      size: e.size || '', sizeBytes: v4EmpSizeBytes203(e.size),
+      file: single ? ((v4Emp199.qq216 && v4Emp199.qq216.movie)
+              ? v4EmpMovieFile218(dr.title, v4Emp199.qq216.head || v4Emp199.qq216.q)
+              : v4EmpSingleFile218(v4Emp199.single218.file))
+            : v4EmpFile199(dr.title, parseInt(k, 10), v4EmpQNum213())});
+  });
+  eps.sort(function(a, b){ return a.n - b.n; });
+  const payload = {
+    title: dr.title + (single ? '' : ' — Episode ' + n),
+    ep: single ? 0 : n, hub: lk.hub || '', gd: lk.gd || '',
+    lang: code, langName: lname,
+    epsJson: JSON.stringify(eps),
+    langsJson: JSON.stringify(langs),
+    dlBase: JSON.stringify({title: dr.title, quality: v4Emp199.quality,
+      poster: dr.poster || ''})
+  };
+  try{ PlayTubeApp.empireWatch(JSON.stringify(payload)); }
+  catch(e){ v4Toast('Video nahi chal saki — Download kar lein'); }
 }
 function v4EmpCard199(it){
   /* Update 220 (Item 5): catalog item ka poster
@@ -3289,7 +3371,7 @@ function v4EmpRenderDrama199(){
   }
   if(!total) rows = '<p class="v4-muted">Is drama ki episodes ki tadaad abhi maloom nahi.</p>';
   body.innerHTML =
-    '<div class="v4-emp-dhead199">' + (dr.poster ? '<img src="' + v4EmpEsc199(dr.poster) + '" alt="">' : '')
+    '<div class="v4-emp-dhead199">' + (dr.poster ? '<img src="' + v4EmpEsc199(dr.poster) + '" alt="" data-ini239="' + v4EmpEsc199((String(dr.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" onerror="v4EmpPosterErr239(this)">' : '')
     + '<div><div class="v4-emp-dtitle199">' + v4EmpEsc199(dr.title) + '</div>'
     + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(dr)) + (dr.country ? ' · ' + v4EmpEsc199(dr.country) : '') + '</div>'
     + (dr.story ? '<div class="v4-emp-story199">' + v4EmpEsc199(dr.story) + '</div>' : '') + '</div></div>'
@@ -3532,6 +3614,14 @@ function v4EmpDl199(n){
       file: qq.movie ? v4EmpMovieFile218(dr.title, qq.head || qq.q)
                      : v4EmpSingleFile218(v4Emp199.single218.file)
     };
+    /* Update 239: zubaan khud chuni ho to download
+       usi zubaan ki original MP4 (dlLang + .mp4
+       naam); na chuni ho to purana MKV rasta. */
+    if(v4Emp199.langSel239){
+      sPayload.dlLang = v4Emp199.langSel239;
+      sPayload.lang = v4Emp199.langSel239;
+      sPayload.file = sPayload.file.replace(/\.mkv$/i, '.mp4');
+    }
     try{
       const sid = PlayTubeApp.empireDownload(JSON.stringify(sPayload));
       if(sid){ v4Emp199.rows[n] = {id: sid, file: sPayload.file}; v4EmpRowMsg199(n, 'Waiting'); try{ v4EmpPollTick199(); }catch(e){} }
@@ -3554,6 +3644,11 @@ function v4EmpDl199(n){
       sizeBytes: v4EmpSizeBytes203(lk.size),
       file: v4EmpFile199(dr.title, n, v4EmpQNum213())
     };
+    if(v4Emp199.langSel239){
+      mdPayload.dlLang = v4Emp199.langSel239;
+      mdPayload.lang = v4Emp199.langSel239;
+      mdPayload.file = mdPayload.file.replace(/\.mkv$/i, '.mp4');
+    }
     try{
       const mid = PlayTubeApp.empireDownload(JSON.stringify(mdPayload));
       if(mid){ v4Emp199.rows[n] = {id: mid, file: mdPayload.file}; v4EmpRowMsg199(n, 'Waiting'); try{ v4EmpPollTick199(); }catch(e){} }
@@ -3693,7 +3788,7 @@ function v4EmpRenderDrama216(){
   if(inf.year) meta.push(inf.year);
   if(inf.season) meta.push('Season ' + inf.season);
   let h = '<div class="emp216-wrap">';
-  if(dr.poster) h += '<img class="emp216-hero" src="' + v4EmpEsc199(dr.poster) + '" alt="" onerror="this.style.display=&quot;none&quot;">';
+  if(dr.poster) h += '<img class="emp216-hero" src="' + v4EmpEsc199(dr.poster) + '" alt="" data-ini239="' + v4EmpEsc199((String(dr.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" onerror="v4EmpPosterErr239(this)">';
   h += '<div class="emp216-title">' + v4EmpEsc199(inf.name || dr.title) + '</div>';
   if(meta.length) h += '<div class="emp216-meta">' + v4EmpEsc199(meta.join(' · ')) + '</div>';
   const rows216 = [];
@@ -3782,6 +3877,14 @@ async function v4EmpOpenEps216(q){
   if(!qq || !qq.single) return;
   v4Emp199.quality = qq.q; v4Emp199.epsQ216 = qq.q;
   v4Emp199.qq216 = qq; v4Emp199.single218 = null;
+  /* Update 239: zubaan chips ki halat — default
+     Hindi (ya pehli asal zubaan); langSel239 sirf
+     user ke khud chip tap karne par lagta hai
+     (tabhi download usi zubaan ki MP4 banti hai;
+     baghair chune purana original MKV rasta). */
+  v4Emp199.langs239 = v4EmpLangs239(dr);
+  v4Emp199.langDef239 = v4Emp199.langs239[0].code;
+  v4Emp199.langSel239 = '';
   const body = v4$('v4-drama-body199');
   if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes load ho rahi hain…</p>';
   try{
@@ -3805,9 +3908,10 @@ async function v4EmpOpenEps216(q){
         + '<button class="v4-btn2" onclick="v4EmpBack216()">← Drama page</button>'
         + '<div class="emp216-title" style="font-size:17px">' + v4EmpEsc199(_tt218) + ' — ' + v4EmpEsc199(qq.head || qq.q) + '</div>'
         + '<div class="emp216-meta">' + (qq.movie ? 'Movie' : 'Complete Series') + (e1.size ? ' · ' + v4EmpEsc199(e1.size) : '') + '</div>'
+        + v4EmpLangChips239()
         + '<div class="v4-emp-eprow199" id="v4-emp-ep1">'
         + '<span class="v4-emp-eptitle199">' + v4EmpEsc199(_row218) + ' <span class="v4-emp-epsize199" id="v4-emp-size1">' + (e1.size ? '· ' + v4EmpEsc199(e1.size) : '') + '</span></span>'
-        + '<span class="v4-emp-epact199" id="v4-emp-act1"><button class="v4-emp-dlbtn199" onclick="v4EmpDl199(1)">Download</button></span></div>'
+        + '<span class="v4-emp-epact199" id="v4-emp-act1"><button class="emp239-watch" onclick="v4EmpWatch239(1)">▶ Watch</button><button class="v4-emp-dlbtn199" onclick="v4EmpDl199(1)">Download</button></span></div>'
         + '<div class="v4-emp-epbar199" id="v4-emp-bar1" style="display:none"><div id="v4-emp-barf1"></div></div>'
         + '<div class="v4-emp-epmsg199" id="v4-emp-msg1"></div>'
         + '</div>';
@@ -3820,7 +3924,7 @@ async function v4EmpOpenEps216(q){
       const n = e.n;
       rows += '<div class="v4-emp-eprow199" id="v4-emp-ep' + n + '">'
         + '<span class="v4-emp-eptitle199">Episode ' + n + ' <span class="v4-emp-epsize199" id="v4-emp-size' + n + '">' + (e.size ? '· ' + v4EmpEsc199(e.size) : '') + '</span></span>'
-        + '<span class="v4-emp-epact199" id="v4-emp-act' + n + '"><button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button></span></div>'
+        + '<span class="v4-emp-epact199" id="v4-emp-act' + n + '"><button class="emp239-watch" onclick="v4EmpWatch239(' + n + ')">▶ Watch</button><button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button></span></div>'
         + '<div class="v4-emp-epbar199" id="v4-emp-bar' + n + '" style="display:none"><div id="v4-emp-barf' + n + '"></div></div>'
         + '<div class="v4-emp-epmsg199" id="v4-emp-msg' + n + '"></div>';
     });
@@ -3828,6 +3932,7 @@ async function v4EmpOpenEps216(q){
       + '<button class="v4-btn2" onclick="v4EmpBack216()">← Drama page</button>'
       + '<div class="emp216-title" style="font-size:17px">' + v4EmpEsc199((dr.info && dr.info.name) || dr.title) + ' — ' + v4EmpEsc199(q) + '</div>'
       + '<div class="emp216-meta">' + d.eps.length + ' Episodes' + (qq.perEp ? ' · ' + v4EmpEsc199(qq.perEp) + ' / Episode' : '') + '</div>'
+      + v4EmpLangChips239()
       + '<button class="v4-emp-allbtn199" style="margin:10px 0" onclick="v4EmpDlAll199()">Sab Episodes Download</button>'
       + rows + '</div>';
     v4EmpStartPoll199();
@@ -8526,7 +8631,7 @@ function v4PhoneStoredRow(s){
      -> phone par file se frame-grab. Grey/emoji
      sirf tab jab teeno na hon. */
   let th;
-  if(s.poster) th = '<img loading="lazy" src="' + v4Esc(s.poster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="">';
+  if(s.poster) th = '<img loading="lazy" src="' + v4Esc(s.poster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="" data-ini239="' + v4Esc((String(s.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" data-w239="54px" data-h239="76px" onerror="v4EmpPosterErr239(this)">';
   else if(s.videoId) th = v4Img(s.videoId);
   else {
     const _fu222 = /\.(mp4|mkv|webm|mov|3gp)$/i.test(s.fileName || '') ? v4FrameThumb222(s.fileName) : '';
