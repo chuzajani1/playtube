@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 154  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 155  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -3979,7 +3979,7 @@ async function v4EmpOpenEps216(q){
     try{
       if(window.PlayTubeApp && PlayTubeApp.empireWatchWarm){
         PlayTubeApp.empireWatchWarm(JSON.stringify(
-          d.eps.slice(0, 8).map(function(e){
+          d.eps.slice(0, 40).map(function(e){
             return {hub: e.hub || '', gd: e.gd || ''};
           })));
       }
