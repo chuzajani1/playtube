@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 153  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 154  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -3937,6 +3937,7 @@ async function v4EmpOpenEps216(q){
   qs.forEach(function(x){ if(x.key === q || x.label === q || x.q === q) qq = x; });
   if(!qq || !qq.single) return;
   v4Emp199.quality = qq.q; v4Emp199.epsQ216 = qq.q;
+  v4Emp199.epsKey244 = qq.key || qq.label || qq.q;
   v4Emp199.qq216 = qq; v4Emp199.single218 = null;
   /* Update 239: zubaan chips ki halat — default
      Hindi (ya pehli asal zubaan); langSel239 sirf
@@ -3968,9 +3969,21 @@ async function v4EmpOpenEps216(q){
   try{
     const d = (await v4EmpEpisodes238(qq.single)) || {};
     clearInterval(_ltick241);
-    if(!d.success || !d.eps || !d.eps.length){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi milein — dobara try karein.</p>'; return; }
+    if(!d.success || !d.eps || !d.eps.length){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi milein.</p><button class="v4-emp-allbtn199" style="margin:10px 0" onclick="v4EmpOpenEps216(v4Emp199.epsKey244)">Dobara try karein</button>'; return; }
     v4Emp199.links = {}; v4Emp199.rows = {};
     d.eps.forEach(function(e){ v4Emp199.links[e.n] = {size: e.size || '', hub: e.hub || '', gd: e.gd || ''}; });
+    /* Update 244: Watch just-now — episodes list
+       khulte hi pehli episodes ke stream link
+       peeche se garam; tap par resolve ka intezar
+       nahi, "load ho raha hai" wala message nahi. */
+    try{
+      if(window.PlayTubeApp && PlayTubeApp.empireWatchWarm){
+        PlayTubeApp.empireWatchWarm(JSON.stringify(
+          d.eps.slice(0, 8).map(function(e){
+            return {hub: e.hub || '', gd: e.gd || ''};
+          })));
+      }
+    }catch(e){}
     dr.episodes = d.eps.length;
     /* Update 218: SINGLE-FILE archive (movie ka
        variant, ya complete-series ka part-file) —
@@ -27220,6 +27233,14 @@ def _emp216_parse_archive(htmltxt):
         out['title'] = html.unescape(
             re.sub(r'<[^>]+>', ' ', m.group(1))).strip()
     body = html.unescape(htmltxt)
+    # Update 244 (device/survey saboot: Vincenzo,
+    # 23:23): naye archive page par label ke beech
+    # tag ata hai — "<span>Ep01</span>– 720p
+    # [490MB]" — purana regex wahan toot jata tha
+    # aur episodes khali ate thay ("Episodes nahi
+    # milein"). Inline tags hata kar label jor do.
+    body = re.sub(r'</?(?:span|strong|em|b|i|font|u)[^>]*>',
+                  '', body, flags=re.I)
     evs = []
     # Update 242: zip label ki shaklein sirf
     # "Zip File – 720p [..]" nahi hain — "ZIP Files",
@@ -27229,7 +27250,7 @@ def _emp216_parse_archive(htmltxt):
     # hai taake aam text mein "zip" lafz entry na
     # bana de.
     for m in re.finditer(
-            r'(EP\s?(\d+)\s*[–—-]\s*\d{3,4}p\s*\[(\d+(?:\.\d+)?)\s*(MB|GB)\])'
+            r'((?:EP|Episode)\s?(\d+)\s*[–—\-:]?\s*(?:\d{3,4}p\s*)?\[(\d+(?:\.\d+)?)\s*(MB|GB)\])'
             r'|((?:Complete\s+)?Zip(?:\s*Files?)?\s*[–—-]?\s*(?:\d{3,4}p\s*)?\[(\d+(?:\.\d+)?)\s*(MB|GB)\])'
             r'|(href="(https://(?:hubcloud|gdflix)[^"]+)")',
             body, re.I):
@@ -27274,6 +27295,41 @@ def _emp216_parse_archive(htmltxt):
     # GDFlix anchor (gdflix domain ya un ka
     # only-apis.com/file redirector — dono asal
     # GDFlix entry hain, device par sabit).
+    # Update 244 aakhri sahara: label phir bhi na
+    # milein lekin page par kai hub/gd anchors hon
+    # aur title Single Episode / [SIZE/E] kahe to
+    # anchors tartib mein episodes hain (hub ke
+    # baad wala gd usi episode ka backup). Episodes
+    # khali dikhana sab se bura natija hai.
+    if not out['eps'] and not out['zip']:
+        _pairs244 = []
+        for _m244 in re.finditer(
+                r'href="(https://(?:hubcloud|gdflix)[^"]+)"',
+                body):
+            _u244 = _m244.group(1)
+            _k244 = 'hub' if 'hubcloud' in _u244 else 'gd'
+            if _k244 == 'gd' and _pairs244 and \
+                    not _pairs244[-1]['gd'] and \
+                    _pairs244[-1]['hub']:
+                _pairs244[-1]['gd'] = _u244
+            else:
+                _e244 = {'n': len(_pairs244) + 1, 'size': '',
+                         'sizeMB': 0, 'hub': '', 'gd': ''}
+                _e244[_k244] = _u244
+                _pairs244.append(_e244)
+        _per244 = re.search(
+            r'\[(\d+(?:\.\d+)?)\s*(MB|GB)/E\]',
+            out['title'] or '', re.I)
+        if len(_pairs244) >= 2 and (
+                _per244 or re.search(r'single\s*epis',
+                                     out['title'] or '', re.I)):
+            if _per244:
+                _sz244 = '%s %s' % (_per244.group(1),
+                                    _per244.group(2))
+                for _e244 in _pairs244:
+                    _e244['size'] = _sz244
+                    _e244['sizeMB'] = _emp216_size_mb(_sz244)
+            out['eps'] = _pairs244
     if not out['eps'] and not out['zip']:
         _mt = re.search(r'<h1 class="entry-title">(.*?)</h1>',
                         htmltxt, re.S)
@@ -27376,8 +27432,17 @@ def _emp238_recover_parse(q_initial, hits):
     title_q = re.sub(r'\b\d{3,4}p\b', ' ', title_q)
     title_q = re.sub(r'\bzip\b', ' ', title_q, flags=re.I)
     title_q = re.sub(r'\s+', ' ', title_q).strip()
+    # Update 244 (survey: recover 19/54 fail):
+    # Q mein saal hota hai ("Have a Crush on You
+    # 2023 720p") lekin file naam mein saal nahi —
+    # saal lazmi token ban kar saari hits gira
+    # deta tha. Saal/season/aam lafz lazmi nahi.
     tokens = [t for t in _emp238_norm(title_q).split()
-              if len(t) > 1]
+              if len(t) > 1
+              and not re.fullmatch(r'(?:19|20)\d\d', t)
+              and t not in ('season', 'complete', 'web',
+                            'series', 'episode', 'episodes',
+                            'dual', 'audio', 'hindi')]
     if not tokens or not quality:
         return None
     eps_by_n = {}
@@ -27391,7 +27456,10 @@ def _emp238_recover_parse(q_initial, hits):
         nfn = _emp238_norm(fn)
         if not all(t in nfn.split() or t in nfn for t in tokens):
             continue
-        if quality not in fn.lower():
+        _fnl244 = fn.lower()
+        if quality not in _fnl244 and not (
+                quality == '2160p' and '4k' in _fnl244) and not (
+                quality == '1080p' and 'fhd' in _fnl244):
             continue
         size = (h.get('size') or '').strip()
         low = fn.lower()
@@ -27465,28 +27533,41 @@ def _emp238_recover(url):
         return None
     host_m = re.match(r'(https?://[^/]+)', fu or url)
     host = host_m.group(1) if host_m else 'https://hubcloud.mov'
-    hits = []
-    for page in range(1, 7):
-        api = (host + '/drive/search-recover.php?api=search'
-               '&q=' + requests.utils.quote(title_q)
-               + '&page=%d&from_ac=' % page
-               + requests.utils.quote(token))
-        atxt, _af = _emp216_fetch(api, timeout=20)
-        if not atxt:
-            break
-        try:
-            d = json.loads(atxt)
-        except Exception:
-            break
-        page_hits = d.get('hits') or []
-        hits.extend(page_hits)
-        if len(page_hits) < 20:
-            break
-        if d.get('found') and len(hits) >= d['found']:
-            break
-    if not hits:
-        return None
-    return _emp238_recover_parse(q_initial, hits)
+    # Update 244: saal ke baghair search zyada hits
+    # deti hai; pehli query khali/nakam ho to dusri
+    # shakl (poora title, phir pehle 3 lafz) bhi.
+    _q244 = re.sub(r'\b(?:19|20)\d\d\b', ' ', title_q)
+    _q244 = re.sub(r'\s+', ' ', _q244).strip()
+    _queries244 = []
+    for _cand244 in (_q244, title_q,
+                     ' '.join(_q244.split()[:3])):
+        if _cand244 and _cand244 not in _queries244:
+            _queries244.append(_cand244)
+    for _query244 in _queries244:
+        hits = []
+        for page in range(1, 7):
+            api = (host + '/drive/search-recover.php?api=search'
+                   '&q=' + requests.utils.quote(_query244)
+                   + '&page=%d&from_ac=' % page
+                   + requests.utils.quote(token))
+            atxt, _af = _emp216_fetch(api, timeout=20)
+            if not atxt:
+                break
+            try:
+                d = json.loads(atxt)
+            except Exception:
+                break
+            page_hits = d.get('hits') or []
+            hits.extend(page_hits)
+            if len(page_hits) < 20:
+                break
+            if d.get('found') and len(hits) >= d['found']:
+                break
+        if hits:
+            _out244 = _emp238_recover_parse(q_initial, hits)
+            if _out244:
+                return _out244
+    return None
 
 
 def _emp238_hub_direct(url):
@@ -27516,6 +27597,56 @@ def _emp238_hub_direct(url):
             'zip': None, 'movie': 1}
 
 
+# Update 244: episodes ki aakhri achi list /data
+# mein mehfooz — source kabhi sust/mara ho to wahi
+# purani list dikhe, "Episodes nahi milein" nahi.
+_emp244_lock = threading.Lock()
+_emp244_stale = None
+
+
+def _emp244_stale_load():
+    global _emp244_stale
+    if _emp244_stale is not None:
+        return _emp244_stale
+    _emp244_stale = {}
+    try:
+        with open(os.path.join(DATA_DIR,
+                               'empire_eps244.json'),
+                  encoding='utf-8') as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            _emp244_stale = d
+    except Exception:
+        pass
+    return _emp244_stale
+
+
+def _emp244_stale_get(url):
+    with _emp244_lock:
+        ent = _emp244_stale_load().get(url)
+    if ent and (ent.get('eps') or ent.get('zip')):
+        return ent
+    return None
+
+
+def _emp244_stale_put(url, out):
+    try:
+        with _emp244_lock:
+            cache = _emp244_stale_load()
+            cache[url] = out
+            if len(cache) > 600:
+                for k in list(cache)[:len(cache) - 600]:
+                    cache.pop(k, None)
+            tmp = os.path.join(DATA_DIR,
+                               'empire_eps244.json.tmp')
+            with open(tmp, 'w', encoding='utf-8') as f:
+                json.dump(cache, f)
+            os.replace(tmp, os.path.join(
+                DATA_DIR, 'empire_eps244.json'))
+    except Exception:
+        pass
+
+
 def _emp216_archive(url):
     u = url or ''
     if re.match(r'https://mdrive\.lol/', u):
@@ -27531,24 +27662,35 @@ def _emp216_archive(url):
     hit = _emp216_cache_get(ck, _EMP216_DETAIL_TTL)
     if hit is not None:
         return hit
-    if kind238 == 'mdrive':
-        # Update 241: archive host kabhi sust hota hai
-        # (napaa: 1.1-1.9s aam, kabhi 30s timeout).
-        # 25s ek hi koshish ki jagah 12s + ek dobara
-        # koshish — sust latak chhota, kamyabi wahi.
-        txt, _fu = _emp216_fetch(u, timeout=12)
-        if not txt:
-            txt, _fu = _emp216_fetch(u, timeout=12)
-        out = _emp216_parse_archive(txt) if txt else None
-    elif kind238 == 'recover':
-        out = _emp238_recover(u)
-    else:
-        out = _emp238_hub_direct(u)
-    # Update 238: khali/nakam archive lambi cache
-    # NAHI — dobara try par asal koshish phir ho.
-    if out and (out.get('eps') or out.get('zip')):
+    out = None
+    # Update 244: ek nakami par haar nahi — 3
+    # koshishein, darmiyan chhota waqfa. Archive
+    # host kabhi sust (30s timeout) kabhi aarzi
+    # khali jawab deta hai; user ko episodes har
+    # haal mein milne chahiyein.
+    for _try244 in range(3):
+        if _try244:
+            time.sleep(0.7 * _try244)
+        try:
+            if kind238 == 'mdrive':
+                txt, _fu = _emp216_fetch(u, timeout=12)
+                out = _emp216_parse_archive(txt) if txt else None
+            elif kind238 == 'recover':
+                out = _emp238_recover(u)
+            else:
+                out = _emp238_hub_direct(u)
+        except Exception:
+            out = None
+        if out and (out.get('eps') or out.get('zip')):
+            break
+        out = None
+    if out:
         _emp216_cache_set(ck, out)
-    return out
+        _emp244_stale_put(u, out)
+        return out
+    # Aakhri sahara: purani achi list (stale) —
+    # error se hamesha behtar.
+    return _emp244_stale_get(u)
 
 
 # ---------- Empire endpoints (LIVE) ----------
