@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 150  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 151  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -2994,15 +2994,30 @@ function v4EmpLangChips239(){
   return '<div class="emp239-langrow"><span class="emp239-langlab">Language</span>'
     + langs.map(function(l){
         const on = (v4Emp199.langSel239 || v4Emp199.langDef239) === l.code;
-        return '<button class="emp239-lchip' + (on ? ' on' : '') + '" onclick="v4EmpLangTap239(&quot;' + l.code + '&quot;)">' + (on ? '✓ ' : '') + l.name + '</button>';
+        return '<button class="emp239-lchip' + (on ? ' on' : '') + '" data-lcode241="' + l.code + '" data-lname241="' + l.name + '" onclick="v4EmpLangTap239(&quot;' + l.code + '&quot;)">' + (on ? '✓ ' : '') + l.name + '</button>';
       }).join('') + '</div>';
 }
 function v4EmpLangTap239(code){
+  /* Update 241: purana tap handler onclick mein
+     single-quote wala code dhoondhta tha jabke
+     asal onclick double-quote wala hai — har chip
+     ka 'on' utar jata tha, dono unselected dikhte
+     thay (recording). Ab data-lcode se milan, aur
+     pasand drama ke hisaab se mehfooz (dobara
+     kholne par bhi wahi zubaan select). */
   v4Emp199.langSel239 = code;
+  try{
+    const dr = v4Emp199.drama;
+    if(dr && dr.slug){
+      const map = JSON.parse(localStorage.getItem('pt_emp_lang241') || '{}');
+      map[dr.slug] = code;
+      localStorage.setItem('pt_emp_lang241', JSON.stringify(map));
+    }
+  }catch(e){}
   document.querySelectorAll('.emp239-lchip').forEach(function(b){
-    const on = b.getAttribute('onclick').indexOf("'" + code + "'") >= 0;
+    const on = b.getAttribute('data-lcode241') === code;
     b.classList.toggle('on', on);
-    b.textContent = (on ? '✓ ' : '') + b.textContent.replace('✓ ', '');
+    b.textContent = (on ? '✓ ' : '') + (b.getAttribute('data-lname241') || b.textContent.replace('✓ ', ''));
   });
 }
 /* Update 239: Watch tap — asal link phone par ban
@@ -3818,8 +3833,12 @@ function v4EmpRenderDrama216(){
          label (ek hi resolution ke kai variants
          ho sakte hain). */
       const _mv218 = !!qq.movie;
-      const _key218 = _mv218 ? (qq.label || qq.q) : qq.q;
-      const _head218 = _mv218 ? (qq.head || qq.q) : qq.q;
+      /* Update 241: block ki pehchan key hai (ek hi
+         quality ke kai season/codec blocks ho sakte
+         hain); heading label asal farq dikhata hai
+         (720p · Season 1 / Season 2). */
+      const _key218 = qq.key || qq.label || qq.q;
+      const _head218 = _mv218 ? (qq.head || qq.q) : (qq.label || qq.q);
       const _sz218 = _mv218 ? (qq.size || '') : (qq.perEp ? qq.perEp + ' / Episode' : '');
       h += '<div class="emp216-qblock"><div class="emp216-qhead"><b>' + v4EmpEsc199(_head218) + '</b>'
         + (_sz218 ? '<span>' + v4EmpEsc199(_sz218) + '</span>' : '') + '</div>'
@@ -3873,7 +3892,7 @@ async function v4EmpOpenEps216(q){
   let qq = null;
   /* Update 218: movie block ki pehchan poora label
      hai (x.label), series ki sirf quality (x.q). */
-  qs.forEach(function(x){ if(x.q === q || x.label === q) qq = x; });
+  qs.forEach(function(x){ if(x.key === q || x.label === q || x.q === q) qq = x; });
   if(!qq || !qq.single) return;
   v4Emp199.quality = qq.q; v4Emp199.epsQ216 = qq.q;
   v4Emp199.qq216 = qq; v4Emp199.single218 = null;
@@ -3884,11 +3903,29 @@ async function v4EmpOpenEps216(q){
      baghair chune purana original MKV rasta). */
   v4Emp199.langs239 = v4EmpLangs239(dr);
   v4Emp199.langDef239 = v4Emp199.langs239[0].code;
+  /* Update 241: is drama ke liye pehle chuni hui
+     zubaan wapas select (download actions / dobara
+     kholne par pasand nahi utarti). */
   v4Emp199.langSel239 = '';
+  try{
+    const _lm241 = JSON.parse(localStorage.getItem('pt_emp_lang241') || '{}');
+    const _lc241 = dr.slug ? _lm241[dr.slug] : '';
+    if(_lc241 && v4Emp199.langs239.some(function(l){ return l.code === _lc241; })){
+      v4Emp199.langSel239 = _lc241;
+    }
+  }catch(e){}
   const body = v4$('v4-drama-body199');
-  if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes load ho rahi hain…</p>';
+  /* Update 241: load ke doran guzarta waqt bhi
+     dikhe — khamosh latka hua intezar nahi. */
+  const _lt241 = Date.now();
+  const _lmsg241 = function(){
+    if(body && v4Emp199.epsQ216) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes load ho rahi hain… ' + Math.floor((Date.now() - _lt241) / 1000) + 's</p>';
+  };
+  _lmsg241();
+  const _ltick241 = setInterval(_lmsg241, 1000);
   try{
     const d = (await v4EmpEpisodes238(qq.single)) || {};
+    clearInterval(_ltick241);
     if(!d.success || !d.eps || !d.eps.length){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi milein — dobara try karein.</p>'; return; }
     v4Emp199.links = {}; v4Emp199.rows = {};
     d.eps.forEach(function(e){ v4Emp199.links[e.n] = {size: e.size || '', hub: e.hub || '', gd: e.gd || ''}; });
@@ -3930,14 +3967,14 @@ async function v4EmpOpenEps216(q){
     });
     body.innerHTML = '<div class="emp216-wrap">'
       + '<button class="v4-btn2" onclick="v4EmpBack216()">← Drama page</button>'
-      + '<div class="emp216-title" style="font-size:17px">' + v4EmpEsc199((dr.info && dr.info.name) || dr.title) + ' — ' + v4EmpEsc199(q) + '</div>'
+      + '<div class="emp216-title" style="font-size:17px">' + v4EmpEsc199((dr.info && dr.info.name) || dr.title) + ' — ' + v4EmpEsc199(qq.label || q) + '</div>'
       + '<div class="emp216-meta">' + d.eps.length + ' Episodes' + (qq.perEp ? ' · ' + v4EmpEsc199(qq.perEp) + ' / Episode' : '') + '</div>'
       + v4EmpLangChips239()
       + '<button class="v4-emp-allbtn199" style="margin:10px 0" onclick="v4EmpDlAll199()">Sab Episodes Download</button>'
       + rows + '</div>';
     v4EmpStartPoll199();
     try{ v4BackDepthReport218(); }catch(e){}
-  }catch(e){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi khulein — connection check karein.</p>'; }
+  }catch(e){ clearInterval(_ltick241); if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi khulein — connection check karein.</p>'; }
 }
 function v4EmpZipFile216(title, season, q){
   let base = String(title || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -3968,7 +4005,24 @@ async function v4EmpZip216(qi, btn){
   }catch(e){ if(msg) msg.textContent = 'Zip start nahi ho saka — dobara try karein'; }
 }
 function v4EmpRowMsg199(n, msg){
-  const m = v4$('v4-emp-msg' + n); if(m) m.textContent = msg || '';
+  const m = v4$('v4-emp-msg' + n);
+  if(m && m.textContent !== (msg || '')) m.textContent = msg || '';
+}
+/* Update 241: Watch button HAR halat mein row par
+   rehta hai — download ki halat sirf Download wali
+   taraf badalti hai. Pehle poll paint har halat
+   mein act ka poora HTML Watch ke baghair likh
+   deta tha, is liye download shuru/cancel ke baad
+   Watch gayab ho jata tha (recording). Paint bhi
+   sirf tab jab HTML asal mein badla ho — queue
+   updates ke doran rows duplicate/overlap render
+   nahi hoti. */
+function v4EmpWatchBtn241(n){
+  return '<button class="emp239-watch" onclick="v4EmpWatch239(' + n + ')">▶ Watch</button>';
+}
+function v4EmpActPaint241(act, n, html){
+  const full = v4EmpWatchBtn241(n) + html;
+  if(act && act.innerHTML !== full) act.innerHTML = full;
 }
 function v4EmpStartPoll199(){
   v4EmpStopPoll199();
@@ -4115,7 +4169,7 @@ function v4EmpPollTick199(){
           _pruneStored208(row.file);
         } else {
           if(bar) bar.style.display = 'none';
-          act.innerHTML = '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>';
+          v4EmpActPaint241(act, n, '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>');
           const _ext208 = String(row.file || '').split('.').pop().toUpperCase();
           v4EmpRowMsg199(n, 'Complete · ' + (_ext208 || 'MKV'));
           return;
@@ -4124,7 +4178,7 @@ function v4EmpPollTick199(){
       /* Record hi gayab (Remove ho gaya) — row
          wapas saaf idle halat mein. */
       if(bar) bar.style.display = 'none';
-      act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>';
+      v4EmpActPaint241(act, n, '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>');
       v4EmpRowMsg199(n, '');
       return;
     }
@@ -4145,19 +4199,19 @@ function v4EmpPollTick199(){
         try{ if(window.PlayTubeApp && PlayTubeApp.phoneDlRemove) PlayTubeApp.phoneDlRemove(p.id); }catch(e){}
         if(p.fileName) _pruneStored208(p.fileName);
         if(bar) bar.style.display = 'none';
-        act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>';
+        v4EmpActPaint241(act, n, '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>');
         v4EmpRowMsg199(n, '');
         return;
       }
       if(bar) bar.style.display = 'none';
-      act.innerHTML = '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>';
+      v4EmpActPaint241(act, n, '<button class="v4-emp-playbtn199" onclick="v4EmpPlay199(' + n + ')">▶ Play</button>');
       /* Update 202: asal format hi likho — download .mkv
          hai, Convert ke baad .mp4 ho jaye to wahi dikhe. */
       const _ext202 = String((p.fileName || row.file || '')).split('.').pop().toUpperCase();
       v4EmpRowMsg199(n, 'Complete · ' + (_ext202 || 'MKV'));
     } else if(p.status === 'failed'){
       if(bar) bar.style.display = 'none';
-      act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpRetry199(' + n + ')">Dobara try</button>';
+      v4EmpActPaint241(act, n, '<button class="v4-emp-dlbtn199" onclick="v4EmpRetry199(' + n + ')">Dobara try</button>');
       /* Update 218: fail par SIRF saaf line — asal
          wajah (error/rdiag) andar ke log ke liye
          hai, row par kabhi NAHI (user: lambay
@@ -4165,7 +4219,7 @@ function v4EmpPollTick199(){
       v4EmpRowMsg199(n, 'Failed');
     } else if(p.status === 'paused'){
       if(bar) bar.style.display = 'none';
-      act.innerHTML = '<button class="v4-emp-dlbtn199" data-pid="' + pid207 + '" data-act="resume" onclick="v4EmpRowAct207(this,' + n + ')">▶ Continue</button>';
+      v4EmpActPaint241(act, n, '<button class="v4-emp-dlbtn199" data-pid="' + pid207 + '" data-act="resume" onclick="v4EmpRowAct207(this,' + n + ')">▶ Continue</button>');
       const _etot215 = (parseFloat(p.totalMB) > 0 ? p.totalMB : (p.emp && p.empSizeMB ? p.empSizeMB : (p.emp ? '?' : (p.totalMB || '?'))));
       const _pm207 = 'Ruki hui • ' + (p.doneMB || '0') + (_etot215 !== '?' ? ' / ' + _etot215 + ' MB' : ' MB');
       const _mm207 = v4$('v4-emp-msg' + n);
@@ -4181,21 +4235,21 @@ function v4EmpPollTick199(){
       }
     } else if(p.status === 'stopped'){
       if(bar) bar.style.display = 'none';
-      act.innerHTML = '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>';
+      v4EmpActPaint241(act, n, '<button class="v4-emp-dlbtn199" onclick="v4EmpDl199(' + n + ')">Download</button>');
       v4EmpRowMsg199(n, '');
     } else if(p.phase === 'convert'){
       if(bar) bar.style.display = '';
       const pct = (p.convPct >= 0 ? p.convPct : 0);
       if(fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
-      act.innerHTML = '<span class="v4-emp-pct199">' + v4Esc(v4EmpConvTxt202(p).replace('🔄 ', '')) + '</span>';
+      v4EmpActPaint241(act, n, '<span class="v4-emp-pct199">' + v4Esc(v4EmpConvTxt202(p).replace('🔄 ', '')) + '</span>');
       v4EmpRowMsg199(n, '');
     } else {
       /* Resolving / downloading / line mein — do
          gol outline button, Downloads wali hi
          shakal aur wahi handler: Pause + Band. */
-      act.innerHTML = '<span style="display:inline-flex;gap:6px">'
+      v4EmpActPaint241(act, n, '<span style="display:inline-flex;gap:6px">'
         + '<button class="v4-roundbtn" title="Pause" data-pid="' + pid207 + '" data-act="pause" onclick="v4EmpRowAct207(this,' + n + ')">❚❚</button>'
-        + '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid207 + '" data-act="cancel" onclick="v4EmpRowAct207(this,' + n + ')">✕</button></span>';
+        + '<button class="v4-roundbtn" title="Band karein" data-pid="' + pid207 + '" data-act="cancel" onclick="v4EmpRowAct207(this,' + n + ')">✕</button></span>');
       if(p.phase === 'resolve'){
         if(bar) bar.style.display = 'none';
         /* Update 218: resolve ka EK hi saaf text —
@@ -26464,30 +26518,99 @@ def _emp216_parse_detail(content_html):
     d['shots'] = shots
     m = re.search(r'youtube\.com/embed/([\w-]+)', content_html)
     d['trailer'] = m.group(1) if m else ''
-    # Quality blocks: mdrive anchors tartib mein; har
-    # block ka per-episode size us se pehle wale heading
-    # "[310MB/E]" se.
+    # Quality blocks: anchors tartib mein, HEADING ke
+    # context ke sath. Update 241 (device recording
+    # 2026-12-11 23:24, Signal): post ki asal shakl
+    # heading-wise hai — "Signal (Season 2) WEB-DL
+    # [Hindi – Korean] 1080p x265 [800MB/E]" ke neeche
+    # anchor "100p Single Episode" (source ka typo),
+    # phir Season 1 ke 720p x265 (16 eps) + bare
+    # "Zip [5.9GB]", 1080p x265 + "Zip [15.3GB]".
+    # Purana parser: (1) "100p" jaisa nonsense label
+    # screen par, (2) dusra 720p block duplicate samajh
+    # kar gira diya (16 episodes gayab), (3) bare Zip
+    # anchor (quality label mein nahi) gira diya —
+    # survey 60 nayi k-drama posts: 50 bare Zip, 0
+    # quality-wale Zip, yani nayi posts par zip button
+    # taqreeban hamesha gayab tha. Ab heading hi block
+    # ki pehchan hai (season+quality+codec), anchor ka
+    # nonsense quality heading se theek hota hai, bare
+    # Zip maujooda heading block se judta hai.
     quals = []
-    byq = {}
+    bykey241 = {}
     bylabel218 = {}
-    heads = [(m.start(), m.group(1).lower(), m.group(2))
-             for m in re.finditer(
-                 r'(\d{3,4}p)[^<>\[]{0,60}?\[(\d+(?:\.\d+)?\s*(?:MB|GB))/E\]',
-                 content_html)]
-    # Update 218: anchor ka label ab poora inner HTML
-    # strip karke nikala jata hai — movie posts label
-    # ko <strong> ke andar rakhte hain, purana regex
-    # (seedha text) wahan khali label deta tha aur
-    # movie ke saare blocks gum ho jate thay.
-    # Update 238: PURANI posts ke download anchors
-    # mdrive par NAHI hote — survey (2026-12-11):
-    # purani k-drama/bollywood posts ke anchors
-    # hubcloud.ist/drive/search-recover.php par hain
-    # (94+89 anchors), nayi posts mdrive.lol par.
-    # Dono host qabool; label bhi naram: '480p Zip[3GB]'
-    # (zip beech mein), '1080p Single Episdoe' (typo),
-    # '2180p' (1080p ki ghalti). Adult posts yahan
-    # ate hi nahi (detail classify pehle rokta hai).
+    _KNOWN_Q241 = ('240p', '360p', '480p', '540p', '720p',
+                   '1080p', '1440p', '2160p')
+
+    def _norm_q241(q):
+        q = (q or '').lower()
+        if q in _KNOWN_Q241:
+            return q
+        if q == '2180p':
+            return '1080p'
+        if re.fullmatch(r'10\d?p', q):
+            return '1080p'
+        if re.fullmatch(r'21\d0p', q):
+            return '2160p'
+        if re.fullmatch(r'72\dp', q):
+            return '720p'
+        if re.fullmatch(r'48\dp', q):
+            return '480p'
+        return q
+
+    # Heading events: <h3..h6>/<p>/<strong> segment jin
+    # mein quality + [SIZE/E] ho (series) — season aur
+    # codec bhi wahin se. Anchor se pehle wala aakhri
+    # heading hi us anchor ka context hai.
+    _heads241 = []
+    for _hm in re.finditer(
+            r'<(h[1-6]|p|strong)[^>]*>(.*?)</\1>',
+            content_html, re.S | re.I):
+        _ht = html.unescape(re.sub(r'<[^>]+>', ' ', _hm.group(2)))
+        _ht = re.sub(r'\s+', ' ', _ht).strip()
+        _hq = re.search(
+            r'(\d{3,4}p)[^\[]{0,60}?'
+            r'\[(\d+(?:\.\d+)?\s*(?:MB|GB))/E\]', _ht, re.I)
+        if not _hq:
+            continue
+        _hs = re.search(r'\(Season\s*(\d+)', _ht, re.I)
+        _hc = re.search(r'\b(x26[45]|HEVC)\b', _ht, re.I)
+        _heads241.append({
+            'pos': _hm.start(),
+            'q': _norm_q241(_hq.group(1)),
+            'codec': (_hc.group(1).lower() if _hc else ''),
+            'perEp': _hq.group(2).replace(' ', ''),
+            'season': _hs.group(1) if _hs else ''})
+
+    def _head_at241(pos):
+        cur = None
+        for h in _heads241:
+            if h['pos'] < pos:
+                cur = h
+            else:
+                break
+        return cur
+
+    def _block241(q, head, per_ep):
+        season = (head or {}).get('season') or ''
+        codec = (head or {}).get('codec') or ''
+        key = '%s|s%s|%s' % (q, season, codec)
+        if key not in bykey241:
+            bykey241[key] = {'q': q, 'key': key,
+                             'season': season, 'codec': codec,
+                             'perEp': per_ep or
+                             ((head or {}).get('perEp') or ''),
+                             'single': '', 'zip': '',
+                             'zipSize': ''}
+            quals.append(bykey241[key])
+        elif per_ep and not bykey241[key].get('perEp'):
+            bykey241[key]['perEp'] = per_ep
+        return bykey241[key]
+
+    # Update 218: anchor label poora inner HTML strip
+    # karke. Update 238: purani posts ke anchors
+    # hubcloud search-recover par, nayi mdrive par —
+    # dono host qabool, label naram.
     for m in re.finditer(
             r'href="(https://(?:mdrive\.lol|hubcloud\.[a-z]+'
             r'|gdflix\.[a-z]+)/[^"]+)"[^>]*>(.*?)</a>',
@@ -26496,86 +26619,115 @@ def _emp216_parse_detail(content_html):
         lab = html.unescape(re.sub(r'<[^>]+>', ' ', m.group(2)))
         lab = re.sub(r'\s+', ' ', lab).strip()
         qm = re.search(r'(\d{3,4}p)', lab)
-        per_ep = ''
+        head = _head_at241(m.start())
+        # Anchor quality: nonsense ho to heading ki
+        # asal quality (100p -> heading ka 1080p).
+        _q241 = ''
         if qm:
-            for pos, hq, hs in heads:
-                if pos < m.start() and hq == qm.group(1).lower():
-                    per_ep = hs
-        _q238 = ''
-        if qm:
-            _q238 = qm.group(1).lower()
-            if _q238 == '2180p':
-                _q238 = '1080p'
-        if qm and re.search(r'\bzip\b', lab, re.I):
-            zm = re.search(r'\[\s*(\d+(?:\.\d+)?\s*(?:GB|MB))\s*\]', lab)
-            if _q238 not in byq:
-                byq[_q238] = {'q': _q238, 'perEp': per_ep,
-                              'single': '', 'zip': url,
-                              'zipSize': zm.group(1) if zm else ''}
-                quals.append(byq[_q238])
-            elif not byq[_q238].get('zip'):
-                byq[_q238]['zip'] = url
-                byq[_q238]['zipSize'] = zm.group(1) if zm else ''
-            elif 'search-recover' in byq[_q238]['zip'] \
+            _raw241 = qm.group(1).lower()
+            _q241 = _norm_q241(_raw241)
+            if _raw241 not in _KNOWN_Q241 and head:
+                _q241 = head['q']
+        per_ep = (head or {}).get('perEp') or ''
+        if re.search(r'\bzip\b', lab, re.I):
+            zm = re.search(
+                r'\[\s*(\d+(?:\.\d+)?\s*(?:GB|MB))\s*\]', lab)
+            zsize = zm.group(1) if zm else ''
+            if _q241:
+                blk = _block241(_q241, head, per_ep)
+            elif head:
+                # Bare "Zip [5.9GB]" — maujooda heading
+                # block ka zip hai.
+                blk = _block241(head['q'], head, per_ep)
+            elif quals:
+                blk = quals[-1]
+            else:
+                continue
+            if not blk.get('zip'):
+                blk['zip'] = url
+                blk['zipSize'] = zsize
+            elif 'search-recover' in blk['zip'] \
                     and 'mdrive.lol' in url:
-                byq[_q238]['zip'] = url
-                byq[_q238]['zipSize'] = zm.group(1) if zm else ''
+                blk['zip'] = url
+                blk['zipSize'] = zsize
         elif qm and re.search(r'single\s*epis', lab, re.I):
-            q = _q238
-            if q not in byq:
-                byq[q] = {'q': q, 'perEp': per_ep, 'single': url,
-                          'zip': '', 'zipSize': ''}
-                quals.append(byq[q])
-            elif not byq[q].get('single'):
-                byq[q]['single'] = url
-                if per_ep:
-                    byq[q]['perEp'] = per_ep
-            elif 'search-recover' in byq[q]['single'] \
+            # Codec anchor label mein bhi ho sakta hai
+            # ("720p x265 Single Episode").
+            _cm = re.search(r'\b(x26[45]|HEVC)\b', lab, re.I)
+            _head2 = head
+            if _cm and not (head or {}).get('codec'):
+                _head2 = dict(head or {})
+                _head2['codec'] = _cm.group(1).lower()
+            blk = _block241(_q241, _head2, per_ep)
+            if not blk.get('single'):
+                blk['single'] = url
+            elif 'search-recover' in blk['single'] \
                     and 'mdrive.lol' in url:
-                byq[q]['single'] = url
-        elif qm and re.search(r'\[\s*\d+(?:\.\d+)?\s*(?:MB|GB)\s*\]', lab):
+                blk['single'] = url
+            elif blk['single'] != url:
+                # Ek hi pehchan par dusra asal archive —
+                # girao mat, alag block banao (codec se
+                # alag pehchan; phir bhi takraye to
+                # number wala key).
+                _alt = dict(_head2 or {})
+                _alt['codec'] = (_alt.get('codec') or '') + 'b'
+                blk2 = _block241(_q241, _alt, per_ep)
+                if not blk2.get('single'):
+                    blk2['single'] = url
+        elif qm and re.search(
+                r'\[\s*\d+(?:\.\d+)?\s*(?:MB|GB)\s*\]', lab):
             # Update 218: MOVIE variant block — label hi
-            # poori pehchan hai ('720p 10BIT HEVC
-            # [1.13 GB]' aur '720p x264 [1.58 GB]' ALAG
-            # blocks hain, ek hi 720p nahi). Size
-            # bracket se, single = is variant ka
-            # archive URL.
-            szm = re.search(r'\[\s*(\d+(?:\.\d+)?\s*(?:MB|GB))\s*\]', lab)
+            # pehchan hai.
+            szm = re.search(
+                r'\[\s*(\d+(?:\.\d+)?\s*(?:MB|GB))\s*\]', lab)
             size = szm.group(1) if szm else ''
-            head = re.sub(r'\[\s*\d+(?:\.\d+)?\s*(?:MB|GB)\s*\]',
-                          '', lab)
-            head = re.sub(r'\s+', ' ', head).strip()
-            # Update 238: '2180p' wali ghalti heading
-            # par bhi 1080p hi dikhe.
-            head = re.sub(r'\b2180p\b', '1080p', head)
+            head218 = re.sub(
+                r'\[\s*\d+(?:\.\d+)?\s*(?:MB|GB)\s*\]', '', lab)
+            head218 = re.sub(r'\s+', ' ', head218).strip()
+            head218 = re.sub(r'\b2180p\b', '1080p', head218)
+            head218 = re.sub(r'\b100p\b', '1080p', head218)
             if lab not in bylabel218:
                 bylabel218[lab] = {
-                    'q': _q238, 'label': lab,
-                    'head': head, 'size': size,
+                    'q': _q241, 'key': lab, 'label': lab,
+                    'head': head218, 'size': size,
                     'sizeMB': _emp216_size_mb(size),
                     'perEp': '', 'single': url,
                     'zip': '', 'zipSize': '', 'movie': 1}
                 quals.append(bylabel218[lab])
-        elif re.fullmatch(r'\d{3,4}p', lab) and _q238:
-            # Update 218: BARE-QUALITY anchor — kuch
-            # posts (khaas taur par complete-series /
-            # [18+] wale) par anchor ka text sirf
-            # '480p' / '720p' / '1080p' hota hai, na
-            # size bracket, na 'Single Episode'.
-            # Wahi asal quality block hai: single =
-            # usi archive URL; perEp sirf tab jab
-            # post ke apne heading mein us quality
-            # ka size likha ho (heads wala hisaab
-            # upar ho chuka hai), warna khali —
-            # episodes screen asal size archive
-            # page se dikhati hai.
-            q = _q238
-            if q not in byq:
-                byq[q] = {'q': q, 'perEp': per_ep, 'single': url,
-                          'zip': '', 'zipSize': ''}
-                quals.append(byq[q])
-            else:
-                byq[q]['single'] = byq[q]['single'] or url
+        elif re.fullmatch(r'\d{3,4}p', lab) and _q241:
+            # Update 218: BARE-QUALITY anchor.
+            blk = _block241(_q241, head, per_ep)
+            if not blk.get('single'):
+                blk['single'] = url
+    # Ek hi single URL do blocks mein ho to dusra
+    # khali block hata do (duplicate row na bane).
+    _seen_url241 = set()
+    _quals241 = []
+    for _b in quals:
+        _u = _b.get('single') or ''
+        if _u and _u in _seen_url241 and not _b.get('zip'):
+            continue
+        if _u:
+            _seen_url241.add(_u)
+        _quals241.append(_b)
+    quals = _quals241
+    # Display label: sirf quality; ek hi quality ke
+    # kai blocks hon to season/codec se farq saaf.
+    _qcount241 = {}
+    for _b in quals:
+        if not _b.get('movie'):
+            _qcount241[_b['q']] = _qcount241.get(_b['q'], 0) + 1
+    for _b in quals:
+        if _b.get('movie'):
+            _b['label'] = _b.get('label') or _b['q']
+            continue
+        _lab = _b['q']
+        if _qcount241.get(_b['q'], 0) > 1:
+            if _b.get('season'):
+                _lab += ' \u00b7 Season ' + _b['season']
+            if _b.get('codec'):
+                _lab += ' ' + _b['codec'].rstrip('b')
+        _b['label'] = _lab
     if not info.get('epSizes'):
         info['epSizes'] = [q['perEp'] for q in quals if q['perEp']]
     d['qualities'] = quals
@@ -26605,6 +26757,33 @@ def _emp216_detail(slug):
     # NAHI — aarzi nakami 10-min ki mohar na bane.
     if out and out.get('qualities'):
         _emp216_cache_set(ck, out)
+        # Update 241: episodes archive peeche se garam
+        # — user Single Episode dabaye to list cache
+        # se foran aye (recording mein ~10s intezar
+        # tha). Sirf is drama ke asal archive URLs,
+        # parallel, background thread mein.
+        try:
+            _urls241 = []
+            for _q241 in out['qualities']:
+                for _k241 in ('single', 'zip'):
+                    if _q241.get(_k241) and \
+                            _q241[_k241] not in _urls241:
+                        _urls241.append(_q241[_k241])
+
+            def _warm241(urls=_urls241[:8]):
+                from concurrent.futures import \
+                    ThreadPoolExecutor
+                try:
+                    with ThreadPoolExecutor(
+                            max_workers=4) as _ex241:
+                        list(_ex241.map(_emp216_archive,
+                                        urls))
+                except Exception:
+                    pass
+            threading.Thread(target=_warm241,
+                             daemon=True).start()
+        except Exception:
+            pass
     elif out:
         with _emp216_lock:
             _emp216['cache'][ck] = (
@@ -26660,6 +26839,18 @@ def _emp216_parse_archive(htmltxt):
         elif cur is not None:
             cur['hub' if kind == 'hub' else 'gd'] = val
     out['eps'].sort(key=lambda e: e['n'])
+    # Update 241: ek hi episode number do dafa aye
+    # to ek hi row — hub/gd wala entry jeet-ta hai
+    # (duplicate DOM id = rows overlap/duplicate).
+    _ded241 = {}
+    for _e241 in out['eps']:
+        _old241 = _ded241.get(_e241['n'])
+        if _old241 is None or (not (_old241.get('hub')
+                                     or _old241.get('gd'))
+                                and (_e241.get('hub')
+                                     or _e241.get('gd'))):
+            _ded241[_e241['n']] = _e241
+    out['eps'] = [_ded241[k] for k in sorted(_ded241)]
     # Update 218: SINGLE-FILE (movie) archive — EP
     # labels hi nahi hote; page par EK file hoti hai.
     # Us ki pehchan entry-title wale label se (us
@@ -26909,7 +27100,13 @@ def _emp216_archive(url):
     if hit is not None:
         return hit
     if kind238 == 'mdrive':
-        txt, _fu = _emp216_fetch(u)
+        # Update 241: archive host kabhi sust hota hai
+        # (napaa: 1.1-1.9s aam, kabhi 30s timeout).
+        # 25s ek hi koshish ki jagah 12s + ek dobara
+        # koshish — sust latak chhota, kamyabi wahi.
+        txt, _fu = _emp216_fetch(u, timeout=12)
+        if not txt:
+            txt, _fu = _emp216_fetch(u, timeout=12)
         out = _emp216_parse_archive(txt) if txt else None
     elif kind238 == 'recover':
         out = _emp238_recover(u)
@@ -27007,7 +27204,9 @@ def api_empire_drama216(slug):
     out['shots'] = d['shots']
     out['trailer'] = d['trailer']
     out['qualities'] = d['qualities']
-    out['qlinks'] = [{'q': q['q'], 'url': q['single']}
+    out['qlinks'] = [{'q': q['q'], 'key': q.get('key') or q['q'],
+                      'label': q.get('label') or q['q'],
+                      'url': q['single']}
                      for q in d['qualities'] if q.get('single')]
     out['country'] = d['info'].get('country') or ''
     out['quality'] = d['info'].get('quality') or ''
