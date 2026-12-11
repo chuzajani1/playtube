@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 156  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 157  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -3013,9 +3013,19 @@ function v4EmpPoster238(it){
    Hindi hamesha pehle/default (user ki pasand). */
 function v4EmpLangs239(dr){
   /* Subtitle wali zubaan audio nahi hoti — woh
-     hissa kaat do, warna jhooti chip bane gi. */
-  const txt = String(((dr && dr.info && dr.info.language) || '') + ' ' + ((dr && dr.lang) || '')).split(/subtitle/i)[0];
-  const defs = [['hin','Hindi'],['tam','Tamil'],['tel','Telugu'],['kan','Kannada'],['mal','Malayalam'],['eng','English'],['kor','Korean'],['urd','Urdu']];
+     hissa kaat do, warna jhooti chip bane gi.
+     "English Subtitles" mein zubaan ka naam
+     subtitle se pehle ata hai, woh bhi kaato.
+     Usool (user 02:18): jo zubaan asal mein
+     hai sirf wohi chip, extra kuch nahi. */
+  const txt = String(((dr && dr.info && dr.info.language) || '') + ' ' + ((dr && dr.lang) || ''))
+    .replace(/[a-z]+\s+subtitles?\b/gi, ' ')
+    .split(/subtitle/i)[0];
+  /* Update 247: sirf asal zubaanon ke naam —
+     player ke chips bhi yehi naam lete hain,
+     kachra code (jaisay file track ka "ton")
+     kabhi chip nahi banta. */
+  const defs = [['hin','Hindi'],['tam','Tamil'],['tel','Telugu'],['kan','Kannada'],['mal','Malayalam'],['eng','English'],['kor','Korean'],['urd','Urdu'],['ben','Bengali'],['pan','Punjabi'],['mar','Marathi'],['guj','Gujarati'],['zho','Chinese'],['jpn','Japanese'],['tha','Thai'],['tur','Turkish'],['ara','Arabic']];
   const out = [];
   defs.forEach(function(d){ if(new RegExp(d[1], 'i').test(txt)) out.push({code: d[0], name: d[1]}); });
   if(!out.length) out.push({code: 'hin', name: 'Hindi'});
