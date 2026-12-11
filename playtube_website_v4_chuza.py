@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 149  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 150  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
