@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 147  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 148  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -1839,6 +1839,8 @@ html.v4-ovl186 body.v4-mini-on #v4-view-watch{visibility:visible!important}
   .v4-emp-card199{cursor:pointer;min-width:0;overflow:hidden}
   .v4-emp-poster199{position:relative;border-radius:10px;overflow:hidden;background:var(--v4card);aspect-ratio:2/3}
   .v4-emp-poster199 img{width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
+  .emp238-pfall{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:54px;background:linear-gradient(150deg,#2a1e5c,#14102e);color:#c9c6f5;font-weight:800;font-size:22px;border-radius:10px}
+  .v4-emp-toprow199 .emp238-pfall{width:38px;height:54px;flex:none;font-size:15px;border-radius:6px}
   .v4-emp-new199{position:absolute;top:6px;right:6px;background:#d4a017;color:#111;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:800}
   .v4-emp-ctitle199{font-size:12px;font-weight:600;margin-top:5px;color:var(--v4text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .v4-emp-cmeta199{font-size:10px;color:var(--v4muted,#9a94b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2947,6 +2949,17 @@ function v4EmpMeta199(it){
   if(it.note) bits.push(it.note);
   return bits.join(' · ');
 }
+/* Update 238: poster fallback — purani posts ke poster
+   link maray hue hote hain (404); tooti hui khali card
+   ki jagah title ke pehle harf wala saaf placeholder. */
+function v4EmpPoster238(it){
+  const t = String((it && it.title) || '?').trim();
+  const ini = v4EmpEsc199((t.charAt(0) || '?').toUpperCase());
+  if(it && it.poster){
+    return '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="" onerror="this.outerHTML=&quot;<div class=\\&quot;emp238-pfall\\&quot;>' + ini + '</div>&quot;">';
+  }
+  return '<div class="emp238-pfall">' + ini + '</div>';
+}
 function v4EmpCard199(it){
   /* Update 220 (Item 5): catalog item ka poster
      slug ke sath mehfooz — drama page par detail
@@ -2955,7 +2968,7 @@ function v4EmpCard199(it){
   try{ if(it && it.slug && it.poster) v4Emp199.posterBySlug[it.slug] = it.poster; }catch(e){}
   const badge = it.is_new ? '<span class="v4-emp-new199">NEW</span>' : '';
   return '<div class="v4-emp-card199" onclick="v4EmpOpen216(&quot;' + it.slug + '&quot;,0)">'
-    + '<div class="v4-emp-poster199">' + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '') + badge + '</div>'
+    + '<div class="v4-emp-poster199">' + v4EmpPoster238(it) + badge + '</div>'
     + '<div class="v4-emp-ctitle199">' + v4EmpEsc199(it.title) + '</div>'
     + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</div></div>';
 }
@@ -3011,7 +3024,7 @@ async function v4EmpireHome199(){
     if(tbox) tbox.innerHTML = (d.top10 || []).map(function(it, i){
       try{ if(it && it.slug && it.poster) v4Emp199.posterBySlug[it.slug] = it.poster; }catch(e){}
       return '<div class="v4-emp-toprow199" onclick="v4EmpOpen216(&quot;' + it.slug + '&quot;,0)"><span class="v4-emp-rank199">' + (i + 1) + '</span>'
-        + (it.poster ? '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="">' : '')
+        + v4EmpPoster238(it)
         + '<span class="v4-emp-toptitle199">' + v4EmpEsc199(it.title) + '</span>'
         + '<span class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(it)) + '</span></div>';
     }).join('');
@@ -3680,7 +3693,7 @@ function v4EmpRenderDrama216(){
   if(inf.year) meta.push(inf.year);
   if(inf.season) meta.push('Season ' + inf.season);
   let h = '<div class="emp216-wrap">';
-  if(dr.poster) h += '<img class="emp216-hero" src="' + v4EmpEsc199(dr.poster) + '" alt="">';
+  if(dr.poster) h += '<img class="emp216-hero" src="' + v4EmpEsc199(dr.poster) + '" alt="" onerror="this.style.display=&quot;none&quot;">';
   h += '<div class="emp216-title">' + v4EmpEsc199(inf.name || dr.title) + '</div>';
   if(meta.length) h += '<div class="emp216-meta">' + v4EmpEsc199(meta.join(' · ')) + '</div>';
   const rows216 = [];
@@ -3717,7 +3730,7 @@ function v4EmpRenderDrama216(){
         + (_sz218 ? '<span>' + v4EmpEsc199(_sz218) + '</span>' : '') + '</div>'
         + '<div class="emp216-btnrow">'
         + (qq.single ? '<button class="emp216-grad" onclick="v4EmpOpenEps216(&quot;' + v4EmpEsc199(_key218) + '&quot;)">' + (_mv218 ? 'Download' : 'Single Episode') + '</button>' : '')
-        + (qq.zip ? '<button class="emp216-outl" onclick="v4EmpZip216(' + qi + ', this)">Zip [' + v4EmpEsc199(qq.zipSize || '') + ']</button>' : '')
+        + (qq.zip ? '<button class="emp216-outl" id="v4-emp-zipbtn' + qi + '" onclick="v4EmpZip216(' + qi + ', this)">Zip' + (qq.zipSize ? ' [' + v4EmpEsc199(qq.zipSize) + ']' : '') + '</button>' : '')
         + '</div><div class="v4-emp-epmsg199" id="v4-emp-zipmsg' + qi + '"></div></div>';
     });
   } else {
@@ -3730,10 +3743,34 @@ function v4EmpRenderDrama216(){
   }
   h += '</div>';
   body.innerHTML = h;
+  /* Update 238: zip button par post wala size kabhi
+     ghalat hota hai (25GB likha, archive asal 11.04GB).
+     Asal size archive se peeche se la kar button par
+     theek kar do — tap par cache garam bhi milega. */
+  qs.forEach(function(qq, qi){
+    if(!qq.zip) return;
+    v4EmpEpisodes238(qq.zip).then(function(d){
+      const b = v4$('v4-emp-zipbtn' + qi);
+      if(b && d && d.zip && d.zip.size) b.textContent = 'Zip [' + d.zip.size + ']';
+    }).catch(function(){});
+  });
 }
 function v4EmpTrailer216(yt){
   const box = v4$('v4-emp-trailer216'); if(!box) return;
   box.innerHTML = '<iframe width="100%" height="210" src="https://www.youtube.com/embed/' + yt + '?autoplay=1" frameborder="0" allowfullscreen></iframe>';
+}
+/* Update 238: episodes fetch — pehli dafa archive/
+   recover sust ho sakta hai; ek khud-kar dobara
+   koshish, phir imaandar message. */
+async function v4EmpEpisodes238(u){
+  for(let i = 0; i < 2; i++){
+    try{
+      const r = await v4Fetch('/api/empire/episodes?u=' + encodeURIComponent(u));
+      const d = (r && r.data) || {};
+      if(d.success) return d;
+    }catch(e){}
+  }
+  return null;
 }
 async function v4EmpOpenEps216(q){
   const dr = v4Emp199.drama; if(!dr) return;
@@ -3748,8 +3785,7 @@ async function v4EmpOpenEps216(q){
   const body = v4$('v4-drama-body199');
   if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes load ho rahi hain…</p>';
   try{
-    const r = await v4Fetch('/api/empire/episodes?u=' + encodeURIComponent(qq.single));
-    const d = (r && r.data) || {};
+    const d = (await v4EmpEpisodes238(qq.single)) || {};
     if(!d.success || !d.eps || !d.eps.length){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi milein — dobara try karein.</p>'; return; }
     v4Emp199.links = {}; v4Emp199.rows = {};
     d.eps.forEach(function(e){ v4Emp199.links[e.n] = {size: e.size || '', hub: e.hub || '', gd: e.gd || ''}; });
@@ -3811,8 +3847,7 @@ async function v4EmpZip216(qi, btn){
   const msg = v4$('v4-emp-zipmsg' + qi);
   if(msg) msg.textContent = 'Link ban raha hai…';
   try{
-    const r = await v4Fetch('/api/empire/episodes?u=' + encodeURIComponent(qq.zip));
-    const d = (r && r.data) || {};
+    const d = (await v4EmpEpisodes238(qq.zip)) || {};
     if(!d.success || !d.zip || !(d.zip.hub || d.zip.gd)){ if(msg) msg.textContent = 'Zip ka link nahi mila — dobara try karein'; return; }
     const payload = {
       title: dr.title, ep: 0, quality: qq.q, poster: dr.poster || '',
@@ -3823,7 +3858,7 @@ async function v4EmpZip216(qi, btn){
       file: v4EmpZipFile216(dr.title, (dr.info && dr.info.season) || 1, qq.q)
     };
     const id = PlayTubeApp.empireDownload(JSON.stringify(payload));
-    if(msg) msg.textContent = id ? 'Waiting' : 'Download start nahi ho saka';
+    if(msg) msg.textContent = id ? ('Waiting' + (d.zip.size ? ' · ' + d.zip.size : '')) : 'Download start nahi ho saka';
     if(id) v4Toast('Season pack download line mein lag gaya hai');
   }catch(e){ if(msg) msg.textContent = 'Zip start nahi ho saka — dobara try karein'; }
 }
@@ -8647,9 +8682,10 @@ function v4PhoneMenuShow(rec){
 function v4PmListHtml(rec){
   const isAudio = v4RecKind(rec) === 'audio';
   const hasB = !!window.PlayTubeApp;
-  let h = '<button class="v4-menurow" onclick="v4PmPlay()">▶ Play karein</button>';
+  const isZip238 = /\.zip$/i.test(rec.fileName || '');
+  let h = isZip238 ? '' : '<button class="v4-menurow" onclick="v4PmPlay()">▶ Play karein</button>';
   if(hasB && PlayTubeApp.renameDownloaded) h += '<button class="v4-menurow" onclick="v4PmRename()">✎ Naam badlein</button>';
-  if(!isAudio && hasB && PlayTubeApp.convertDownloadedToMp3) h += '<button class="v4-menurow" onclick="v4PmConvert()">🎵 MP3 me badlein</button>';
+  if(!isAudio && !isZip238 && hasB && PlayTubeApp.convertDownloadedToMp3) h += '<button class="v4-menurow" onclick="v4PmConvert()">🎵 MP3 me badlein</button>';
   /* Update 202: Empire ki asal .mkv ka alag MP4 Convert —
      download se bilkul alag, sirf user ke tap par.
      Update 219 (Item 4): adopted .mkv ko bhi yahi
@@ -25764,7 +25800,7 @@ def _v4_admin_guard():
 # (neeche /api/private/* — har endpoint par owner
 # check, baqi sab ko 404).
 # ============================================================
-_EMP216_BASE0 = 'https://new5.moviesdrive.cyou'
+_EMP216_BASE0 = 'https://new6.moviesdrive.cyou'  # Update 238: domain rotate ho chuka (new5->new6)
 _EMP216_TTL = 300
 _EMP216_DETAIL_TTL = 600
 _EMP216_UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
@@ -25796,10 +25832,17 @@ _EMP216_SEARCH_FOR = {
     'japanese': 'Japanese Drama', 'thai': 'Thai Drama'}
 
 
-def _emp216_fetch(url, timeout=25):
+def _emp216_fetch(url, timeout=25, _retry238=0):
     """GET -> (text, final_url) ya (None, url). Redirect
     follow hota hai; base domain badal jaye to stored
-    base khud taaza (family rotation ka khud-ilaaj)."""
+    base khud taaza (family rotation ka khud-ilaaj).
+    Update 238: rotation wala redirect query params
+    GIRA deta hai (categories?per_page=100 ki jagah
+    sirf pehli 10 categories ati theen — Korean
+    category khali ho jati thi). Host badle aur asal
+    URL mein query ho to wahi path+query naye base
+    par EK dafa dobara manga jata hai — params
+    mehfooz, agli rotation par bhi yahi hoga."""
     try:
         r = requests.get(url, headers=_EMP216_UA, timeout=timeout)
         if r.status_code == 200 and r.text:
@@ -25809,30 +25852,60 @@ def _emp216_fetch(url, timeout=25):
             if m and mb and m.group(1) != mb.group(1) \
                     and 'moviesdrive' in m.group(1):
                 _emp216['base'] = m.group(1)
+                if _retry238 == 0 and '?' in url:
+                    _tail238 = re.sub(r'^https?://[^/]+', '', url)
+                    _t2, _f2 = _emp216_fetch(
+                        m.group(1) + _tail238, timeout, 1)
+                    if _t2:
+                        return _t2, _f2
             return r.text, fu
     except Exception:
         pass
     return None, url
 
 
+_EMP216_CORE_CATS238 = ('k-drama', 'anime', 'web',
+                        'bollywood', 'hollywood', '18')
+
+
 def _emp216_cat_ids():
+    """Category slug->id map. Update 238: ADHOORI map
+    (redirect ne params giraye hon to sirf pehli 10
+    categories) kabhi cache NAHI hoti — pehle wahi
+    adhoori map 1 ghante cache ho kar Korean
+    category khali kar deti thi. Core slugs saare
+    hon tab hi map pakki + cache; warna purani pakki
+    map (ho to) wapas, aur agli darkhwast par phir
+    koshish (ts taaza NAHI hota)."""
     now = int(time.time())
     if _emp216['catids'] is not None and now - _emp216['catids_ts'] < 3600:
         return _emp216['catids']
     ids = {}
-    txt, _fu = _emp216_fetch(
-        _emp216['base'] + '/wp-json/wp/v2/categories'
-        '?per_page=100&hide_empty=false&_fields=id,slug')
-    if txt:
+    for _pg238 in (1, 2):
+        txt, _fu = _emp216_fetch(
+            _emp216['base'] + '/wp-json/wp/v2/categories'
+            '?per_page=100&hide_empty=false&_fields=id,slug'
+            '&page=%d' % _pg238)
+        if not txt:
+            break
         try:
-            for c in json.loads(txt):
-                ids[c.get('slug') or ''] = c.get('id')
+            _rows238 = json.loads(txt)
         except Exception:
-            ids = {}
-    if ids:
+            break
+        if not isinstance(_rows238, list) or not _rows238:
+            break
+        for c in _rows238:
+            if isinstance(c, dict) and c.get('slug'):
+                ids[c['slug']] = c.get('id')
+        if len(_rows238) < 100:
+            break
+    if ids and all(ids.get(_s238) for _s238 in _EMP216_CORE_CATS238):
         _emp216['catids'] = ids
         _emp216['catids_ts'] = now
-    return ids or (_emp216['catids'] or {})
+        return ids
+    if _emp216['catids']:
+        return _emp216['catids']
+    return ids
 
 
 def _emp216_adult_id():
@@ -26037,9 +26110,10 @@ def _emp216_pull(kind, key, page, per=24):
     if kind == 'cat':
         cids = [ids[s] for s in key.split(',') if ids.get(s)]
         if not cids:
-            out = ([], False)
-            _emp216_cache_set(ck, out)
-            return out
+            # Update 238: khali natija cache NAHI —
+            # category id na milna aarzi hai, 5-min
+            # ki mohar category ko khali rakhti thi.
+            return [], False
         params['categories'] = ','.join(str(c) for c in cids)
     elif kind == 'search':
         params['search'] = key
@@ -26058,7 +26132,9 @@ def _emp216_pull(kind, key, page, per=24):
         it['typeLabel'] = _EMP216_TYPE_LABELS.get(typ, '')
         items.append(it)
     out = (items, len(posts) >= per)
-    _emp216_cache_set(ck, out)
+    # Update 238: khali pull cache NAHI hoti.
+    if items:
+        _emp216_cache_set(ck, out)
     return out
 
 
@@ -26067,10 +26143,22 @@ def _emp216_cat_listing(cat, page, per=24):
     if cat == 'all':
         items, hm = _emp216_pull('latest', '', page, per)
         return [i for i in items if i['type']], hm
-    if cat == 'korean':
-        return _emp216_pull('cat', 'k-drama', page, per)
-    if cat == 'anime':
-        return _emp216_pull('cat', 'anime', page, per)
+    if cat in ('korean', 'anime'):
+        # Update 238: category pull khali aye (id map
+        # adhoori / domain rotation) to search wala
+        # rasta — category kabhi khali nahi dikhe gi
+        # jab tak asal catalog mein dramas hain.
+        _slug238 = 'k-drama' if cat == 'korean' else 'anime'
+        items, hm = _emp216_pull('cat', _slug238, page, per)
+        if items:
+            return items, hm
+        pool, _hm = _emp216_pull(
+            'search',
+            'Korean Drama' if cat == 'korean' else 'Anime',
+            0, 50)
+        items = [i for i in pool if i['type'] == cat]
+        part = items[page * per:(page + 1) * per]
+        return part, (page + 1) * per < len(items)
     if cat == 'movies':
         items, hm = [], False
         for slug in _EMP216_MOVIE_CATS:
@@ -26102,11 +26190,17 @@ def _emp216_section_listing(sec, page, per=24):
     catalog, slug se dedupe."""
     ids = _emp216_cat_ids()
     if sec == 'kdrama':
-        return _emp216_pull('cat', 'k-drama', page, per)
+        items, hm = _emp216_pull('cat', 'k-drama', page, per)
+        if items:
+            return items, hm
+        return _emp216_cat_listing('korean', page, per)
     if sec == 'web':
         return _emp216_pull('cat', 'web', page, per)
     if sec == 'anime':
-        return _emp216_pull('cat', 'anime', page, per)
+        items, hm = _emp216_pull('cat', 'anime', page, per)
+        if items:
+            return items, hm
+        return _emp216_cat_listing('anime', page, per)
     if sec == 'movies':
         return _emp216_cat_listing('movies', page, per)
     if sec == '4k':
@@ -26236,7 +26330,14 @@ def _emp216_parse_detail(content_html):
     _story = _sm.group(1) if _sm else ''
     _cut = len(_story)
     for _mk in ('screen-shots', 'screenshots',
-                'download links', 'official trailer'):
+                'download links', 'official trailer',
+                # Update 238: purani posts ki storyline
+                # ke aakhir mein source site ka shukriya/
+                # naam leak hota tha — screen par source
+                # ka naam kabhi nahi (pakka usool).
+                'thank you for visiting', 'moviesdrive',
+                'moviesdrives', 'please keep downloading',
+                'keep downloading', 'keep sharing'):
         _i = _story.lower().find(_mk)
         if _i >= 0:
             _cut = min(_cut, _i)
@@ -26273,9 +26374,20 @@ def _emp216_parse_detail(content_html):
     # ko <strong> ke andar rakhte hain, purana regex
     # (seedha text) wahan khali label deta tha aur
     # movie ke saare blocks gum ho jate thay.
-    for m in re.finditer(r'href="(https://mdrive\.lol/[^"]+)"[^>]*>(.*?)</a>',
-                         content_html, re.S):
-        url = m.group(1)
+    # Update 238: PURANI posts ke download anchors
+    # mdrive par NAHI hote — survey (2026-12-11):
+    # purani k-drama/bollywood posts ke anchors
+    # hubcloud.ist/drive/search-recover.php par hain
+    # (94+89 anchors), nayi posts mdrive.lol par.
+    # Dono host qabool; label bhi naram: '480p Zip[3GB]'
+    # (zip beech mein), '1080p Single Episdoe' (typo),
+    # '2180p' (1080p ki ghalti). Adult posts yahan
+    # ate hi nahi (detail classify pehle rokta hai).
+    for m in re.finditer(
+            r'href="(https://(?:mdrive\.lol|hubcloud\.[a-z]+'
+            r'|gdflix\.[a-z]+)/[^"]+)"[^>]*>(.*?)</a>',
+            content_html, re.S):
+        url = html.unescape(m.group(1))
         lab = html.unescape(re.sub(r'<[^>]+>', ' ', m.group(2)))
         lab = re.sub(r'\s+', ' ', lab).strip()
         qm = re.search(r'(\d{3,4}p)', lab)
@@ -26284,20 +26396,38 @@ def _emp216_parse_detail(content_html):
             for pos, hq, hs in heads:
                 if pos < m.start() and hq == qm.group(1).lower():
                     per_ep = hs
-        if 'Single Episode' in lab and qm:
-            q = qm.group(1).lower()
+        _q238 = ''
+        if qm:
+            _q238 = qm.group(1).lower()
+            if _q238 == '2180p':
+                _q238 = '1080p'
+        if qm and re.search(r'\bzip\b', lab, re.I):
+            zm = re.search(r'\[\s*(\d+(?:\.\d+)?\s*(?:GB|MB))\s*\]', lab)
+            if _q238 not in byq:
+                byq[_q238] = {'q': _q238, 'perEp': per_ep,
+                              'single': '', 'zip': url,
+                              'zipSize': zm.group(1) if zm else ''}
+                quals.append(byq[_q238])
+            elif not byq[_q238].get('zip'):
+                byq[_q238]['zip'] = url
+                byq[_q238]['zipSize'] = zm.group(1) if zm else ''
+            elif 'search-recover' in byq[_q238]['zip'] \
+                    and 'mdrive.lol' in url:
+                byq[_q238]['zip'] = url
+                byq[_q238]['zipSize'] = zm.group(1) if zm else ''
+        elif qm and re.search(r'single\s*epis', lab, re.I):
+            q = _q238
             if q not in byq:
                 byq[q] = {'q': q, 'perEp': per_ep, 'single': url,
                           'zip': '', 'zipSize': ''}
                 quals.append(byq[q])
-            else:
-                byq[q]['single'] = byq[q]['single'] or url
-        elif lab.lower().startswith('zip'):
-            zm = re.search(r'\[\s*(\d+(?:\.\d+)?\s*(?:GB|MB))\s*\]', lab)
-            cur = quals[-1] if quals else None
-            if cur is not None:
-                cur['zip'] = url
-                cur['zipSize'] = zm.group(1) if zm else ''
+            elif not byq[q].get('single'):
+                byq[q]['single'] = url
+                if per_ep:
+                    byq[q]['perEp'] = per_ep
+            elif 'search-recover' in byq[q]['single'] \
+                    and 'mdrive.lol' in url:
+                byq[q]['single'] = url
         elif qm and re.search(r'\[\s*\d+(?:\.\d+)?\s*(?:MB|GB)\s*\]', lab):
             # Update 218: MOVIE variant block — label hi
             # poori pehchan hai ('720p 10BIT HEVC
@@ -26310,15 +26440,18 @@ def _emp216_parse_detail(content_html):
             head = re.sub(r'\[\s*\d+(?:\.\d+)?\s*(?:MB|GB)\s*\]',
                           '', lab)
             head = re.sub(r'\s+', ' ', head).strip()
+            # Update 238: '2180p' wali ghalti heading
+            # par bhi 1080p hi dikhe.
+            head = re.sub(r'\b2180p\b', '1080p', head)
             if lab not in bylabel218:
                 bylabel218[lab] = {
-                    'q': qm.group(1).lower(), 'label': lab,
+                    'q': _q238, 'label': lab,
                     'head': head, 'size': size,
                     'sizeMB': _emp216_size_mb(size),
                     'perEp': '', 'single': url,
                     'zip': '', 'zipSize': '', 'movie': 1}
                 quals.append(bylabel218[lab])
-        elif re.fullmatch(r'\d{3,4}p', lab):
+        elif re.fullmatch(r'\d{3,4}p', lab) and _q238:
             # Update 218: BARE-QUALITY anchor — kuch
             # posts (khaas taur par complete-series /
             # [18+] wale) par anchor ka text sirf
@@ -26331,7 +26464,7 @@ def _emp216_parse_detail(content_html):
             # upar ho chuka hai), warna khali —
             # episodes screen asal size archive
             # page se dikhati hai.
-            q = lab.lower()
+            q = _q238
             if q not in byq:
                 byq[q] = {'q': q, 'perEp': per_ep, 'single': url,
                           'zip': '', 'zipSize': ''}
@@ -26363,7 +26496,14 @@ def _emp216_detail(slug):
             slim['typeLabel'] = _EMP216_TYPE_LABELS.get(slim['type'], '')
             d['slim'] = slim
             out = d
-    _emp216_cache_set(ck, out)
+    # Update 238: nakam/khali detail lambi cache
+    # NAHI — aarzi nakami 10-min ki mohar na bane.
+    if out and out.get('qualities'):
+        _emp216_cache_set(ck, out)
+    elif out:
+        with _emp216_lock:
+            _emp216['cache'][ck] = (
+                int(time.time()) - _EMP216_DETAIL_TTL + 60, out)
     return out
 
 
@@ -26462,16 +26602,218 @@ def _emp216_parse_archive(htmltxt):
     return out
 
 
-def _emp216_archive(url):
-    if not re.match(r'https://mdrive\.lol/', url or ''):
+
+# ============================================================
+# Update 238 — PURANI posts ka hubcloud recover rasta.
+# Purani post ka anchor hubcloud search-recover page
+# par jata hai (from_ac + q=base64 'Download <Title>
+# <quality> [zip]'). Wo page JS se hubcloud ke file
+# index mein search karta hai. Yahan wahi kaam server
+# par hota hai: page se token+Q, phir api=search,
+# phir hits ko quality/episode/zip ke hisaab se
+# chhant kar wahi eps/zip shakal jo mdrive archive
+# deta hai — JS/native ko farq mehsoos NAHI hota,
+# hub link asal hubcloud file page hi hai.
+# ============================================================
+def _emp238_norm(s):
+    return re.sub(r'[^a-z0-9]+', ' ', (s or '').lower()).strip()
+
+
+def _emp238_ep_num(file_name):
+    fn = file_name or ''
+    m = re.search(r'[Ss]\d{1,2}[Ee](\d{1,3})(?!\d)', fn)
+    if m:
+        return int(m.group(1))
+    m = re.search(r'[Ee]pisode[ ._-]*(\d{1,3})(?!\d)', fn)
+    if m:
+        return int(m.group(1))
+    m = re.search(r'\bEP[ ._-]*(\d{1,3})(?!\d)', fn, re.I)
+    if m:
+        return int(m.group(1))
+    return 0
+
+
+def _emp238_recover_parse(q_initial, hits):
+    """PURE: Q_INITIAL + search hits -> archive wali
+    shakal {title, eps[], zip} ya None. Title ke saare
+    lafz file naam mein hon tab hi hit qabool (ghalat
+    file kabhi nahi)."""
+    qi = q_initial or ''
+    qm = re.search(r'(\d{3,4}p)', qi)
+    quality = qm.group(1).lower() if qm else ''
+    if quality == '2180p':
+        quality = '1080p'
+    is_zip = bool(re.search(r'\bzip\b', qi, re.I))
+    title_q = re.sub(r'^\s*download\s+', '', qi, flags=re.I)
+    title_q = re.sub(r'\b\d{3,4}p\b', ' ', title_q)
+    title_q = re.sub(r'\bzip\b', ' ', title_q, flags=re.I)
+    title_q = re.sub(r'\s+', ' ', title_q).strip()
+    tokens = [t for t in _emp238_norm(title_q).split()
+              if len(t) > 1]
+    if not tokens or not quality:
         return None
-    ck = ('arch', url)
+    eps_by_n = {}
+    zip_hit = None
+    movie_hit = None
+    for h in hits or []:
+        fn = h.get('file_name') or ''
+        url = h.get('url') or ''
+        if not fn or not url:
+            continue
+        nfn = _emp238_norm(fn)
+        if not all(t in nfn.split() or t in nfn for t in tokens):
+            continue
+        if quality not in fn.lower():
+            continue
+        size = (h.get('size') or '').strip()
+        low = fn.lower()
+        if is_zip:
+            if low.endswith('.zip'):
+                cand = {'n': 0, 'size': size,
+                        'sizeMB': _emp216_size_mb(size),
+                        'hub': url, 'gd': ''}
+                if zip_hit is None or \
+                        cand['sizeMB'] > zip_hit['sizeMB']:
+                    zip_hit = cand
+            continue
+        if low.endswith('.zip'):
+            continue
+        if not re.search(r'\.(mkv|mp4|avi|mov)$', low):
+            continue
+        n = _emp238_ep_num(fn)
+        if n > 0:
+            cand = {'n': n, 'size': size,
+                    'sizeMB': _emp216_size_mb(size),
+                    'hub': url, 'gd': ''}
+            cur = eps_by_n.get(n)
+            # Ek episode ke kai rip hon to Hindi wala,
+            # phir bara size — asal file wahi.
+            score = (2 if 'hindi' in low else 0)
+            if cur is None or score > cur[0] or (
+                    score == cur[0]
+                    and cand['sizeMB'] > cur[1]['sizeMB']):
+                eps_by_n[n] = (score, cand)
+        else:
+            cand = {'n': 1, 'size': size,
+                    'sizeMB': _emp216_size_mb(size),
+                    'hub': url, 'gd': '',
+                    'file': fn, 'movie': 1}
+            if movie_hit is None or \
+                    cand['sizeMB'] > movie_hit['sizeMB']:
+                movie_hit = cand
+    if is_zip:
+        if not zip_hit:
+            return None
+        return {'title': title_q, 'eps': [], 'zip': zip_hit}
+    if eps_by_n:
+        eps = [eps_by_n[n][1] for n in sorted(eps_by_n)]
+        return {'title': title_q, 'eps': eps, 'zip': None}
+    if movie_hit:
+        return {'title': title_q, 'eps': [movie_hit],
+                'zip': None, 'movie': 1}
+    return None
+
+
+def _emp238_recover(url):
+    """hubcloud search-recover URL -> archive shakal.
+    Page se token+Q (token q ke sath bandha hai —
+    akela from_ac 'Invalid' deta hai, live sabit),
+    phir api=search ke pages (had 6 = 120 hits)."""
+    txt, fu = _emp216_fetch(url)
+    if not txt:
+        return None
+    mt = re.search(r'FROM_AC_TOKEN\s*=\s*"([^"]*)"', txt)
+    mq = re.search(r'Q_INITIAL\s*=\s*"([^"]*)"', txt)
+    token = mt.group(1) if mt else ''
+    q_initial = mq.group(1) if mq else ''
+    if not token or not q_initial:
+        return None
+    title_q = re.sub(r'^\s*download\s+', '', q_initial,
+                     flags=re.I)
+    title_q = re.sub(r'\b\d{3,4}p\b', ' ', title_q)
+    title_q = re.sub(r'\bzip\b', ' ', title_q, flags=re.I)
+    title_q = re.sub(r'\s+', ' ', title_q).strip()
+    if not title_q:
+        return None
+    host_m = re.match(r'(https?://[^/]+)', fu or url)
+    host = host_m.group(1) if host_m else 'https://hubcloud.mov'
+    hits = []
+    for page in range(1, 7):
+        api = (host + '/drive/search-recover.php?api=search'
+               '&q=' + requests.utils.quote(title_q)
+               + '&page=%d&from_ac=' % page
+               + requests.utils.quote(token))
+        atxt, _af = _emp216_fetch(api, timeout=20)
+        if not atxt:
+            break
+        try:
+            d = json.loads(atxt)
+        except Exception:
+            break
+        page_hits = d.get('hits') or []
+        hits.extend(page_hits)
+        if len(page_hits) < 20:
+            break
+        if d.get('found') and len(hits) >= d['found']:
+            break
+    if not hits:
+        return None
+    return _emp238_recover_parse(q_initial, hits)
+
+
+def _emp238_hub_direct(url):
+    """hubcloud/gdflix seedha file page (purani post
+    ka anchor kabhi seedha file par bhi hota hai) ->
+    single-file archive shakal. Naam+size page se."""
+    txt, _fu = _emp216_fetch(url)
+    if not txt:
+        return None
+    fm = re.search(r'([A-Za-z0-9._\-]+\.(?:mkv|mp4|zip))', txt)
+    fname = fm.group(1) if fm else ''
+    sm = re.search(r'File Size\s*:?\s*([\d.]+)\s*(GB|MB|KB)',
+                   _emp216_text(txt), re.I)
+    size = ('%s %s' % (sm.group(1), sm.group(2).upper())) \
+        if sm else ''
+    if fname.lower().endswith('.zip'):
+        return {'title': fname, 'eps': [],
+                'zip': {'n': 0, 'size': size,
+                        'sizeMB': _emp216_size_mb(size),
+                        'hub': url, 'gd': ''}}
+    return {'title': fname,
+            'eps': [{'n': 1, 'size': size,
+                     'sizeMB': _emp216_size_mb(size),
+                     'hub': url, 'gd': '',
+                     'file': fname or 'Playza Video',
+                     'movie': 1}],
+            'zip': None, 'movie': 1}
+
+
+def _emp216_archive(url):
+    u = url or ''
+    if re.match(r'https://mdrive\.lol/', u):
+        kind238 = 'mdrive'
+    elif re.match(r'https://hubcloud\.[a-z]+/drive/'
+                  r'search-recover\.php', u):
+        kind238 = 'recover'
+    elif re.match(r'https://(?:hubcloud|gdflix)\.[a-z]+/', u):
+        kind238 = 'direct'
+    else:
+        return None
+    ck = ('arch', u)
     hit = _emp216_cache_get(ck, _EMP216_DETAIL_TTL)
     if hit is not None:
         return hit
-    txt, _fu = _emp216_fetch(url)
-    out = _emp216_parse_archive(txt) if txt else None
-    _emp216_cache_set(ck, out)
+    if kind238 == 'mdrive':
+        txt, _fu = _emp216_fetch(u)
+        out = _emp216_parse_archive(txt) if txt else None
+    elif kind238 == 'recover':
+        out = _emp238_recover(u)
+    else:
+        out = _emp238_hub_direct(u)
+    # Update 238: khali/nakam archive lambi cache
+    # NAHI — dobara try par asal koshish phir ho.
+    if out and (out.get('eps') or out.get('zip')):
+        _emp216_cache_set(ck, out)
     return out
 
 
