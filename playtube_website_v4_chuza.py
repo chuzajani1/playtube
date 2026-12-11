@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 151  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 152  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -3865,7 +3865,12 @@ function v4EmpRenderDrama216(){
     if(!qq.zip) return;
     v4EmpEpisodes238(qq.zip).then(function(d){
       const b = v4$('v4-emp-zipbtn' + qi);
-      if(b && d && d.zip && d.zip.size) b.textContent = 'Zip [' + d.zip.size + ']';
+      /* Update 242: zip archive ek-file wala ho
+         to asal entry eps[0] mein bhi aa sakti
+         hai — size wahan se bhi theek kar lo. */
+      const z242 = d && (d.zip || ((d.eps && d.eps.length === 1
+        && (d.eps[0].hub || d.eps[0].gd)) ? d.eps[0] : null));
+      if(b && z242 && z242.size) b.textContent = 'Zip [' + z242.size + ']';
     }).catch(function(){});
   });
 }
@@ -3990,6 +3995,12 @@ async function v4EmpZip216(qi, btn){
   if(msg) msg.textContent = 'Link ban raha hai…';
   try{
     const d = (await v4EmpEpisodes238(qq.zip)) || {};
+    /* Update 242: ek-file wala zip archive asal
+       entry eps[0] mein de sakta hai (Hotel Del
+       Luna wala device saboot) — wahi asal zip
+       hai, "link nahi mila" jhoota error tha. */
+    if(d.success && !d.zip && d.eps && d.eps.length === 1
+       && (d.eps[0].hub || d.eps[0].gd)) d.zip = d.eps[0];
     if(!d.success || !d.zip || !(d.zip.hub || d.zip.gd)){ if(msg) msg.textContent = 'Zip ka link nahi mila — dobara try karein'; return; }
     const payload = {
       title: dr.title, ep: 0, quality: qq.q, poster: dr.poster || '',
@@ -26813,11 +26824,18 @@ def _emp216_parse_archive(htmltxt):
             re.sub(r'<[^>]+>', ' ', m.group(1))).strip()
     body = html.unescape(htmltxt)
     evs = []
+    # Update 242: zip label ki shaklein sirf
+    # "Zip File – 720p [..]" nahi hain — "ZIP Files",
+    # baghair quality wala "Zip File [..]" aur
+    # "Complete Zip – .." bhi ate hain. Quality
+    # wala hissa optional hai; size bracket lazmi
+    # hai taake aam text mein "zip" lafz entry na
+    # bana de.
     for m in re.finditer(
             r'(EP\s?(\d+)\s*[–—-]\s*\d{3,4}p\s*\[(\d+(?:\.\d+)?)\s*(MB|GB)\])'
-            r'|(Zip File\s*[–—-]\s*\d{3,4}p\s*\[(\d+(?:\.\d+)?)\s*(MB|GB)\])'
+            r'|((?:Complete\s+)?Zip(?:\s*Files?)?\s*[–—-]?\s*(?:\d{3,4}p\s*)?\[(\d+(?:\.\d+)?)\s*(MB|GB)\])'
             r'|(href="(https://(?:hubcloud|gdflix)[^"]+)")',
-            body):
+            body, re.I):
         if m.group(2):
             evs.append(('ep', int(m.group(2)),
                         '%s %s' % (m.group(3), m.group(4))))
@@ -26889,12 +26907,29 @@ def _emp216_parse_archive(htmltxt):
                               or 'only-apis.com/file/' in _u):
                 _gd = _u
         if _label and _sz and (_hub or _gd):
-            out['eps'] = [{'n': 1, 'size': _sz,
-                           'sizeMB': _emp216_size_mb(_sz),
-                           'hub': _hub, 'gd': _gd,
-                           'file': _label, 'movie': 1}]
-            out['movie'] = 1
-            out['title'] = _label
+            # Update 242 (device saboot 2026-12-11
+            # 23:52, Hotel Del Luna): Zip wala
+            # archive bhi EK-file wala page hota
+            # hai — title mein "720p ZIP Files
+            # {EP01 to 16} – 720p [5.58 GB]". 241
+            # tak ye entry eps[0] (movie) ban jati
+            # thi aur zip null rehta tha, is liye
+            # Zip button dabane par "Zip ka link
+            # nahi mila" ata tha halanke asal hub/
+            # gd link maujood tha. Title zip kahe
+            # to entry zip hi hai.
+            if re.search(r'\bzip\b', _label, re.I):
+                out['zip'] = {'n': 0, 'size': _sz,
+                              'sizeMB': _emp216_size_mb(_sz),
+                              'hub': _hub, 'gd': _gd}
+                out['title'] = _label
+            else:
+                out['eps'] = [{'n': 1, 'size': _sz,
+                               'sizeMB': _emp216_size_mb(_sz),
+                               'hub': _hub, 'gd': _gd,
+                               'file': _label, 'movie': 1}]
+                out['movie'] = 1
+                out['title'] = _label
     return out
 
 
