@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 152  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 153  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -2958,6 +2958,39 @@ function v4EmpMeta199(it){
    link maray hue hote hain (404); tooti hui khali card
    ki jagah title ke pehle harf wala saaf placeholder. */
 function v4EmpPosterErr239(img){
+  /* Update 243: toota poster pehle asal poster se
+     badalne ki koshish (server recovery chain) —
+     harf wala placeholder sirf aakhri rasta hai.
+     Ek img par sirf ek koshish; kamyabi par stored
+     download records bhi taaza (purani rows sameet). */
+  try{
+    const _t243 = img.getAttribute('data-title243') || '';
+    if(_t243 && !img.getAttribute('data-tried243')){
+      img.setAttribute('data-tried243', '1');
+      img.style.visibility = 'hidden';
+      const _old243 = img.getAttribute('src') || '';
+      v4Fetch('/api/empire/poster243?title=' + encodeURIComponent(_t243)
+        + '&year=' + encodeURIComponent(img.getAttribute('data-year243') || '')
+        + '&cur=' + encodeURIComponent(_old243)).then(function(r){
+        const np = r && r.data && r.data.poster;
+        if(np && np !== _old243){
+          img.onload = function(){ img.style.visibility = ''; };
+          img.onerror = function(){ img.removeAttribute('data-tried243'); v4EmpPosterErr239(img); };
+          img.src = np;
+          try{
+            const st = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]');
+            let ch = false;
+            st.forEach(function(x){ if(x && x.poster === _old243){ x.poster = np; ch = true; } });
+            if(ch) localStorage.setItem('pt_phone_dl', JSON.stringify(st.slice(0, 300)));
+          }catch(e){}
+        } else { img.style.visibility = ''; img.removeAttribute('data-tried243'); v4EmpPosterLetter243(img); }
+      }).catch(function(){ img.style.visibility = ''; img.removeAttribute('data-tried243'); v4EmpPosterLetter243(img); });
+      return;
+    }
+  }catch(e){}
+  v4EmpPosterLetter243(img);
+}
+function v4EmpPosterLetter243(img){
   try{
     const d = document.createElement('div');
     d.className = 'emp238-pfall';
@@ -2971,7 +3004,7 @@ function v4EmpPoster238(it){
   const t = String((it && it.title) || '?').trim();
   const ini = v4EmpEsc199((t.charAt(0) || '?').toUpperCase());
   if(it && it.poster){
-    return '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="" data-ini239="' + ini + '" onerror="v4EmpPosterErr239(this)">';
+    return '<img loading="lazy" src="' + v4EmpEsc199(it.poster) + '" alt="" data-ini239="' + ini + '" data-title243="' + v4EmpEsc199(it.title || '') + '" data-year243="' + v4EmpEsc199(it.year || '') + '" onerror="v4EmpPosterErr239(this)">';
   }
   return '<div class="emp238-pfall">' + ini + '</div>';
 }
@@ -3305,7 +3338,10 @@ async function v4EmpPosterRepair220(){
   let stored = [];
   try{ stored = JSON.parse(localStorage.getItem('pt_phone_dl') || '[]'); }catch(e){}
   const cand = stored.filter(function(s){
-    return s && !s.poster && (s.emp || / Episode \d+/i.test(s.fileName || '') || / Episode \d+/i.test(s.title || ''));
+    /* Update 243: khali poster ke sath woh rows bhi
+       jin ka poster purana/mara hua host hai — asal
+       poster se badla jayega (My Strange Hero). */
+    return s && (!s.poster || /m\.media-amazon\.com/.test(s.poster)) && (s.emp || / Episode \d+/i.test(s.fileName || '') || / Episode \d+/i.test(s.title || ''));
   });
   if(!cand.length) return;
   const byTitle = {};
@@ -3315,10 +3351,11 @@ async function v4EmpPosterRepair220(){
   for(let ti = 0; ti < titles.length; ti++){
     const t = titles[ti];
     try{
-      const r = await v4Fetch('/api/empire/list?cat=all&q=' + encodeURIComponent(t) + '&page=0');
+      const _cur243 = (byTitle[t].find(function(s){ return s.poster; }) || {}).poster || '';
+      const r = await v4Fetch('/api/empire/poster243?title=' + encodeURIComponent(t) + '&cur=' + encodeURIComponent(_cur243));
       const d = (r && r.data) || {};
-      const p = v4EmpPosterPick220(d.items || [], '', t);
-      if(p) byTitle[t].forEach(function(s){ if(!s.poster){ s.poster = p; s.emp = s.emp || 1; changed = true; } });
+      const p = d.poster || '';
+      if(p) byTitle[t].forEach(function(s){ if(s.poster !== p){ s.poster = p; s.emp = s.emp || 1; changed = true; } });
     }catch(e){}
   }
   if(changed){
@@ -3386,7 +3423,7 @@ function v4EmpRenderDrama199(){
   }
   if(!total) rows = '<p class="v4-muted">Is drama ki episodes ki tadaad abhi maloom nahi.</p>';
   body.innerHTML =
-    '<div class="v4-emp-dhead199">' + (dr.poster ? '<img src="' + v4EmpEsc199(dr.poster) + '" alt="" data-ini239="' + v4EmpEsc199((String(dr.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" onerror="v4EmpPosterErr239(this)">' : '')
+    '<div class="v4-emp-dhead199">' + (dr.poster ? '<img src="' + v4EmpEsc199(dr.poster) + '" alt="" data-ini239="' + v4EmpEsc199((String(dr.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" data-title243="' + v4EmpEsc199(dr.title || '') + '" data-year243="' + v4EmpEsc199((dr.info && dr.info.year) || dr.year || '') + '" onerror="v4EmpPosterErr239(this)">' : '')
     + '<div><div class="v4-emp-dtitle199">' + v4EmpEsc199(dr.title) + '</div>'
     + '<div class="v4-emp-cmeta199">' + v4EmpEsc199(v4EmpMeta199(dr)) + (dr.country ? ' · ' + v4EmpEsc199(dr.country) : '') + '</div>'
     + (dr.story ? '<div class="v4-emp-story199">' + v4EmpEsc199(dr.story) + '</div>' : '') + '</div></div>'
@@ -3803,7 +3840,7 @@ function v4EmpRenderDrama216(){
   if(inf.year) meta.push(inf.year);
   if(inf.season) meta.push('Season ' + inf.season);
   let h = '<div class="emp216-wrap">';
-  if(dr.poster) h += '<img class="emp216-hero" src="' + v4EmpEsc199(dr.poster) + '" alt="" data-ini239="' + v4EmpEsc199((String(dr.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" onerror="v4EmpPosterErr239(this)">';
+  if(dr.poster) h += '<img class="emp216-hero" src="' + v4EmpEsc199(dr.poster) + '" alt="" data-ini239="' + v4EmpEsc199((String(dr.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" data-title243="' + v4EmpEsc199(dr.title || '') + '" data-year243="' + v4EmpEsc199((dr.info && dr.info.year) || dr.year || '') + '" onerror="v4EmpPosterErr239(this)">';
   h += '<div class="emp216-title">' + v4EmpEsc199(inf.name || dr.title) + '</div>';
   if(meta.length) h += '<div class="emp216-meta">' + v4EmpEsc199(meta.join(' · ')) + '</div>';
   const rows216 = [];
@@ -8696,7 +8733,7 @@ function v4PhoneStoredRow(s){
      -> phone par file se frame-grab. Grey/emoji
      sirf tab jab teeno na hon. */
   let th;
-  if(s.poster) th = '<img loading="lazy" src="' + v4Esc(s.poster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="" data-ini239="' + v4Esc((String(s.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" data-w239="54px" data-h239="76px" onerror="v4EmpPosterErr239(this)">';
+  if(s.poster) th = '<img loading="lazy" src="' + v4Esc(s.poster) + '" style="width:54px;height:76px;object-fit:cover;border-radius:8px" alt="" data-ini239="' + v4Esc((String(s.title || '?').trim().charAt(0) || '?').toUpperCase()) + '" data-w239="54px" data-h239="76px" data-title243="' + v4Esc(v4EmpTitleFromRec220(s)) + '" onerror="v4EmpPosterErr239(this)">';
   else if(s.videoId) th = v4Img(s.videoId);
   else {
     const _fu222 = /\.(mp4|mkv|webm|mov|3gp)$/i.test(s.fileName || '') ? v4FrameThumb222(s.fileName) : '';
@@ -26163,16 +26200,356 @@ def _emp216_clean_title(full):
 def _emp216_poster(content_html):
     if not content_html:
         return ''
-    for u in re.findall(r'<img[^>]+src="([^"]+)"', content_html):
+    # Update 243: src mein &amp; jaisi entities asal
+    # & mein badlo — warna kuch poster (redd.it/wp.com)
+    # 403 dete thay halanke asal link zinda tha.
+    _imgs243 = [html.unescape(u) for u in
+                re.findall(r'<img[^>]+src="([^"]+)"', content_html)]
+    for u in _imgs243:
         if 'image.tmdb.org' in u:
             return u
-    for u in re.findall(r'<img[^>]+src="([^"]+)"', content_html):
+    for u in _imgs243:
         low = u.lower()
         if any(b in low for b in ('log.png', 'logo', 'placeholder',
                                   '/t.jpg', 'emoji')):
             continue
         return u if u.startswith('http') else _emp216['base'] + u
     return ''
+
+
+# ============================================================
+# Update 243 — ORIGINAL POSTER har drama/movie ka.
+# Audit (2026-12-12): taza catalog 256 mein 1 poster
+# mara; purani/search mili 587 mein 17 mare (12x404
+# purane m.media-amazon IMDb poster, 3x403 &amp; wali
+# ghalti, 2 ERR). My Strange Hero ka poster 404 tha.
+# Recovery chain (server par, har surface ko faida):
+#   1. post ki dusri poster-jaisi tasveer
+#   2. IMDb suggestion (keyless) — exact title (+year)
+#      match par hi asal poster, ghalat title kabhi nahi
+#      (year exact — Broker 2021 par 2022 wali film ka
+#      poster ±1 se aa gaya tha, live test mein pakra)
+#   3. source par usi title ki dusri post ka poster
+#   4. post ki screenshot (usi title ki asal jhalak)
+#   5. harf placeholder (client, aakhri rasta)
+# Har recovered URL pehle validate (200 + image).
+# Natija /data mein cache — recovery sirf ek dafa.
+# ============================================================
+_emp243_lock = threading.Lock()
+_emp243_verdict = {}   # url -> (ts, alive)
+_emp243_cache = None   # key -> {'poster':, 'ts':}
+_emp243_bg = set()     # background recovery chal rahi hai
+
+
+def _emp243_cache_load():
+    global _emp243_cache
+    if _emp243_cache is not None:
+        return _emp243_cache
+    _emp243_cache = {}
+    try:
+        with open(os.path.join(DATA_DIR, 'empire_posters243.json'),
+                  encoding='utf-8') as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            _emp243_cache = d
+    except Exception:
+        pass
+    return _emp243_cache
+
+
+def _emp243_cache_save():
+    try:
+        tmp = os.path.join(DATA_DIR, 'empire_posters243.json.tmp')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(_emp243_cache or {}, f)
+        os.replace(tmp, os.path.join(DATA_DIR,
+                                     'empire_posters243.json'))
+    except Exception:
+        pass
+
+
+def _emp243_alive(url):
+    """Poster URL zinda hai? 200 + image content-type.
+    Faisla 6 ghante yaad rehta hai (grid sust na ho)."""
+    if not url or not url.startswith('http'):
+        return False
+    if '.svg' in url.lower():
+        return False
+    now = int(time.time())
+    with _emp243_lock:
+        ent = _emp243_verdict.get(url)
+        if ent and now - ent[0] < 21600:
+            return ent[1]
+    ok = False
+    try:
+        r = requests.head(url, headers=_EMP216_UA, timeout=6,
+                          allow_redirects=True)
+        if r.status_code == 200 and 'image' in \
+                (r.headers.get('content-type') or ''):
+            ok = True
+        elif r.status_code in (403, 405) or r.status_code == 200:
+            r2 = requests.get(url, headers=dict(
+                _EMP216_UA, Range='bytes=0-2047'), timeout=8)
+            ok = (r2.status_code in (200, 206) and 'image' in
+                  (r2.headers.get('content-type') or '')
+                  and len(r2.content) > 500)
+    except Exception:
+        ok = False
+    with _emp243_lock:
+        _emp243_verdict[url] = (now, ok)
+        if len(_emp243_verdict) > 3000:
+            _emp243_verdict.clear()
+    return ok
+
+
+def _emp243_norm(t):
+    return re.sub(r'[^a-z0-9]+', ' ', (t or '').lower()).strip()
+
+
+def _emp243_clean_title(t):
+    s = html.unescape(t or '')
+    s = re.sub(r'\([^)]*\)', ' ', s)
+    s = re.sub(r'\[[^\]]*\]', ' ', s)
+    s = re.sub(r'\b(Season|Series|All Episodes|Episode|Complete|'
+               r'Dual Audio|Multi Audio|Hindi|Dubbed|ORG|WEB-DL|'
+               r'BluRay|HDRip|NF|iMAX|UnCut|Director.s Cut|'
+               r'Part \d+|\d{3,4}p|x26[45])\b.*$', '', s, flags=re.I)
+    s = re.sub(r'\s+20\d\d\s*$', '', s)
+    s = re.sub(r'\s+', ' ', s).strip(' -|–—')
+    return s
+
+
+def _emp243_imdb_poster(title, year):
+    """IMDb suggestion API (keyless) se asal poster —
+    sirf exact title match; year maloom ho to ±1 ke
+    andar; ek hi naam ki kai saal wali entries hon
+    aur year namaloom ho to koi nahi (ghalat poster
+    se placeholder behtar hai)."""
+    q = _emp243_clean_title(title)
+    if len(q) < 2:
+        return ''
+    try:
+        r = requests.get(
+            'https://v3.sg.media-imdb.com/suggestion/x/'
+            + requests.utils.quote(q.lower()) + '.json',
+            headers=_EMP216_UA, timeout=10)
+        rows = (r.json() or {}).get('d') or []
+    except Exception:
+        return ''
+    exact = [x for x in rows
+             if _emp243_norm(x.get('l')) == _emp243_norm(q)
+             and (x.get('i') or {}).get('imageUrl')
+             and str(x.get('id') or '').startswith('tt')]
+    if not exact:
+        # Update 243: aadha/milta-julta naam bhi chal
+        # sakta hai — lekin sakht parakh: similarity
+        # >=0.85, ek naam dusre ke andar, aur year
+        # maloom ho to exact year lazmi. Dusre drama
+        # ka poster kabhi nahi.
+        import difflib
+        nq = _emp243_norm(q)
+        sim = []
+        for x in rows:
+            nl = _emp243_norm(x.get('l'))
+            if not (x.get('i') or {}).get('imageUrl'):
+                continue
+            if not str(x.get('id') or '').startswith('tt'):
+                continue
+            if nq in nl or nl in nq:
+                r = difflib.SequenceMatcher(None, nq, nl).ratio()
+                if r >= 0.85:
+                    sim.append(x)
+        if year:
+            sim = [x for x in sim
+                   if str(x.get('y')) == str(year)]
+        exact = sim
+    if not exact:
+        return ''
+    pick = None
+    if year:
+        for x in exact:
+            try:
+                if int(x.get('y')) == int(year):
+                    pick = x
+                    break
+            except Exception:
+                continue
+        if pick is None:
+            return ''
+    elif len({x.get('y') for x in exact}) == 1:
+        pick = exact[0]
+    else:
+        return ''
+    url = pick['i']['imageUrl']
+    # Halka size variant (asal poster hi, chhota file)
+    url = re.sub(r'\._V1_.*\.jpg$', '._V1_QL75_UX500_.jpg', url)
+    return url if _emp243_alive(url) else ''
+
+
+def _emp243_recover(title, year, imgs, slug=''):
+    """Dead poster ka asal badal dhoondho (chain upar
+    wale comment mein). Natija /data cache mein."""
+    key = (slug or (_emp243_norm(_emp243_clean_title(title))
+                    + '|' + str(year or '')))
+    now = int(time.time())
+    with _emp243_lock:
+        cache = _emp243_cache_load()
+        ent = cache.get(key)
+        if ent and (ent.get('poster')
+                    or now - int(ent.get('ts') or 0) < 3 * 86400):
+            return ent.get('poster') or ''
+    found = ''
+    imgs = [html.unescape(u) for u in (imgs or []) if u]
+    shot_hosts = ('catimages', 'imgbb', 'vlcsnap', 'postimg')
+    # 1. post ki dusri poster-jaisi tasveer
+    for u in imgs:
+        low = u.lower()
+        if any(h in low for h in shot_hosts):
+            continue
+        if any(b in low for b in ('logo', 'placeholder', 'emoji')):
+            continue
+        if _emp243_alive(u):
+            found = u
+            break
+    # 2. IMDb exact poster
+    if not found:
+        found = _emp243_imdb_poster(title, year)
+    # 3. source par usi title ki dusri post ka poster
+    if not found:
+        try:
+            posts, _t = _emp216_wp_posts(
+                {'search': _emp243_clean_title(title),
+                 '_fields': 'slug,title,content', 'per_page': 10})
+            want = _emp243_norm(_emp243_clean_title(title))
+            for p in posts:
+                if slug and p.get('slug') == slug:
+                    continue
+                pt, _l, _n = _emp216_clean_title(
+                    (p.get('title') or {}).get('rendered') or '')
+                if _emp243_norm(_emp243_clean_title(pt)) != want:
+                    continue
+                u = _emp216_poster(
+                    ((p.get('content') or {}).get('rendered')) or '')
+                if u and _emp243_alive(u):
+                    found = u
+                    break
+        except Exception:
+            pass
+    # 4. post ki screenshot (usi title ki asal jhalak)
+    if not found:
+        for u in imgs:
+            low = u.lower()
+            if any(b in low for b in ('logo', 'placeholder',
+                                      'emoji', '.svg')):
+                continue
+            if _emp243_alive(u):
+                found = u
+                break
+    with _emp243_lock:
+        _emp243_cache_load()[key] = {'poster': found, 'ts': now}
+        _emp243_cache_save()
+    return found
+
+
+def _emp243_fix_items(items):
+    """Listing items ke mare poster asal se badlo.
+    Zinda poster waisa hi; check parallel + verdict
+    cache, grid sust nahi hoti. _imgs243 andar ka
+    khana hai — bahar bhejne se pehle hatao."""
+    def _one(it):
+        try:
+            imgs = it.pop('_imgs243', []) or []
+            cur = it.get('poster') or ''
+            # Cache wala recovered poster foran
+            with _emp243_lock:
+                ent = _emp243_cache_load().get(it.get('slug') or '')
+            if ent and ent.get('poster'):
+                it['poster'] = ent['poster']
+                return
+            if cur and 'image.tmdb.org' in cur:
+                return  # TMDB poster aam tor par zinda; client heal hifazat hai
+            if cur and _emp243_alive(cur):
+                return
+            # Mara poster: recovery background mein —
+            # grid/search sust na ho; client onerror
+            # heal tab tak asal poster swap kar deta
+            # hai, agli dafa cache se seedha ayega.
+            slug = it.get('slug') or ''
+            with _emp243_lock:
+                if slug in _emp243_bg:
+                    return
+                _emp243_bg.add(slug)
+            def _bg(it=it, imgs=imgs, slug=slug):
+                try:
+                    _emp243_recover(it.get('title') or '',
+                                    it.get('year') or '',
+                                    imgs, slug)
+                except Exception:
+                    pass
+                finally:
+                    with _emp243_lock:
+                        _emp243_bg.discard(slug)
+            threading.Thread(target=_bg, daemon=True).start()
+        except Exception:
+            pass
+    try:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            list(ex.map(_one, items))
+    except Exception:
+        for it in items:
+            _one(it)
+    return items
+
+
+def _emp243_search_rank(items, q):
+    """Update 243 (user 2026-12-12 00:17): aadha naam
+    likhne par bhi milta-julta sab aye — exact pehle,
+    phir similar; shore (title se bilkul na milne
+    walay) bahar. WP search sirf kachra-umeedwar
+    deta hai (Strange par My Strange Hero top mein
+    hi nahi tha), asal tartib yahan banti hai:
+    poora query title ke andar > har lafz ka prefix/
+    substring > fuzzy lafz-milan."""
+    import difflib
+    nq = _emp243_norm(q)
+    if not nq:
+        return items
+    qtoks = [t for t in nq.split() if len(t) >= 2] or [nq]
+    scored = []
+    for it in items:
+        nt = _emp243_norm(_emp243_clean_title(it.get('title') or ''))
+        if not nt:
+            continue
+        ttoks = nt.split()
+        if nq == nt:
+            score = 1000
+        elif nq in nt:
+            score = 900 - nt.index(nq)
+        else:
+            score = 0
+            for qt in qtoks:
+                best = 0
+                for tt in ttoks:
+                    if tt == qt:
+                        best = max(best, 100)
+                    elif tt.startswith(qt) or qt in tt:
+                        best = max(best, 80)
+                    elif len(qt) >= 4:
+                        r = difflib.SequenceMatcher(
+                            None, qt, tt).ratio()
+                        if r >= 0.75:
+                            best = max(best, int(r * 70))
+                score += best
+            # saare query lafz milein to bonus
+            if qtoks and score >= 80 * len(qtoks):
+                score += 50
+        if score > 0:
+            scored.append((score, it))
+    if not scored:
+        return items
+    scored.sort(key=lambda x: -x[0])
+    return [it for _sc, it in scored]
 
 
 def _emp216_country(content_html):
@@ -26254,6 +26631,8 @@ def _emp216_slim(post):
     ym = re.search(r'\b(20\d\d)\b', title_raw)
     return {'slug': post.get('slug') or '', 'title': title,
             'poster': _emp216_poster(content),
+            '_imgs243': [html.unescape(u) for u in re.findall(
+                r'<img[^>]+src="([^"]+)"', content)][:10],
             'type': '', 'typeLabel': '', 'lang': lang,
             'episodes': 0, 'note': note, 'pub': pub,
             'rating': '', 'year': ym.group(1) if ym else '',
@@ -26287,6 +26666,11 @@ def _emp216_pull(kind, key, page, per=24):
         params['categories'] = ','.join(str(c) for c in cids)
     elif kind == 'search':
         params['search'] = key
+        # Update 243: search relevance tartib mein —
+        # date tartib purani post (My Strange Hero)
+        # ko aadhe naam par bhi daba deti thi.
+        params['orderby'] = 'relevance'
+        params.pop('order', None)
     posts, _tot = _emp216_wp_posts(params)
     items, seen = [], set()
     for p in posts:
@@ -26301,6 +26685,7 @@ def _emp216_pull(kind, key, page, per=24):
         it['type'] = typ
         it['typeLabel'] = _EMP216_TYPE_LABELS.get(typ, '')
         items.append(it)
+    _emp243_fix_items(items)
     out = (items, len(posts) >= per)
     # Update 238: khali pull cache NAHI hoti.
     if items:
@@ -26760,6 +27145,18 @@ def _emp216_detail(slug):
             content = ((p.get('content') or {}).get('rendered')) or ''
             d = _emp216_parse_detail(content)
             slim = _emp216_slim(p)
+            _imgs243 = slim.pop('_imgs243', [])
+            if not (slim.get('poster')
+                    and _emp243_alive(slim['poster'])):
+                _rec243 = _emp243_recover(
+                    (d.get('info') or {}).get('name')
+                    or slim.get('title') or '',
+                    (d.get('info') or {}).get('year')
+                    or slim.get('year') or '',
+                    _imgs243, slug)
+                if _rec243:
+                    slim['poster'] = _rec243
+                    d['poster'] = _rec243
             slim['type'] = typ if typ != 'adult' else ''
             slim['typeLabel'] = _EMP216_TYPE_LABELS.get(slim['type'], '')
             d['slim'] = slim
@@ -27218,10 +27615,19 @@ def api_empire_list216():
         if cat != 'all':
             items = [i for i in items if i['type'] == cat]
     elif q:
-        items, hm = _emp216_pull('search', q, page, per)
+        # Update 243: aadha naam bhi chale — bari pull
+        # (50) phir title-milan ki tartib, exact pehle.
+        items, hm = _emp216_pull('search', q, 0, 50)
+        _more243, _hm243 = _emp216_pull('search', q, 1, 50)
+        _seen243 = {i['slug'] for i in items}
+        items = items + [i for i in _more243
+                         if i['slug'] not in _seen243]
         items = [i for i in items if i['type']]
         if cat != 'all':
             items = [i for i in items if i['type'] == cat]
+        items = _emp243_search_rank(items, q)
+        hm = (page + 1) * per < len(items)
+        items = items[page * per:(page + 1) * per]
     else:
         items, hm = _emp216_cat_listing(cat, page, per)
     return jsonify({'success': True, 'items': items,
@@ -27247,6 +27653,19 @@ def api_empire_drama216(slug):
     out['quality'] = d['info'].get('quality') or ''
     out['episodes'] = 0
     return jsonify({'success': True, 'drama': out})
+
+
+@app.route('/api/empire/poster243')
+def api_empire_poster243():
+    # Update 243: client heal — toota/khali poster ka
+    # asal badal. cur zinda ho to wahi wapas.
+    title = (request.args.get('title') or '').strip()
+    year = (request.args.get('year') or '').strip()
+    cur = (request.args.get('cur') or '').strip()
+    if cur and _emp243_alive(cur):
+        return jsonify({'success': True, 'poster': cur})
+    poster = _emp243_recover(title, year, []) if title else ''
+    return jsonify({'success': bool(poster), 'poster': poster})
 
 
 @app.route('/api/empire/episodes')
