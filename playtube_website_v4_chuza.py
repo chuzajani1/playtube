@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 161  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 162  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -4191,6 +4191,29 @@ function v4EmpPollTick199(){
   try{ list = JSON.parse(PlayTubeApp.phoneDlState() || '[]'); }catch(e){}
   const byId = {}, byFile = {};
   list.forEach(function(p){ if(p.id) byId[p.id] = p; if(p.fileName) byFile[p.fileName] = p; });
+  /* Update 252: catalog ka asal size native ko —
+     purana atka record jis par dusri episode ka
+     total chipka hai (Spring Fever 460.2) isi se
+     heal hota hai. Har id+size ek dafa. */
+  try{
+    if(window.PlayTubeApp && PlayTubeApp.phoneEmpCat252
+        && v4Emp199.links){
+      window._v4CatSent252 = window._v4CatSent252 || {};
+      Object.keys(v4Emp199.links).forEach(function(k){
+        const e = v4Emp199.links[k];
+        const f = v4EmpFile199(v4Emp199.drama.title,
+          parseInt(k, 10), v4EmpQNum213());
+        const rec = byFile[f]
+          || byFile[f.replace(/\.mkv$/i, '.mp4')];
+        const sb = v4EmpSizeBytes203(e.size);
+        if(rec && rec.id && sb > 0
+            && window._v4CatSent252[rec.id] !== sb){
+          window._v4CatSent252[rec.id] = sb;
+          PlayTubeApp.phoneEmpCat252(rec.id, sb);
+        }
+      });
+    }
+  }catch(e){}
   /* Update 207: is drama ki wo records jo is session
      mein tap nahi hueen (pichle session ki chalti /
      fail / mukammal downloads) bhi file naam se
@@ -8413,6 +8436,7 @@ async function v4FailTryAgain187(){
   try{ v4PhoneQueueEnsure(); }catch(e){}
   const liveById = {}; (window._v4LastLive || []).forEach(function(p){ liveById[p.id] = p; });
   let restarted = 0;
+  let healed252 = 0;
   const doneKeys = [];
   const natRetry229 = [];
   /* 229 (e): ek hi video do sources se select ho to sirf pehli key chale —
@@ -8467,13 +8491,18 @@ async function v4FailTryAgain187(){
       const st229 = JSON.parse(PlayTubeApp.phoneDlState() || '[]');
       natRetry229.forEach(function(pid){
         const e229 = st229.find(function(x){ return String(x.id) === String(pid); });
-        if(!e229 || (e229.status !== 'failed' && e229.status !== 'stopped')) restarted++;
+        /* 252: file pehle se mukammal thi to record
+           Complete heal ho gaya — ye bhi kamyabi
+           hai, "start nahi ho saki" kabhi nahi. */
+        if(e229 && e229.status === 'done') healed252++;
+        else if(!e229 || (e229.status !== 'failed' && e229.status !== 'stopped')) restarted++;
       });
     }catch(e){ restarted += natRetry229.length; }
     try{ v4PhoneDlRender(); }catch(e){}
     try{ v4FailRender187(); }catch(e){}
   }
-  if(restarted) v4Toast('↻ ' + restarted + ' downloads dobara start ho gayin');
+  if(healed252 && !restarted) v4Toast('Download mukammal hai ✓');
+  else if(restarted) v4Toast('↻ ' + restarted + ' downloads dobara start ho gayin');
   else if(keys.length) v4Toast('Download start nahi ho saki');
 }
 async function v4FailBulkDelete187(){
