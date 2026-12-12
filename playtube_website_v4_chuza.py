@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 159  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 160  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -3080,7 +3080,10 @@ function v4EmpWatch239(n){
   const eps = [];
   Object.keys(v4Emp199.links).forEach(function(k){
     const e = v4Emp199.links[k];
+    const _a250 = (v4Emp199.altLinks250 || {})[k] || {};
     eps.push({n: parseInt(k, 10), hub: e.hub || '', gd: e.gd || '',
+      altHub: _a250.hub || '', altGd: _a250.gd || '',
+      altQ: v4Emp199.altQ250 || '',
       size: e.size || '', sizeBytes: v4EmpSizeBytes203(e.size),
       file: single ? ((v4Emp199.qq216 && v4Emp199.qq216.movie)
               ? v4EmpMovieFile218(dr.title, v4Emp199.qq216.head || v4Emp199.qq216.q)
@@ -3088,9 +3091,16 @@ function v4EmpWatch239(n){
             : v4EmpFile199(dr.title, parseInt(k, 10), v4EmpQNum213())});
   });
   eps.sort(function(a, b){ return a.n - b.n; });
+  const _alt250 = (v4Emp199.altLinks250 || {})[n] || {};
   const payload = {
     title: dr.title + (single ? '' : ' — Episode ' + n),
     ep: single ? 0 : n, hub: lk.hub || '', gd: lk.gd || '',
+    /* Update 250: dusri quality (480p) ka hub —
+       seek quota walay server par mare to player
+       wohi episode dusri quality se wahin jagah
+       se chalata hai. */
+    altHub: _alt250.hub || '', altGd: _alt250.gd || '',
+    altQ: v4Emp199.altQ250 || '',
     lang: code, langName: lname,
     epsJson: JSON.stringify(eps),
     langsJson: JSON.stringify(langs),
@@ -3982,6 +3992,32 @@ async function v4EmpOpenEps216(q){
     if(!d.success || !d.eps || !d.eps.length){ if(body) body.innerHTML = '<p class="v4-muted" style="margin-top:14px">Episodes nahi milein.</p><button class="v4-emp-allbtn199" style="margin:10px 0" onclick="v4EmpOpenEps216(v4Emp199.epsKey244)">Dobara try karein</button>'; return; }
     v4Emp199.links = {}; v4Emp199.rows = {};
     d.eps.forEach(function(e){ v4Emp199.links[e.n] = {size: e.size || '', hub: e.hub || '', gd: e.gd || ''}; });
+    /* Update 250: dusri quality (sab se choti,
+       aam tor par 480p) ke episode links peeche
+       se tayyar — Watch seek quota walay server
+       par mare to player wohi episode dusri
+       quality se wahin jagah se chalaye ga.
+       Sirf links ate hain, stream garam NAHI
+       hota (quota bachana hai). */
+    v4Emp199.altLinks250 = {}; v4Emp199.altQ250 = '';
+    try{
+      const _alts250 = (dr.qualities || []).filter(function(x){
+        return x && x.single && x.q && x.q !== qq.q && !x.movie;
+      }).sort(function(a, b){
+        return (parseInt(a.q, 10) || 9999) - (parseInt(b.q, 10) || 9999);
+      });
+      if(_alts250.length){
+        const _aq250 = _alts250[0];
+        v4Emp199.altQ250 = _aq250.q;
+        v4EmpEpisodes238(_aq250.single).then(function(ad){
+          if(ad && ad.eps){
+            ad.eps.forEach(function(e){
+              v4Emp199.altLinks250[e.n] = {hub: e.hub || '', gd: e.gd || ''};
+            });
+          }
+        }).catch(function(){});
+      }
+    }catch(e){}
     /* Update 244: Watch just-now — episodes list
        khulte hi pehli episodes ke stream link
        peeche se garam; tap par resolve ka intezar
