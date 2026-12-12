@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 160  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 161  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -3150,6 +3150,7 @@ function v4OpenEmpire199(cat){
     const sb2 = v4$('v4-emp-q199'); if(sb2) sb2.value = v4Emp199.q || '';
     v4EmpApplyCat200();
     v4EmpApplyMode216();
+    v4EmpApplySearch251(v4Emp199.q || '');
     const _sv218 = v4VS218.views['empire199'];
     if(_sv218) setTimeout(function(){ window.scrollTo(0, _sv218.y || 0); }, 40);
     return;
@@ -3210,8 +3211,42 @@ function v4EmpApplyCat200(){
   if(tg) tg.style.display = filt ? 'none' : '';
   if(gh) gh.textContent = filt ? (V4_EMP200_CATNAMES[cat] || 'Dramas') : 'Sab Dramas';
 }
+/* Update 251: search likhte hi natija SAB SE
+   UPAR — category shelves / Naye / Top 10 /
+   genre pills search ke doran chhup jate hain,
+   sirf search wali list dikhti hai (exact
+   pehle, milte julte baad — server tartib
+   243). Pehle q par shelves chhupane wala
+   function search par bulaya hi nahi jata tha
+   aur Naye/Top sirf category par chhupte thay
+   — natija lambi list ke neeche milta tha
+   (device 2026-12-12). Q saaf karo to poora
+   page wapas. */
+function v4EmpApplySearch251(v){
+  const q = String(v == null ? (v4Emp199.q || '') : v).trim();
+  const searching = q.length > 0;
+  const filt = searching || (v4Emp199.cat || 'all') !== 'all';
+  const nh = v4$('v4-emp-nayeh199'), ng = v4$('v4-emp-naye199'),
+        th = v4$('v4-emp-toph199'), tg = v4$('v4-emp-top199'),
+        sh = v4$('v4-emp-shelves216'), gb = v4$('v4-emp-genres216'),
+        gh = v4$('v4-emp-gridh199');
+  if(nh) nh.style.display = filt ? 'none' : '';
+  if(ng) ng.style.display = filt ? 'none' : '';
+  if(th) th.style.display = filt ? 'none' : '';
+  if(tg) tg.style.display = filt ? 'none' : '';
+  if(searching){
+    if(sh) sh.style.display = 'none';
+    if(gb) gb.style.display = 'none';
+    if(gh) gh.textContent = 'Search: ' + q;
+  } else {
+    v4EmpApplyCat200();
+    v4EmpApplyMode216();
+    if(gb && gb.innerHTML) gb.style.display = '';
+  }
+}
 let v4EmpSearchT199 = null;
 function v4EmpireSearch199(v){
+  v4EmpApplySearch251(v);
   /* Update 213: likhte hi LIVE filter — pehle
      sirf debounce ke baad server call jati thi
      aur agar us lamhe list load ho rahi ho to
@@ -3272,7 +3307,7 @@ async function v4EmpireList199(reset){
       v4Emp199.seen[it.slug] = 1; return true;
     });
     grid.insertAdjacentHTML('beforeend', items.map(v4EmpCard199).join(''));
-    if(reset && !items.length && !d.total) grid.innerHTML = '<p class="v4-muted">Is category mein abhi kuch nahi hai</p>';
+    if(reset && !items.length && !d.total) grid.innerHTML = '<p class="v4-muted">' + (v4Emp199.q ? 'Is naam se kuch nahi mila' : 'Is category mein abhi kuch nahi hai') + '</p>';
     v4Emp199.hasMore = !!d.has_more;
     if(more) more.style.display = v4Emp199.hasMore ? '' : 'none';
     if(v4Emp199.hasMore) v4Emp199.page++;
