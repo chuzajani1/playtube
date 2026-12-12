@@ -277,7 +277,7 @@ def search_youtube_web(query, max_results=20):
         return None
 
 
-APP_VERSION = 163  # Update 86: har update par +1 — More page par dikhta hai
+APP_VERSION = 164  # Update 86: har update par +1 — More page par dikhta hai
 
 # Cache system
 search_cache = {}
@@ -4433,7 +4433,12 @@ function v4EmpPollTick199(){
         if(fill) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
         /* Total maloom na ho to sirf asal bytes —
            percent invent NAHI hota (204 ka usool). */
-        v4EmpRowMsg199(n, p.totalMB ? ('Downloading ' + (p.doneMB || '0') + ' / ' + p.totalMB + ' MB • ' + pct + '%') : ('Downloading ' + (p.doneMB || '0') + ' MB'));
+        /* 254: % row ke apne MB hisaab se — done/total
+           jo dikhai de, % bhi wohi (373.8/460.2 par
+           99% wala ghalat hisaab khatam). */
+        const _dm254 = parseFloat(p.doneMB), _tm254 = parseFloat(p.totalMB);
+        const _pct254 = (_tm254 > 0 && isFinite(_dm254)) ? Math.min(99, Math.floor(100 * _dm254 / _tm254)) : pct;
+        v4EmpRowMsg199(n, p.totalMB ? ('Downloading ' + (p.doneMB || '0') + ' / ' + p.totalMB + ' MB • ' + _pct254 + '%') : ('Downloading ' + (p.doneMB || '0') + ' MB'));
         /* Update 208: DM line mein / net ke intezar
            mein atki item ki wajah bhi yahin — 0%
            kabhi baghair wajah ke nahi dikhta.
